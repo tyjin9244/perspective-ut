@@ -30,7 +30,8 @@ load_dotenv()
 # and only there does it drop the env key to avoid an auth_token/api_key conflict.
 
 # Initialize Flask app
-app = Flask(__name__, static_folder='.', static_url_path='')
+# Only the frontend assets are public (the repo root also holds source and .env files).
+app = Flask(__name__, static_folder='pw', static_url_path='/pw')
 CORS(app)
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB max file size
 
@@ -455,8 +456,15 @@ def call_claude_vision_ab(
 
 @app.route('/', methods=['GET'])
 def index():
-    """Serve the main HTML page."""
+    """PERSPECTIVE — the research village."""
     return send_from_directory('.', 'index.html')
+
+
+@app.route('/classic', methods=['GET'])
+@app.route('/classic.html', methods=['GET'])
+def classic():
+    """The original UT Agent report workflow (embedded in the Research Archive)."""
+    return send_from_directory('.', 'classic.html')
 
 
 @app.route('/api/health', methods=['GET'])
@@ -815,6 +823,10 @@ def translate_result():
     except Exception as e:
         code, message, status = classify_error(e)
         return jsonify({"error": message, "code": code}), status
+
+
+from perspective import bp as perspective_bp  # noqa: E402
+app.register_blueprint(perspective_bp)
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 {
   "functions": {
     "app.py": {
-      "maxDuration": 60,
-      "includeFiles": "{prompts.py,deus_client.py,index.html,pension-*.md}"
+      "maxDuration": 120,
+      "includeFiles": "{prompts.py,deus_client.py,perspective.py,index.html,classic.html,pension-*.md,knowledge/**,pw/**}"
     }
   }
 }

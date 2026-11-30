@@ -1,0 +1,8 @@
+.venv/
+.vercel
+.env*
+!.env.example
+__pycache__/
+*.pyc
+.server.pid
+server.log

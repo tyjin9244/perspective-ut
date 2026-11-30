@@ -1,0 +1,12 @@
+.env
+.env.local
+.server.pid
+server.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.claude/
+.vercel/
+Untitled

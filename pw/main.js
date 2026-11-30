@@ -25,7 +25,9 @@ async function boot() {
   ui.renderInventory(); ui.onState('init');
   game.start();
   document.body.classList.add('ready');
-  if (!store.state.settings.introDone) intro(ui);
+  // No start-up modal: you begin standing in the village. The idle nudge shows where to go.
+  if (!store.state.settings.introDone) { store.state.settings.introDone = true; store.save('settings'); }
+  ui.checkServer();
 }
 
 function intro(ui) {

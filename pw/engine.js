@@ -1,6 +1,6 @@
 // PERSPECTIVE — world engine: rendering, movement, proximity, transitions.
 import * as A from './art.js';
-import { buildVillage, buildInterior, doorOf, LOCATIONS, decorTags } from './world.js';
+import { buildVillage, buildInterior, doorOf, LOCATIONS, LOTS, decorTags } from './world.js';
 import { store } from './store.js';
 import { effective } from './research.js';
 import { loadImg } from './api.js';
@@ -39,6 +39,7 @@ export class Game {
     this.ui.onScene(sceneId, this.scene);
     this.snapCam();
     this.prepExtras();
+    this.endNudge(); this.player.idle = 0; this.buildLabels();
   }
   rebuild() { // after state changes that alter the look of the current scene
     const keepPos = { x: this.player.x, y: this.player.y }; const card = this.card;
@@ -47,7 +48,7 @@ export class Game {
     Object.assign(this.player, keepPos);
     const old = new Map(ents.map(e => [e.id, e])); this.spawnResidents();
     this.ents.forEach(e => { const o = old.get(e.id); if (o) { e.x = o.x; e.y = o.y; e.dir = o.dir; e.mode = o.mode; e.tx = o.tx; e.ty = o.ty; e.mood = o.mood; e.home = o.mode === 'gathered' ? o.home : e.home; } });
-    this.card = card; this.prepExtras();
+    this.card = card; this.prepExtras(); this.buildLabels();
   }
   async prepExtras() {
     const ex = this.scene.extra || {};
@@ -164,6 +165,7 @@ export class Game {
     // particles
     this.particles = this.particles.filter(q => (q.life -= dt) > 0); this.particles.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; });
     if (this.sceneId === 'village' && Math.random() < dt * 2.2) { const ch = this.scene.props.find(q => q.chimney); if (ch) this.particles.push({ x: ch.chimney.x + 4, y: ch.chimney.y, vx: 3 + Math.random() * 3, vy: -9, life: 2.6, max: 2.6, r: 2 }); }
+    this.updateNudge(dt);
     this.updateCam(dt);
     this.ui.tick(dt);
   }
@@ -218,7 +220,7 @@ export class Game {
     for (const [id, b] of this.bubbles) {
       const ent = id === 'player' ? this.player : this.ents.find(x => x.id === id);
       if (!ent || this.t > b.until) { this.unsay(id); continue; }
-      const s = this.toScreen(ent.x, ent.y - 30); b.sx = s.x; b.sy = s.y;
+      const s = this.toScreen(ent.x, ent.y - 25); b.sx = s.x; b.sy = s.y - (id === 'player' ? 0 : 40);
     }
     // keep bubbles from covering each other: place left-to-right, lifting any that would overlap
     const placed = [];
@@ -254,6 +256,7 @@ export class Game {
     if (this.sceneId === 'village') this.drawWater(x);
     if (this.sceneId === 'studio' && this.pinImgs?.length) { const pb = s.extra.pinboard; this.pinImgs.forEach((im, i) => { const w = 10, h = 14; const X = pb.x + 4 + i * 13, Y = pb.y + 6 + (i % 2) * 3; x.fillStyle = PAL.cream; x.fillRect(X - 1, Y - 1, w + 2, h + 2); x.drawImage(im, X, Y, w, h); x.fillStyle = PAL.f1; x.fillRect(X + 4, Y - 2, 2, 2); }); }
     if (this.oldImg && s.extra.oldFrame) { const o = s.extra.oldFrame; x.fillStyle = PAL.k1; x.fillRect(o.x - 2, o.y - 2, 22, 30); x.fillStyle = PAL.cream; x.fillRect(o.x - 1, o.y - 1, 20, 28); x.globalAlpha = 0.85; x.drawImage(this.oldImg, o.x, o.y, 18, 26); x.globalAlpha = 1; x.fillStyle = PAL.ink; x.fillRect(o.x + 6, o.y + 28, 6, 2); }
+    if (this.nudge) this.drawNudge(x);
     // y-sorted drawables
     const list = [];
     for (const p of s.props) list.push({ y: p.baseY, draw: () => x.drawImage(p.img, Math.round(p.x), Math.round(p.y)) });
@@ -271,7 +274,7 @@ export class Game {
     // gentle light for interiors
     if (this.sceneId !== 'village') { x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createRadialGradient(this.cv.width / 2, this.cv.height * 0.45, this.cv.height * 0.2, this.cv.width / 2, this.cv.height / 2, this.cv.width * 0.75); g.addColorStop(0, 'rgba(255,220,160,0)'); g.addColorStop(1, 'rgba(20,10,20,0.45)'); x.fillStyle = g; x.fillRect(0, 0, this.cv.width, this.cv.height); }
     else { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(255,200,120,0.06)'; x.fillRect(0, 0, this.cv.width, this.cv.height); }
-    this.syncBubbles(); this.ui.syncPrompt();
+    this.syncBubbles(); this.syncLabels(); this.ui.syncPrompt();
   }
   drawWater(x) {
     const t = this.t; x.fillStyle = PAL.w3;
@@ -285,8 +288,6 @@ export class Game {
     this.drawShadow(x, e.x, e.y);
     const pose = e.cautious && e.mode !== 'walk' && e.mode !== 'gather' && e.dir === 0 ? e.fr.cross[0][0] : e.fr.walk[e.dir][e.f];
     x.drawImage(pose, Math.round(e.x - 8), Math.round(e.y - 23));
-    if (e.mood && MOOD_ICON[e.mood] && !this.bubbles.has(e.id)) this.drawIcon(x, e.x, e.y - 30, MOOD_ICON[e.mood]);
-    if (e.thinking) this.drawIcon(x, e.x, e.y - 30, '…', true);
   }
   drawIcon(x, X, Y, ch, anim) {
     const bob = anim ? Math.round(Math.sin(this.t * 6)) : 0; X = Math.round(X); Y = Math.round(Y) + bob;
@@ -296,8 +297,97 @@ export class Game {
   drawPlayer(x) {
     const p = this.player; this.drawShadow(x, p.x, p.y);
     const fr = A.charFrames(p.look); const carrying = this.S.selected.length > 0;
-    x.drawImage((carrying ? fr.carry : fr.walk)[p.dir][p.f], Math.round(p.x - 8), Math.round(p.y - 23));
+    let f = p.f, ox = 0, oy = 0;
+    if (this.nudge && !p.moving && !this.rm) { // step in place toward the suggested way, with a little lean
+      f = Math.floor(this.t * 6) % 4; const lean = Math.max(0, Math.sin(this.t * 3)) * 2;
+      ox = p.dir === 1 ? -lean : p.dir === 2 ? lean : 0; oy = p.dir === 3 ? -lean : p.dir === 0 ? lean : 0;
+    }
+    x.drawImage((carrying ? fr.carry : fr.walk)[p.dir][f], Math.round(p.x - 8 + ox), Math.round(p.y - 23 + oy));
     if (carrying) { const ims = this.ui.selectedThumbs(); ims.slice(0, 2).forEach((im, i) => { if (!im) return; const X = Math.round(p.x - 6 + i * 4), Y = Math.round(p.y - 37 - i * 2 + (p.moving ? (p.f % 2) : 0)); x.fillStyle = PAL.ink; x.fillRect(X - 1, Y - 1, 12, 15); x.fillStyle = PAL.cream; x.fillRect(X, Y, 10, 13); x.drawImage(im, X + 1, Y + 1, 8, 11); }); }
+  }
+  // ---------------------------------------------------------------- world labels: signboards + name tags
+  buildLabels() {
+    (this.labels || []).forEach(l => l.el.remove()); this.labels = [];
+    const mk = (cls, wx, wy, extra = {}) => { const el = document.createElement('div'); el.className = cls; this.ov.appendChild(el); const l = { el, wx, wy, ...extra }; this.labels.push(l); return l; };
+    if (this.sceneId === 'village') {
+      const eave = loc => loc.startsWith('lot') ? LOTS[+loc.slice(3)].y * T : LOCATIONS[loc].y * T; // where roof meets wall
+      const signs = [...this.scene.props.filter(p => p.building).map(p => ({ loc: p.building, wx: p.x + p.img.width / 2, wy: eave(p.building) + 10 })),
+        { loc: 'plaza', wx: (LOCATIONS.plaza.x + LOCATIONS.plaza.w / 2) * T, wy: LOCATIONS.plaza.y * T + 14 }];
+      for (const sg of signs) {
+        const info = signFor(sg.loc); if (!info) continue;
+        const l = mk('sign ' + info.cls, sg.wx, sg.wy, { sign: true });
+        l.el.innerHTML = `<b>${esc(info.title)}</b>${info.sub ? `<span>${esc(info.sub)}</span>` : ''}`;
+        l.el.title = 'Go to ' + (info.sub || info.title);
+        l.el.addEventListener('click', () => { if (!this.paused) this.travel(sg.loc); });
+      }
+    }
+    for (const e of this.ents) mk('nametag ' + e.kind, e.x, e.y, { ent: e });
+    this.syncLabels(true);
+  }
+  syncLabels(force) {
+    for (const l of this.labels || []) {
+      if (l.ent) {
+        const e = l.ent; const r = e.kind === 'resident' ? store.resident(e.id) : null;
+        const sig = [e.mood, e.thinking, r?.profile ? 1 : 0, r?.conditions.length, r?.name].join('|');
+        if (force || sig !== l.sig) { l.sig = sig; l.el.innerHTML = tagHtml(e, r); }
+        l.wx = e.x; l.wy = e.y - 24;
+      }
+      const sc = this.toScreen(l.wx, l.wy); l.sx = sc.x; l.sy = sc.y;
+      if (l.ent) { const hide = this.bubbles.has(l.ent.id); if (hide !== l.hidden) { l.hidden = hide; l.el.style.display = hide ? 'none' : ''; } }
+      if (!l.ent) l.el.style.transform = `translate(${Math.round(sc.x)}px, ${Math.round(sc.y)}px) translate(-50%, -100%)`;
+    }
+    // name tags: lift any that would overlap a neighbour
+    const placed = [];
+    for (const l of (this.labels || []).filter(l => l.ent && !l.hidden).sort((a, b) => b.sy - a.sy)) {
+      const w = l.el.offsetWidth, h = l.el.offsetHeight; let y = l.sy;
+      for (let g = 0; g < 6; g++) { const hit = placed.find(r => Math.abs(r.x - l.sx) < (r.w + w) / 2 + 2 && y > r.y - r.h - 2 && y - h < r.y + 2); if (!hit) break; y = hit.y - hit.h - 3; }
+      placed.push({ x: l.sx, y, w, h });
+      l.el.style.transform = `translate(${Math.round(l.sx)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+    }
+    if (this.nudge?.el) { const p = this.player; const sc = this.toScreen(p.x, p.y - (this.S.selected.length ? 40 : 26)); this.nudge.el.style.transform = `translate(${Math.round(sc.x)}px, ${Math.round(sc.y)}px) translate(-50%, -100%)`; }
+  }
+
+  // ---------------------------------------------------------------- idle nudge: show the player where to go
+  updateNudge(dt) {
+    const p = this.player;
+    const busy = this.paused || this.ui.modalOpen > 0 || this.ui.busy || p.path || document.hidden || this.bubbles.size > 0;
+    if (p.moving || busy) { p.idle = 0; if (this.nudge) this.endNudge(); return; }
+    p.idle = (p.idle || 0) + dt;
+    if (!this.nudge && p.idle > (this.nudgeCount ? 8 : 1.8)) this.startNudge();
+  }
+  startNudge() {
+    const t = this.ui.nudgeTarget?.(); if (!t) { this.player.idle = -6; return; }
+    const s = this.scene, p = this.player; const st = [Math.floor(p.x / T), Math.floor(p.y / T)];
+    let goal = [Math.floor(t.x / T), Math.floor(t.y / T)];
+    const free = (a, b) => a >= 0 && b >= 0 && a < s.w && b < s.h && !s.solid[b * s.w + a];
+    if (!free(...goal)) { outer: for (let r = 1; r < 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (free(goal[0] + dx, goal[1] + dy)) { goal = [goal[0] + dx, goal[1] + dy]; break outer; } }
+    const path = astar(s, st, goal);
+    if (!path || path.length < 2) { this.player.idle = -6; return; }
+    const pts = path.map(([a, b]) => ({ x: a * T + 8, y: b * T + 10 }));
+    const dx = path[0][0] - st[0], dy = path[0][1] - st[1];
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+    p.dir = dir;
+    const KEY = ['S / ↓', 'A / ←', 'D / →', 'W / ↑'];
+    const el = document.createElement('div'); el.className = 'nudge';
+    el.innerHTML = `<span class="nk">${KEY[dir]}</span><span class="nl">${esc(t.label)}</span><span class="ns">or click where you want to go</span>`;
+    this.ov.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+    this.nudge = { pts: pts.slice(0, 14), end: pts[pts.length - 1], full: pts.length, el };
+    this.nudgeCount = (this.nudgeCount || 0) + 1;
+  }
+  endNudge() { if (this.nudge) { this.nudge.el.remove(); this.nudge = null; } }
+  drawNudge(x) {
+    const n = this.nudge; const pts = n.pts;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1] || n.end; const dx = Math.sign(Math.round(b.x - a.x)), dy = Math.sign(Math.round(b.y - a.y));
+      const pulse = this.rm ? 0.8 : 0.25 + 0.75 * Math.max(0, Math.sin(this.t * 5 - i * 0.55));
+      x.globalAlpha = pulse * (1 - i / (pts.length + 4)); x.fillStyle = '#fff4d6';
+      const X = Math.round(a.x), Y = Math.round(a.y - 4);
+      if (dx || dy) for (let k = -2; k <= 2; k++) { const off = 2 - Math.abs(k); // chevron
+        if (dy) x.fillRect(X + k, Y + (dy < 0 ? off : -off) * 1, 1, 2); else x.fillRect(X + (dx < 0 ? off : -off), Y + k, 2, 1); }
+    }
+    x.globalAlpha = 1;
+    if (n.full <= 14) { const e = n.end; const bob = this.rm ? 0 : Math.round(Math.sin(this.t * 4) * 1.5);
+      x.fillStyle = '#d9552f'; x.fillRect(Math.round(e.x) - 2, Math.round(e.y) - 14 + bob, 5, 5); x.fillRect(Math.round(e.x) - 1, Math.round(e.y) - 9 + bob, 3, 2); x.fillRect(Math.round(e.x), Math.round(e.y) - 7 + bob, 1, 2); }
   }
   start() { let last = performance.now(); const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; this.update(dt); this.render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 }
@@ -317,4 +407,34 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 export function typeText(el, text, cps = 40) {
   el.textContent = ''; let i = 0; const id = setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) clearInterval(id); }, 1000 / cps);
   el._skip = () => { clearInterval(id); el.textContent = text; };
+}
+
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const LEVEL = { novice: 'Novice', expert: 'Expert', returning: 'Intermediate', custom: 'Custom' };
+const LEVEL_TRAIT = { novice: 'New to this', expert: 'Knows the domain', returning: 'Uses the current version', custom: '' };
+function signFor(loc) {
+  const g = store.groupAt(loc);
+  if (loc === 'cafe') return { title: 'NOVICE', sub: g?.name || 'Novice Café', cls: 'lvl novice' };
+  if (loc === 'plaza') return { title: 'INTERMEDIATE', sub: g?.name || 'Returning Users’ Plaza', cls: 'lvl inter' };
+  if (loc === 'library') return { title: 'EXPERT', sub: g?.name || 'Expert Library', cls: 'lvl expert' };
+  if (loc === 'office') return { title: 'SENIOR DESIGNER', sub: 'Wren’s office', cls: 'lvl senior' };
+  if (loc === 'studio') return { title: 'DESIGN STUDIO', sub: '', cls: 'fn' };
+  if (loc === 'station') return { title: 'WORLD STATION', sub: '', cls: 'fn' };
+  if (loc === 'archive') return { title: 'ARCHIVE', sub: '', cls: 'fn' };
+  if (loc.startsWith('lot') && g) return { title: g.name.toUpperCase(), sub: 'Custom research house', cls: 'lvl custom' };
+  return null;
+}
+function shortTrait(r) {
+  const p = r.profile; if (!p) return '';
+  const a = (p.attributes || []).find(a => /occupation|role|job|work|life/i.test(a.key + a.label)) || (p.attributes || [])[0];
+  let v = a ? String(a.value) : (p.summary || '');
+  v = v.split(/[.;,(]/)[0].trim(); return v.length > 30 ? v.slice(0, 29) + '…' : v;
+}
+function tagHtml(e, r) {
+  if (e.kind === 'mentor') return `<b>Wren</b><span>Senior designer · mentor</span>`;
+  const g = store.group(e.gid); const lvl = LEVEL[g?.kind] || g?.name || '';
+  const trait = r?.profile ? [r.profile.age_band, shortTrait(r)].filter(Boolean).join(' · ') : LEVEL_TRAIT[g?.kind] || g?.name || '';
+  const extra = r?.conditions?.length ? `<i class="pc">+${r.conditions.length} personal</i>` : '';
+  const state = e.thinking ? `<i class="th">thinking…</i>` : e.mood ? `<i class="md m-${esc(e.mood)}">${esc(e.mood)}</i>` : '';
+  return `<b>${esc(r?.name || e.name)}<em class="lv lv-${esc(g?.kind || '')}">${esc(lvl)}</em></b><span>${esc(trait)}</span>${state || extra ? `<span class="st">${state}${extra}</span>` : ''}`;
 }

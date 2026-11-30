@@ -2,8 +2,8 @@
 import { store } from './store.js';
 import * as R from './research.js';
 import * as A from './art.js';
-import { LOCATIONS, LOTS } from './world.js';
-import { loadImg } from './api.js';
+import { LOCATIONS, LOTS, doorOf } from './world.js';
+import { loadImg, get } from './api.js';
 import { wait } from './engine.js';
 
 export const $ = (s, el = document) => el.querySelector(s);
@@ -118,6 +118,7 @@ export class UI {
       if (!this.thumbs.has(d.id)) loadImg(d.thumb).then(i => this.thumbs.set(d.id, i));
     }
     this.inv.append(h('button', { class: 'slot add', title: 'Add designs (or drop / paste screenshots anywhere)', onclick: () => this.file.click() }, h('span', { html: ICONS.plus }), h('span', { class: 'sname' }, 'Add')));
+    if (!st.designs.length) this.inv.append(h('button', { class: 'slot add samples', title: 'Load four sample designs to try things out', onclick: () => this.loadSamples() }, h('span', { class: 'big' }, '✦'), h('span', { class: 'sname' }, 'Samples')));
     const sel = st.selected.map(id => store.design(id)).filter(Boolean);
     this.carry.innerHTML = sel.length ? `<span>Carrying</span> ${sel.map(d => esc(d.name)).join(' <i>+</i> ')}` : (st.designs.length ? '<span>Click a design to carry it</span>' : '');
     this.carry.classList.toggle('empty', !sel.length);
@@ -301,7 +302,45 @@ export class UI {
   flash(text) { const f = h('div', { class: 'flash' }, text); document.body.append(f); setTimeout(() => f.classList.add('in'), 10); setTimeout(() => { f.classList.remove('in'); setTimeout(() => f.remove(), 400); }, 2200); }
 
   // ---------------------------------------------------------------- generic UI bits
-  toast(msg, kind = '') { const t = h('div', { class: 'toast ' + kind, onclick: () => t.remove() }, msg); this.toasts.append(t); setTimeout(() => t.classList.add('in'), 10); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, kind === 'error' ? 7000 : 3600); }
+  toast(msg, kind = '') {
+    if (kind === 'error' && (/reach the server|Request failed( \((404|405|501|502|503|504)\))?\.?$/i.test(msg) || (this.serverIsDown && /server|request failed/i.test(msg)))) { this.serverDown(); return; }
+    const same = [...this.toasts.children].find(t => t._msg === msg);
+    if (same) { same._n = (same._n || 1) + 1; same.dataset.n = '×' + same._n; clearTimeout(same._t); same._t = setTimeout(() => { same.classList.remove('in'); setTimeout(() => same.remove(), 300); }, 5000); return; }
+    while (this.toasts.children.length >= 3) this.toasts.firstChild.remove();
+    const t = h('div', { class: 'toast ' + kind, onclick: () => t.remove() }, msg); t._msg = msg; this.toasts.append(t);
+    setTimeout(() => t.classList.add('in'), 10); t._t = setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, kind === 'error' ? 7000 : 3600);
+  }
+  async checkServer() {
+    try { const r = await get('health'); this.serverIsDown = false; $('.server-banner')?.remove(); return r; }
+    catch (e) { this.serverDown(); return null; }
+  }
+  serverDown() {
+    this.serverIsDown = true; if ($('.server-banner')) return;
+    const b = h('div', { class: 'server-banner', role: 'alert' },
+      h('b', {}, 'The AI server isn’t answering at this address.'),
+      h('span', {}, ' You can walk around, but residents can’t react yet. Run ', h('code', {}, './start.sh'), ' in the “ut agent v3” folder and open ', h('code', {}, 'http://localhost:5001'), '.'),
+      h('button', { class: 'lnk', onclick: () => this.checkServer().then(r => r && this.toast('Connected to the AI server')) }, 'Try again'),
+      h('button', { class: 'x', 'aria-label': 'Dismiss', onclick: () => b.remove() }, '×'));
+    document.body.append(b);
+  }
+  nudgeTarget() {
+    const g = this.game, st = this.S, id = g.sceneId; const done = st.experiments.filter(e => e.status === 'done' && e.kind !== 'chat');
+    const near = (list) => { let best = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - g.player.x, e.y - g.player.y); if (d < bd) { bd = d; best = e; } } return best; };
+    if (id === 'village') {
+      const loc = !done.length ? 'cafe' : !done.some(e => e.location === 'library') ? 'library' : !st.mentor.history.length ? 'office' : 'plaza';
+      const d = doorOf(loc); const names = { cafe: 'Walk to the Novice Café', library: 'Try the Expert Library next', office: 'Talk it over with Wren', plaza: 'Show the regulars at the plaza' };
+      return d ? { x: d.x, y: d.y - 6, label: names[loc] } : null;
+    }
+    const zone = t => (g.scene.interact || []).find(z => z.type === t);
+    if (id === 'office') { const w = g.ents.find(e => e.kind === 'mentor'); return w ? { x: w.x, y: w.y + 12, label: 'Talk to Wren (E)' } : null; }
+    if (id === 'studio') { const z = zone('studio'); return z ? { x: z.x, y: z.y, label: 'Open the workbench (E)' } : null; }
+    if (id === 'station') { const z = zone('world'); return z ? { x: z.x, y: z.y, label: 'Use the console (E)' } : null; }
+    if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records (E)' } : null; }
+    const res = near(g.residentEnts()); if (!res) return null;
+    const ran = done.some(e => e.groupId === res.gid);
+    const label = !st.designs.length ? `Meet ${res.name} (add a design with + to show them)` : !st.selected.length ? `Pick a design below, then meet ${res.name}` : ran ? `Click ${res.name} to interview them` : `Walk up to ${res.name}, then press H to show everyone`;
+    return { x: res.x, y: res.y + 12, label };
+  }
   tip(text) {
     const el = this.tipEl; el.innerHTML = ''; el.append(portraitEl(WREN_LOOK, 'confident', 44), h('div', { class: 'tip-body' }, h('b', {}, 'Wren'), h('p', {}, text), h('div', { class: 'tip-act' }, h('button', { class: 'lnk', onclick: () => { el.classList.remove('on'); this.game.travel('office'); } }, 'Visit the office'), h('button', { class: 'lnk', onclick: () => el.classList.remove('on') }, 'Got it'))));
     el.classList.add('on'); clearTimeout(this._tipT); this._tipT = setTimeout(() => el.classList.remove('on'), 14000);

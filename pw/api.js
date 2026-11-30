@@ -12,7 +12,7 @@ export async function post(path, body) {
   }
   return data;
 }
-export async function get(path) { const r = await fetch('/api/p/' + path); if (!r.ok) throw new Error('Request failed'); return r.json(); }
+export async function get(path) { let r; try { r = await fetch('/api/p/' + path); } catch (e) { throw new Error('Can’t reach the server. Is it running?'); } if (!r.ok) throw new Error(`Request failed (${r.status}).`); return r.json(); }
 
 // Downscale an image data URL for model calls (keeps the stored original untouched).
 const prepCache = new Map();

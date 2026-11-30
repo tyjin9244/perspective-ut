@@ -24,6 +24,12 @@ from flask import Blueprint, jsonify, request
 
 bp = Blueprint("perspective", __name__, url_prefix="/api/p")
 
+
+@bp.errorhandler(Exception)
+def _json_error(e):  # never hand the browser an HTML error page
+    code = getattr(e, "code", 500) if isinstance(getattr(e, "code", None), int) else 500
+    return jsonify({"error": f"Server error: {type(e).__name__}: {str(e)[:200]}", "code": "server"}), code
+
 P_MODEL = os.environ.get("PERSPECTIVE_MODEL", "claude-opus-5-5")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 

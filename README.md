@@ -6,10 +6,11 @@
 ## 실행
 
 ```bash
-.venv/bin/python app.py          # http://localhost:5001  (PORT 환경변수로 변경 가능)
+./start.sh                       # http://localhost:5001  (.venv 자동 사용, PORT=5002 ./start.sh 로 변경)
 ```
 
-- `/` — PERSPECTIVE (마을)
+- `/` — PERSPECTIVE (마을). 시작 모달 없이 마을에 서 있는 상태로 시작하고, 가만히 있으면 캐릭터가 갈 방향을 가리킵니다(키 안내 + 바닥 화살표).
+- 주의: 5000번 포트에는 원본 `ut agent` 서버가 떠 있을 수 있습니다. v3는 5001입니다. 시스템 `python3`에는 `anthropic`이 없어 직접 `python3 app.py`로 띄우면 AI 호출이 모두 실패합니다.
 - `/classic` — 기존 UT Agent 화면 그대로
 - 인증은 기존과 동일: 로컬 macOS는 Claude Code 로그인(키체인), 서버는 `ANTHROPIC_API_KEY`.
   **Vercel 프로젝트(ut-mastery-v3)에는 아직 `ANTHROPIC_API_KEY`가 없어 배포본의 AI 호출은 실패합니다.**
@@ -20,10 +21,10 @@
 | 장소 | 키 | 역할 |
 |---|---|---|
 | Design Studio | 1 | 디자인 버전 트리, 이름변경/복제/삭제/프로토타입 URL, 오버레이 편집(텍스트 교체·삭제·이동·재색·크기·강조), AI 수정 제안, 새 버전으로 저장, 나란히 비교 |
-| Novice Café | 2 | 도메인 초심자 그룹 (기본: First-time, Low trust) |
-| Expert Library | 3 | 도메인 전문가 그룹 |
-| Returning Users' Plaza | 4 | 기존 버전에 익숙한 사용자 — "Show as an update"로 전환 마찰 테스트 |
-| Senior's Office | 5 | 멘토 Wren: 실험·인사이트·요구사항을 근거로 반박, 공개 리서치 인용(실제 KB 항목만) |
+| Novice Café (간판: NOVICE) | 2 | 도메인 초심자 그룹 (기본: First-time, Low trust) |
+| Expert Library (간판: EXPERT) | 3 | 도메인 전문가 그룹 |
+| Returning Users' Plaza (간판: INTERMEDIATE) | 4 | 기존 버전에 익숙한 사용자 — "Show as an update"로 전환 마찰 테스트 |
+| Senior's Office (간판: SENIOR DESIGNER) | 5 | 멘토 Wren: 실험·인사이트·요구사항을 근거로 반박, 공개 리서치 인용(실제 KB 항목만) |
 | World Station | 6 | 프로젝트 목표/맥락, 전역 조건, 현재 라이브 버전 지정 |
 | Research Archive | 7 | Timeline, Perspectives(같은 디자인 × 다른 환경), Compare runs(변수 diff + 통제 여부 + AI 해석), Full UT reports(클래식 내장), Research shelf, Backup |
 | 빈 부지 (lot) | 8–9 | 사용자 정의 리서치 하우스 짓기 / 그룹 복제 |

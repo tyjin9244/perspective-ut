@@ -1,9 +1,17 @@
 // Thin client for the /api/p endpoints. Throws Error with .code on failure.
+const pause = ms => new Promise(r => setTimeout(r, ms));
 export async function post(path, body) {
   let res;
-  try {
-    res = await fetch('/api/p/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  } catch (e) { const err = new Error('Can’t reach the server. Is it running?'); err.code = 'network'; throw err; }
+  for (let attempt = 0; ; attempt++) { // ride out a brief server restart instead of failing at once
+    try {
+      res = await fetch('/api/p/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if ([502, 503, 504].includes(res.status) && attempt < 2) { await pause(1500 * (attempt + 1)); continue; }
+      break;
+    } catch (e) {
+      if (attempt < 2) { await pause(1500 * (attempt + 1)); continue; }
+      const err = new Error('Can’t reach the server. Is it running?'); err.code = 'network'; throw err;
+    }
+  }
   let data = null;
   try { data = await res.json(); } catch (e) { /* non-JSON */ }
   if (!res.ok) {

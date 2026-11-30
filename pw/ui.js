@@ -127,7 +127,7 @@ export class UI {
   toggleSelect(id, multi) {
     const s = this.S.selected; const i = s.indexOf(id);
     if (multi) { if (i >= 0) s.splice(i, 1); else s.push(id); if (s.length > 3) s.shift(); }
-    else this.S.selected = (i >= 0 && s.length === 1) ? [] : [id];
+    else this.S.selected = [id]; // a plain click always picks it up (it used to toggle off, which looked broken)
     store.save('selected');
   }
   async importFiles(files) {
@@ -238,8 +238,7 @@ export class UI {
     }
     // plain conversation: a 'chat' record without a design
     const r = store.resident(ent.id);
-    try { if (!r.profile) { this.game.say(ent.id, '', { thinking: true }); await R.ensureProfiles(ent.gid, null); this.game.unsay(ent.id); } }
-    catch (e) { this.game.unsay(ent.id); return this.toast(e.message, 'error'); }
+    if (!r.profile) R.ensureProfiles(ent.gid, null).catch(() => {}); // fills in the background; the chat opens now
     const g = store.group(ent.gid); const eff = R.effective(g.id);
     const exp = { id: 'x_' + Date.now().toString(36), ts: Date.now(), groupId: g.id, groupName: g.name, location: g.location, kind: 'chat', designIds: [], designNames: [], residentIds: [ent.id], residentNames: { [ent.id]: r.name }, participants: { [ent.id]: { fresh: !r.memory.sessions.length } }, snapshot: { traits: g.traits, global: eff.global, group: eff.group, overridden: eff.overridden, individual: { [ent.id]: r.conditions }, constraints: eff.constraints }, reactions: [], conversations: {}, insightIds: [], status: 'done' };
     this.S.experiments.push(exp); store.save('experiments');
@@ -310,15 +309,21 @@ export class UI {
     const t = h('div', { class: 'toast ' + kind, onclick: () => t.remove() }, msg); t._msg = msg; this.toasts.append(t);
     setTimeout(() => t.classList.add('in'), 10); t._t = setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, kind === 'error' ? 7000 : 3600);
   }
-  async checkServer() {
-    try { const r = await get('health'); this.serverIsDown = false; $('.server-banner')?.remove(); return r; }
-    catch (e) { this.serverDown(); return null; }
+  async checkServer(quiet) {
+    for (let i = 0; i < 3; i++) {
+      try { const r = await get('health'); const was = this.serverIsDown; this.serverIsDown = false; clearInterval(this._poll); this._poll = null; $('.server-banner')?.remove(); if (was && !quiet) this.toast('Reconnected to the AI server'); return r; }
+      catch (e) { await wait(1200); }
+    }
+    this.serverDown(true); return null;
   }
-  serverDown() {
-    this.serverIsDown = true; if ($('.server-banner')) return;
+  serverDown(confirmed) {
+    if (!confirmed) { if (!this._checking) { this._checking = true; this.checkServer().finally(() => this._checking = false); } return; }
+    this.serverIsDown = true;
+    if (!this._poll) this._poll = setInterval(() => this.checkServer(), 4000); // clears itself when the server is back
+    if ($('.server-banner')) return;
     const b = h('div', { class: 'server-banner', role: 'alert' },
-      h('b', {}, 'The AI server isn’t answering at this address.'),
-      h('span', {}, ' You can walk around, but residents can’t react yet. Run ', h('code', {}, './start.sh'), ' in the “ut agent v3” folder and open ', h('code', {}, 'http://localhost:5001'), '.'),
+      h('b', {}, 'Reconnecting to the AI server…'),
+      h('span', {}, ' Residents will answer again as soon as it’s back. If this stays, run ', h('code', {}, './start.sh'), ' in “ut agent v3” and open ', h('code', {}, 'localhost:5001'), '.'),
       h('button', { class: 'lnk', onclick: () => this.checkServer().then(r => r && this.toast('Connected to the AI server')) }, 'Try again'),
       h('button', { class: 'x', 'aria-label': 'Dismiss', onclick: () => b.remove() }, '×'));
     document.body.append(b);

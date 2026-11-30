@@ -63,7 +63,7 @@ async function loadSamples(ui) {
     if (first) store.state.selected = [first.id];
     store.save('designs'); store.save('baseline'); store.save('selected');
     ui.introDone(); ui.toast(ids.length ? `${ids.length} sample designs added. You’re carrying one.` : 'Samples are already in your inventory.');
-    R.tipOnce('samples', 'You’re carrying a design now. Walk into the Novice Café (press 2) and show it to everyone with H.');
+    R.tipOnce('samples', 'You’re holding “' + (store.design(store.state.selected[0])?.name || 'a design') + '” above your head. Walk into the Novice Café (press 2), stand next to someone and press H to show everyone.');
   } catch (e) { ui.toast('Couldn’t load the samples: ' + e.message, 'error'); }
 }
 

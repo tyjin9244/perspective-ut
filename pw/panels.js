@@ -170,22 +170,46 @@ export class Panels {
   }
 
   // ------------------------------------------------------------------ world station
-  world() {
-    const st = S(); const body = h('div', { class: 'world' });
-    const render = () => { body.innerHTML = '';
-      const inp = (obj, k, ph, area) => { const el = area ? h('textarea', { rows: 2, placeholder: ph }) : h('input', { type: 'text', placeholder: ph }); el.value = obj[k] || ''; el.onchange = () => { obj[k] = el.value; store.save('project'); this.ui.renderPlace(); }; return el; };
-      body.append(h('section', { class: 'c-sec' }, h('div', { class: 'c-h' }, h('b', {}, 'Project')), h('label', { class: 'lbl' }, 'Name'), inp(st.project, 'name', 'Project name'), h('label', { class: 'lbl' }, 'What you’re trying to learn'), inp(st.project, 'goal', 'e.g. Will people understand the new balance breakdown?', true), h('label', { class: 'lbl' }, 'Product context'), inp(st.project, 'context', 'Who it’s for, where it lives, anything residents should assume', true)));
-      const sec = h('section', { class: 'c-sec temporary' }, h('div', { class: 'c-h' }, h('span', { class: 'pill warm' }, 'Global'), h('b', {}, 'Village-wide conditions'), h('span', { class: 'muted' }, 'A shared baseline. Each house can override a dimension locally.')));
-      const on = h('div', { class: 'c-row' }, h('span', { class: 'c-l' }, 'Active')); st.global.forEach(c => on.append(h('span', { class: 'chip on world' }, c.label, h('button', { class: 'cx', onclick: () => { R.removeCondition('global', null, c.id); render(); } }, '×')))); if (!st.global.length) on.append(h('span', { class: 'muted' }, 'Normal conditions'));
-      sec.append(on, h('div', { class: 'presets' }, R.PRESETS.filter(p => !st.global.some(c => c.label === p.label)).map(p => h('button', { class: 'chip add', title: p.detail, onclick: async () => { await R.addCondition('global', null, { ...p }); render(); this.ui.renderPlace(); } }, '+ ' + p.label))),
-        this.customAdder('A village-wide condition in your words', async p => { if (p.kind === 'constraint') { this.ui.toast('That reads like a requirement. Add it at the mailbox or notice board.'); return; } await R.addCondition('global', null, { label: p.label, detail: p.detail, axis: p.axis || 'other', value: p.value || 'other', source: 'custom' }); render(); this.ui.renderPlace(); }, 'condition'));
-      body.append(sec);
-      const overrides = st.groups.map(g => { const e = R.effective(g.id); return e.overridden.length ? `${g.name}: ${e.overridden.map(c => c.label).join(', ')}` : null; }).filter(Boolean);
-      if (overrides.length) body.append(h('p', { class: 'muted' }, 'Overridden locally → ' + overrides.join(' · ')));
-      const live = h('select', {}, h('option', { value: '' }, 'None'), st.designs.map(d => h('option', { value: d.id, selected: st.baselineDesignId === d.id }, d.name))); live.onchange = () => { st.baselineDesignId = live.value || null; store.save('baseline'); this.ui.renderInventory(); };
-      body.append(h('section', { class: 'c-sec' }, h('div', { class: 'c-h' }, h('b', {}, 'Current live version'), h('span', { class: 'muted' }, 'What returning users are used to. Enables “Show as an update” (transition friction).')), live));
+  world(step = 1) {
+    const st = S(); const body = h('div', { class: 'ws' });
+    const ICON = { trust: 'lock', time: 'clock', knowledge: 'book', familiarity: 'house', complexity: 'box', information: 'star', revenue: 'cup', device: 'pencil', emotion: 'globe', other: 'star' };
+    const pix = name => { const c = A.icon(name); c.className = 'pix'; return c; };
+    const render = () => {
+      body.innerHTML = '';
+      // stepper
+      body.append(h('div', { class: 'ws-steps' }, [[1, 'Your project'], [2, 'Conditions for everyone']].map(([n, l]) =>
+        h('button', { class: 'ws-step' + (step === n ? ' on' : '') + (step > n ? ' done' : ''), onclick: () => { step = n; render(); } }, h('span', { class: 'n' }, step > n ? '✓' : n), l))));
+      if (step === 1) {
+        const name = h('input', { type: 'text', placeholder: 'e.g. Pension app home' }); name.value = st.project.name === 'Untitled project' ? '' : st.project.name;
+        const goal = h('textarea', { rows: 3, placeholder: 'e.g. Do people understand that this money can’t be spent yet?' }); goal.value = st.project.goal || '';
+        const ctx = h('textarea', { rows: 2, placeholder: 'Who it’s for, where it lives…' }); ctx.value = st.project.context || '';
+        const save = () => { st.project.name = name.value.trim() || 'Untitled project'; st.project.goal = goal.value.trim(); st.project.context = ctx.value.trim(); store.save('project'); this.ui.renderPlace(); };
+        [name, goal, ctx].forEach(el => el.onchange = save);
+        const live = h('div', { class: 'ws-live' }, h('button', { class: 'ws-thumb none' + (!st.baselineDesignId ? ' on' : ''), onclick: () => { st.baselineDesignId = null; store.save('baseline'); render(); } }, h('span', {}, 'None')),
+          st.designs.map(d => h('button', { class: 'ws-thumb' + (st.baselineDesignId === d.id ? ' on' : ''), title: d.name, onclick: () => { st.baselineDesignId = d.id; store.save('baseline'); this.ui.renderInventory(); render(); } }, h('img', { src: d.thumb, alt: '' }), h('span', {}, d.name))));
+        body.append(h('div', { class: 'ws-card' },
+          h('label', { class: 'ws-l' }, 'Project name'), name,
+          h('label', { class: 'ws-l' }, 'What do you want to learn?'), goal,
+          h('details', { class: 'ws-more' }, h('summary', {}, 'More context (optional)'), ctx)),
+          h('div', { class: 'ws-card' }, h('label', { class: 'ws-l' }, 'Which version is live today?'), h('p', { class: 'ws-hint' }, 'Returning users at the plaza are used to this one.'), st.designs.length ? live : h('p', { class: 'ws-hint' }, 'Add a design first.')),
+          h('div', { class: 'ws-nav' }, h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: () => { save(); step = 2; render(); } }, 'Next →')));
+      } else {
+        const on = new Set(st.global.map(c => c.label));
+        body.append(h('p', { class: 'ws-hint lead' }, 'Pick what’s true for everyone in the village. Each house can still change it for its own people.'));
+        body.append(h('div', { class: 'ws-grid' }, R.PRESETS.map(pr => {
+          const active = on.has(pr.label);
+          return h('button', { class: 'ws-tile' + (active ? ' on' : ''), title: pr.detail, onclick: async () => {
+            if (active) { const c = st.global.find(c => c.label === pr.label); R.removeCondition('global', null, c.id); } else await R.addCondition('global', null, { ...pr });
+            this.ui.renderPlace(); render(); } },
+            h('span', { class: 'ic' }, pix(ICON[pr.axis] || 'star')), h('b', {}, pr.label), h('span', { class: 'd' }, pr.detail), h('span', { class: 'ck' }, active ? '✓' : '')); })));
+        st.global.filter(c => !R.PRESETS.some(p => p.label === c.label)).forEach(c => body.append(h('div', { class: 'ws-custom' }, h('b', {}, c.label), h('span', {}, c.detail || ''), h('button', { class: 'x', onclick: () => { R.removeCondition('global', null, c.id); this.ui.renderPlace(); render(); } }, '×'))));
+        body.append(h('details', { class: 'ws-more' }, h('summary', {}, 'Describe your own'), this.customAdder('e.g. “It’s the end of the tax year”', async p => { if (p.kind === 'constraint') { this.ui.toast('That sounds like a requirement. Post it at the mailbox instead.'); return; } await R.addCondition('global', null, { label: p.label, detail: p.detail, axis: p.axis || 'other', value: p.value || 'other', source: 'custom' }); this.ui.renderPlace(); render(); }, 'condition')));
+        const overrides = st.groups.map(g => { const e = R.effective(g.id); return e.overridden.length ? `${g.name} keeps its own ${e.overridden.map(c => c.label).join(', ')}` : null; }).filter(Boolean);
+        if (overrides.length) body.append(h('p', { class: 'ws-hint' }, overrides.join(' · ')));
+        body.append(h('div', { class: 'ws-nav' }, h('button', { class: 'btn ghost', onclick: () => { step = 1; render(); } }, '← Back'), h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: () => this._w._close() }, 'Done')));
+      }
     };
-    render(); this.sheet({ title: 'World Station', kicker: 'Global conditions & project', cls: 'worldsheet', wide: true, body });
+    render(); this._w = this.sheet({ title: 'World Station', kicker: 'Set up the village', cls: 'worldsheet', body });
   }
 
   // ------------------------------------------------------------------ studio

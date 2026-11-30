@@ -592,36 +592,26 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 }
 
 /* ---------- signboards above buildings ---------- */
-.sign { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; text-align: center; padding: 6px 14px 7px; border: 3px solid var(--ink); border-radius: 4px; background: #7a5233; color: #fff6e3; box-shadow: 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.12); white-space: nowrap; transition: filter .12s; }
-.sign::before, .sign::after { content: ''; position: absolute; top: -12px; width: 3px; height: 10px; background: var(--ink); }
+.sign { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; text-align: center; padding: 12px 28px 13px; border: 5px solid var(--ink); border-radius: 6px; background: #7a5233; color: #fff6e3; box-shadow: 0 3px 0 rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.12); white-space: nowrap; transition: filter .12s; }
+.sign::before, .sign::after { content: ''; position: absolute; top: -22px; width: 5px; height: 18px; background: var(--ink); }
 .sign::before { left: 18%; } .sign::after { right: 18%; }
-.sign b { display: block; font: 600 22px/1 var(--pixel); letter-spacing: .06em; text-shadow: 2px 2px 0 rgba(0,0,0,.35); }
-.sign span { display: block; font: 500 11px/1.2 var(--pixel); opacity: .85; margin-top: 3px; letter-spacing: .02em; }
+.sign b { display: block; font: 600 44px/1 var(--pixel); letter-spacing: .06em; text-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+.sign span { display: block; font: 500 20px/1.2 var(--pixel); opacity: .88; margin-top: 6px; letter-spacing: .02em; }
 .sign:hover { filter: brightness(1.12); }
-.sign.lvl.novice { background: #4f8a3f; }
-.sign.lvl.inter { background: #c58a1f; }
-.sign.lvl.expert { background: #3d5f8a; }
-.sign.lvl.senior { background: #7a4d8c; }
+.sign.lvl.novice { background: #4f7a43; }
+.sign.lvl.inter { background: #a87a2a; }
+.sign.lvl.expert { background: #3f5a7c; }
+.sign.lvl.senior { background: #6c4d7a; }
 .sign.lvl.custom { background: var(--accent); }
-.sign.fn { background: #6a4a35; padding: 4px 10px 5px; }
-.sign.fn b { font-size: 15px; }
+.sign.fn { background: #6a4a35; padding: 8px 20px 10px; }
+.sign.fn b { font-size: 30px; }
 
-/* ---------- name tags above people ---------- */
-.nametag { position: absolute; left: 0; top: 0; pointer-events: none; text-align: center; background: rgba(28,23,32,.84); color: #fff6e3; border-radius: 4px; padding: 3px 7px 4px; max-width: 190px; box-shadow: 0 1px 0 rgba(0,0,0,.4); }
-.nametag::after { content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); border: 4px solid transparent; border-bottom: 0; border-top-color: rgba(28,23,32,.84); }
-.nametag b { display: flex; align-items: center; justify-content: center; gap: 5px; font: 600 12px/1.15 var(--pixel); white-space: nowrap; }
-.nametag span { display: block; font: 400 10.5px/1.25 var(--sans); color: #d9cfc0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nametag .lv { font: 500 9px/1 var(--pixel); font-style: normal; text-transform: uppercase; letter-spacing: .05em; padding: 2px 4px; border-radius: 2px; background: #555; color: #fff; }
-.nametag .lv-novice { background: #4f8a3f; } .nametag .lv-returning { background: #c58a1f; } .nametag .lv-expert { background: #3d5f8a; } .nametag .lv-custom { background: var(--accent); }
-.nametag.mentor { background: rgba(92,122,82,.92); } .nametag.mentor::after { border-top-color: rgba(92,122,82,.92); }
-.nametag .st { display: flex; justify-content: center; gap: 4px; margin-top: 2px; }
-.nametag i { font: 500 9.5px/1 var(--pixel); font-style: normal; padding: 2px 4px; border-radius: 2px; background: rgba(255,255,255,.14); }
-.nametag i.th { animation: blink 1s infinite steps(2); }
-.nametag i.md.m-confused, .nametag i.md.m-frustrated { background: #a2381b; }
-.nametag i.md.m-worried, .nametag i.md.m-skeptical { background: #9a6a12; }
-.nametag i.md.m-delighted, .nametag i.md.m-confident { background: #3f7a3a; }
-.nametag i.md.m-curious { background: #3d5f8a; }
-.nametag i.pc { background: var(--ind); }
+/* ---------- name tags above people: name + level only, low contrast ---------- */
+.nametag { position: absolute; left: 0; top: 0; pointer-events: none; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; background: rgba(30,26,32,.55); color: #f1e9dc; border-radius: 3px; padding: 2px 6px 3px; }
+.nametag b { font: 500 12px/1.1 var(--pixel); }
+.nametag em { font: 400 10.5px/1.1 var(--pixel); font-style: normal; color: #c9bfb1; }
+.nametag i.th { font-style: normal; font: 600 12px/1 var(--pixel); color: #f1e9dc; animation: blink 1s infinite steps(2); }
+.nametag.mentor { background: rgba(30,26,32,.55); }
 
 /* ---------- idle nudge ---------- */
 .nudge { position: absolute; left: 0; top: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transition: opacity .3s; }
@@ -639,3 +629,83 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 .slot.samples .big { font-size: 22px; line-height: 40px; color: #f2c14e; }
 .slot.samples { animation: blink 1.6s infinite steps(2); animation-name: samplesPulse; }
 @keyframes samplesPulse { 50% { border-color: #f2c14e; } }
+
+/* =====================================================================
+   Unified game look: every panel is a wooden frame with parchment inside,
+   pixel type for headings and buttons — same language as the signboards.
+   ===================================================================== */
+:root { --wood: #7a5233; --wood-d: #3a271c; --wood-l: #b98a58; --parch: #f3e5c6; --parch-2: #fbf1dc; --parch-line: #d8bd8f; }
+.sheet-paper, .iv-person, .iv-canvas, .iv-dialog, .session-strip, .tip, .prompt, .place, .hbtn, .ctx {
+  background-color: var(--parch); border: 4px solid var(--wood-d); border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--wood-l), 5px 5px 0 rgba(20,14,10,.45);
+}
+.sheet-paper { box-shadow: inset 0 0 0 3px var(--wood-l), 0 0 0 3px var(--wood), 8px 8px 0 rgba(20,14,10,.5); }
+.hbtn { box-shadow: inset 0 0 0 2px var(--wood-l), 3px 3px 0 rgba(20,14,10,.45); }
+.hbtn:hover { background: var(--parch-2); box-shadow: inset 0 0 0 2px var(--wood-l), 4px 4px 0 rgba(20,14,10,.45); }
+.prompt::before { background: var(--parch); border-color: var(--wood-d); }
+.sh-head { background: var(--wood) repeating-linear-gradient(0deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px); color: #fff4dc; border-bottom: 4px solid var(--wood-d); }
+.sh-head h2, .modal h3, .iv-name, .serif, .letter h3, .mail-view h3, .title-in, .cmp-res h3, .persp-head h3, .intro-card h1 { font-family: var(--pixel); font-weight: 600; letter-spacing: .01em; }
+.sh-head h2 { font-size: 26px; text-shadow: 2px 2px 0 rgba(0,0,0,.3); }
+.sh-head .kicker { color: #f2c98a; }
+.sh-head .x { color: #fff4dc; } .sh-head .x:hover { background: rgba(255,255,255,.12); color: #fff; }
+.modal h3 { font-size: 22px; }
+.iv-name { font-size: 24px; }
+.title-in { font-size: 22px; }
+.btn { font-family: var(--pixel); font-weight: 500; font-size: 14px; border-radius: 3px; border-width: 2px; border-color: var(--wood-d); box-shadow: 2px 2px 0 var(--wood-d); }
+.btn:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--wood-d); }
+.btn.primary { background: var(--accent); border-color: var(--wood-d); }
+.btn.ghost { background: var(--parch-2); border-color: var(--parch-line); box-shadow: none; }
+.btn.ghost:hover:not(:disabled) { border-color: var(--wood); background: #fff7e6; }
+.chip { border-radius: 3px; }
+.c-sec, .ws-card, .steps li, .map-item, .ins, .exp, .req, .toggle, .cite, .doc, .diff, .shift, .persp-col, .m-x, .pick-grid button, .letter, .ed-tools, .ai-assist, .rep-bar, .cond-box, .add-doc {
+  background-color: var(--parch-2); border-color: var(--parch-line); border-radius: 3px;
+}
+.tabs { border-bottom-color: var(--wood-d); } .tabs button.on { background: var(--parch-2); border-color: var(--wood-d); border-bottom-color: var(--parch-2); }
+.form input[type=text], .form textarea, .form select, .c-sec input[type=text], .c-sec textarea, .c-sec select, .ws input, .ws textarea, .custom-add input, .modal input, .modal textarea, .dl-input, select:not(.mini) {
+  background: #fffaf0; border: 2px solid var(--parch-line); border-radius: 3px;
+}
+.iv-top b, .iv-badge { font-family: var(--pixel); }
+.iv-dialog { box-shadow: inset 0 0 0 3px var(--wood-l), 6px 6px 0 rgba(20,14,10,.55); }
+.dl-name { border-radius: 3px; border-color: var(--wood-d); }
+.st-head { background: var(--parch); }
+.sh-body { background: var(--parch); }
+
+/* ---------- World Station: two steps ---------- */
+.worldsheet { width: min(760px, 100%); }
+.ws { display: flex; flex-direction: column; gap: 14px; }
+.ws-steps { display: flex; gap: 8px; }
+.ws-step { flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--parch-2); border: 2px solid var(--parch-line); border-radius: 3px; font: 500 15px/1 var(--pixel); color: var(--ink-3); text-align: left; }
+.ws-step .n { width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 3px; font-size: 14px; }
+.ws-step.on { border-color: var(--wood-d); color: var(--ink); background: #fff7e6; box-shadow: 2px 2px 0 var(--wood-d); }
+.ws-step.on .n { background: var(--accent); color: #fff; border-color: var(--wood-d); }
+.ws-step.done { color: var(--ok); }
+.ws-card { border: 2px solid var(--parch-line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.ws-l { font: 500 14px/1.2 var(--pixel); color: var(--ink); margin-top: 4px; }
+.ws input, .ws textarea { width: 100%; padding: 9px 11px; font-size: 14px; }
+.ws-hint { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.ws-hint.lead { font-size: 14px; color: var(--ink-2); }
+.ws-more summary { cursor: pointer; font: 500 13px/1 var(--pixel); color: var(--accent-d); padding: 6px 0; }
+.ws-more[open] { display: flex; flex-direction: column; gap: 6px; }
+.ws-live { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ws-thumb { width: 92px; display: flex; flex-direction: column; gap: 4px; padding: 5px; background: #fffaf0; border: 2px solid var(--parch-line); border-radius: 3px; font: 500 11px/1.15 var(--pixel); text-align: left; }
+.ws-thumb img { width: 100%; height: 86px; object-fit: cover; object-position: top; border-radius: 2px; }
+.ws-thumb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-thumb.none { justify-content: center; align-items: center; min-height: 118px; color: var(--ink-3); }
+.ws-thumb.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.ws-tile { position: relative; display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; gap: 2px 10px; align-items: start; text-align: left; padding: 10px 12px; background: var(--parch-2); border: 2px solid var(--parch-line); border-radius: 3px; }
+.ws-tile:hover { border-color: var(--wood); }
+.ws-tile .ic { grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; background: #efe0bf; border: 2px solid var(--parch-line); border-radius: 3px; }
+.ws-tile .pix { width: 24px; height: 24px; image-rendering: pixelated; }
+.ws-tile b { font: 500 14px/1.15 var(--pixel); }
+.ws-tile .d { font-size: 11.5px; color: var(--ink-3); line-height: 1.3; }
+.ws-tile .ck { position: absolute; top: 6px; right: 8px; font: 600 14px/1 var(--pixel); color: #fff; }
+.ws-tile.on { background: #3f5a7c; border-color: var(--wood-d); color: #fff; box-shadow: 2px 2px 0 var(--wood-d); }
+.ws-tile.on .d { color: #d6e0ee; } .ws-tile.on .ic { background: #fff7e6; border-color: var(--wood-d); }
+.ws-custom { display: flex; gap: 8px; align-items: baseline; background: var(--parch-2); border: 2px solid var(--parch-line); border-radius: 3px; padding: 8px 10px; font-size: 13px; }
+.ws-custom b { font-family: var(--pixel); font-weight: 500; }
+.ws-custom span { flex: 1; color: var(--ink-3); }
+.ws-nav { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+@media (max-width: 1100px) { .sign b { font-size: 32px; } .sign span { font-size: 15px; } .sign { padding: 9px 20px 10px; } }
+.iv-top .btn.ghost { background: transparent; color: #f3ead9; border-color: #6b6172; }
+.iv-top .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.08); border-color: #cfc4b6; }

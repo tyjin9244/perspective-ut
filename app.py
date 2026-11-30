@@ -830,4 +830,5 @@ app.register_blueprint(perspective_bp)
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='localhost', port=int(os.environ.get('PORT', 5001)))
+    # No auto-reloader: a reload mid-request made the browser think the server was down.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', use_reloader=False, threaded=True, host='localhost', port=int(os.environ.get('PORT', 5001)))

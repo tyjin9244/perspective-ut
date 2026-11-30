@@ -328,7 +328,7 @@ export class Game {
     for (const l of this.labels || []) {
       if (l.ent) {
         const e = l.ent; const r = e.kind === 'resident' ? store.resident(e.id) : null;
-        const sig = [e.mood, e.thinking, r?.profile ? 1 : 0, r?.conditions.length, r?.name].join('|');
+        const sig = [e.thinking, r?.name].join('|');
         if (force || sig !== l.sig) { l.sig = sig; l.el.innerHTML = tagHtml(e, r); }
         l.wx = e.x; l.wy = e.y - 24;
       }
@@ -430,11 +430,8 @@ function shortTrait(r) {
   let v = a ? String(a.value) : (p.summary || '');
   v = v.split(/[.;,(]/)[0].trim(); return v.length > 30 ? v.slice(0, 29) + '…' : v;
 }
-function tagHtml(e, r) {
-  if (e.kind === 'mentor') return `<b>Wren</b><span>Senior designer · mentor</span>`;
+function tagHtml(e, r) { // just name + level, kept quiet
+  if (e.kind === 'mentor') return `<b>Wren</b><em>Senior</em>`;
   const g = store.group(e.gid); const lvl = LEVEL[g?.kind] || g?.name || '';
-  const trait = r?.profile ? [r.profile.age_band, shortTrait(r)].filter(Boolean).join(' · ') : LEVEL_TRAIT[g?.kind] || g?.name || '';
-  const extra = r?.conditions?.length ? `<i class="pc">+${r.conditions.length} personal</i>` : '';
-  const state = e.thinking ? `<i class="th">thinking…</i>` : e.mood ? `<i class="md m-${esc(e.mood)}">${esc(e.mood)}</i>` : '';
-  return `<b>${esc(r?.name || e.name)}<em class="lv lv-${esc(g?.kind || '')}">${esc(lvl)}</em></b><span>${esc(trait)}</span>${state || extra ? `<span class="st">${state}${extra}</span>` : ''}`;
+  return `<b>${esc(r?.name || e.name)}</b>${lvl ? `<em>${esc(lvl)}</em>` : ''}${e.thinking ? '<i class="th">…</i>' : ''}`;
 }

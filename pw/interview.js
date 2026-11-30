@@ -56,7 +56,7 @@ export class Interview {
     const canvasCol = h('section', { class: 'iv-canvas' }, h('div', { class: 'iv-canvas-top' }, tabs, h('span', { class: 'grow' }), h('span', { class: 'muted hint' }, designs.length && !designs[0].missing ? 'Point at any part: click a region or drag a box' : '')), stage, regionChip);
     const renderStage = () => {
       stage.innerHTML = ''; tabs.innerHTML = '';
-      if (!designs.length) { stage.append(h('div', { class: 'iv-empty' }, h('p', {}, 'No design in this conversation.'), h('button', { class: 'btn ghost', onclick: showAnother }, 'Show a design'))); return; }
+      if (!designs.length) { stage.append(h('div', { class: 'iv-empty' }, h('p', {}, 'No design in this conversation.'), h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show a design'))); return; }
       if (designs.length > 1) designs.forEach((d, i) => tabs.append(h('button', { class: 'tab' + (i === shown ? ' on' : ''), onclick: () => { shown = i; region = null; renderStage(); renderRegion(); } }, (exp.kind === 'transition' ? (i === 0 ? 'Used to: ' : 'Now: ') : `Option ${String.fromCharCode(65 + i)}: `) + d.name)));
       else tabs.append(h('span', { class: 'tab on' }, designs[0].name));
       const d = designs[shown]; const src = store.image(d.id);

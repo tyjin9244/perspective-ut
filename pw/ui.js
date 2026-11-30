@@ -91,7 +91,7 @@ export class UI {
     if (!this.game?.scene) return; const id = this.game.sceneId; const sc = this.game.scene;
     const L = LOCATIONS[id]; const g = sc.group;
     const name = id === 'village' ? (this.nearLocName || 'The Village') : (g ? g.name : L?.name);
-    const hint = id === 'village' ? (this.S.project.name !== 'Untitled project' ? this.S.project.name : 'Walk with WASD or click · E to interact') : (g ? g.purpose || g.traits : L?.hint);
+    const hint = id === 'village' ? (this.S.project.name !== 'Untitled project' ? this.S.project.name : 'Walk with WASD or click · Enter to interact') : (g ? g.purpose || g.traits : L?.hint);
     this.place.innerHTML = '';
     this.place.append(h('div', { class: 'pl-name' }, name), h('div', { class: 'pl-hint' }, hint));
     const chips = h('div', { class: 'pl-chips' });
@@ -175,9 +175,11 @@ export class UI {
     const sel = this.S.selected; const acts = [];
     if (pr.kind === 'ent') {
       const e = pr.ent;
-      if (e.kind === 'mentor') { acts.push({ id: 'primary', key: 'E', label: 'Talk to Wren', run: () => this.interview.mentor() }); return acts; }
-      acts.push({ id: 'primary', key: 'E', label: 'Talk', run: () => this.talk(e) });
-      if (sel.length === 1) acts.push({ id: 'show', key: 'G', label: `Show ${e.name}`, run: () => this.show(e.gid, [e.id], sel) });
+      if (e.kind === 'mentor') { acts.push({ id: 'primary', key: 'Enter', label: 'Talk to Wren', run: () => this.interview.mentor() }); return acts; }
+      // One action per person: show what you carry, or talk about what they've already seen.
+      const seen = this.session?.exp?.residentIds.includes(e.id) && sel.every(id => this.session.exp.designIds.includes(id));
+      if (sel.length && !seen) acts.push({ id: 'primary', key: 'Enter', label: `Show ${e.name}`, run: () => this.show(e.gid, [e.id], sel.slice(0, 1)) });
+      else acts.push({ id: 'primary', key: 'Enter', label: seen ? `Ask ${e.name} about it` : `Talk to ${e.name}`, run: () => this.talk(e) });
       if (sel.length >= 1) acts.push({ id: 'group', key: 'H', label: 'Show everyone here', run: () => this.show(e.gid, null, sel.slice(0, 1)) });
       if (sel.length >= 2) acts.push({ id: 'compare', key: 'C', label: `Compare ${sel.length}`, run: () => this.show(e.gid, null, sel, 'compare') });
       const base = this.S.baselineDesignId; if (base && sel.length === 1 && sel[0] !== base) acts.push({ id: 'update', key: 'U', label: 'Show as an update', run: () => this.show(e.gid, null, [base, sel[0]], 'transition') });
@@ -185,11 +187,11 @@ export class UI {
       return acts;
     }
     const z = pr.zone;
-    const map = { door: ['Enter ' + z.label, () => this.game.enter(z.loc)], lot: ['Build a research house', () => this.panels.lot(z.lot)], mailbox: [this.S.mail.some(m => !m.read) ? 'Read new mail' : 'Open mailbox', () => this.panels.mailbox()],
+    const map = { door: ['Go into ' + z.label, () => this.game.enter(z.loc)], lot: ['Build a research house', () => this.panels.lot(z.lot)], mailbox: [this.S.mail.some(m => !m.read) ? 'Read new mail' : 'Open mailbox', () => this.panels.mailbox()],
       notice: ['Read requirements', () => this.panels.notice()], conditions: ['Inspect conditions', () => this.panels.conditions(z.groupId)], studio: ['Open the studio', () => this.panels.studio()],
       kb: ['Browse Wren’s shelf', () => this.panels.kb()], notebook: ['Open notebook', () => this.panels.notebook()], world: ['Open the console', () => this.panels.world()], archive: ['Open the archive', () => this.panels.archive()], classic: ['Full UT report', () => this.panels.archive('reports')] };
     const [label, run] = map[z.type] || ['Interact', () => {}];
-    acts.push({ id: 'primary', key: 'E', label, run });
+    acts.push({ id: 'primary', key: 'Enter', label, run });
     if (z.type === 'conditions' && sel.length) acts.push({ id: 'group', key: 'H', label: 'Show everyone', run: () => this.show(z.groupId, null, sel.slice(0, 1)) });
     return acts;
   }
@@ -197,10 +199,8 @@ export class UI {
     const el = this.promptEl; el.innerHTML = '';
     if (!this.prompt || this.modalOpen) { el.classList.remove('on'); return; }
     const acts = this.actionsFor(this.prompt); this.promptActs = acts;
-    const title = this.prompt.kind === 'ent' ? this.prompt.ent.name + (this.prompt.ent.kind === 'resident' ? ` · ${store.group(this.prompt.ent.gid)?.name.replace('’s', '’s')}` : ' · Senior designer') : null;
-    if (title) el.append(h('div', { class: 'p-title' }, title));
     const row = h('div', { class: 'p-row' });
-    acts.forEach(a => row.append(h('button', { class: 'p-act' + (a.id === 'primary' ? ' main' : '') + (a.id === 'hint' ? ' hint' : ''), onclick: () => a.run() }, a.key ? h('kbd', {}, a.key) : null, a.label)));
+    acts.forEach(a => row.append(h('button', { class: 'p-act' + (a.id === 'hint' ? ' hint' : ''), onclick: () => a.run() }, a.key ? h('kbd', {}, a.key) : null, a.label)));
     el.append(row); el.classList.add('on');
   }
   syncPrompt() {
@@ -231,11 +231,7 @@ export class UI {
     const exps = this.S.experiments.filter(x => x.residentIds.includes(ent.id) && x.status === 'done');
     const last = this.session?.exp?.residentIds.includes(ent.id) ? this.session.exp : exps[exps.length - 1];
     if (last) return this.interview.open(last.id, ent.id);
-    if (this.S.selected.length) {
-      const go = await this.ask({ title: `${ent.name} hasn’t seen anything yet`, body: 'Show them the design you’re carrying first? Their first impression will be recorded as an experiment.', options: [{ id: 'show', label: 'Show the design' }, { id: 'chat', label: 'Just talk' }] });
-      if (go === 'show') return this.show(ent.gid, [ent.id], this.S.selected.slice(0, 1));
-      if (go !== 'chat') return;
-    }
+    if (this.S.selected.length) return this.show(ent.gid, [ent.id], this.S.selected.slice(0, 1));
     // plain conversation: a 'chat' record without a design
     const r = store.resident(ent.id);
     if (!r.profile) R.ensureProfiles(ent.gid, null).catch(() => {}); // fills in the background; the chat opens now
@@ -337,10 +333,10 @@ export class UI {
       return d ? { x: d.x, y: d.y - 6, label: names[loc] } : null;
     }
     const zone = t => (g.scene.interact || []).find(z => z.type === t);
-    if (id === 'office') { const w = g.ents.find(e => e.kind === 'mentor'); return w ? { x: w.x, y: w.y + 12, label: 'Talk to Wren (E)' } : null; }
-    if (id === 'studio') { const z = zone('studio'); return z ? { x: z.x, y: z.y, label: 'Open the workbench (E)' } : null; }
-    if (id === 'station') { const z = zone('world'); return z ? { x: z.x, y: z.y, label: 'Use the console (E)' } : null; }
-    if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records (E)' } : null; }
+    if (id === 'office') { const w = g.ents.find(e => e.kind === 'mentor'); return w ? { x: w.x, y: w.y + 12, label: 'Talk to Wren (Enter)' } : null; }
+    if (id === 'studio') { const z = zone('studio'); return z ? { x: z.x, y: z.y, label: 'Open the workbench (Enter)' } : null; }
+    if (id === 'station') { const z = zone('world'); return z ? { x: z.x, y: z.y, label: 'Use the console (Enter)' } : null; }
+    if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records (Enter)' } : null; }
     const res = near(g.residentEnts()); if (!res) return null;
     const ran = done.some(e => e.groupId === res.gid);
     const label = !st.designs.length ? `Meet ${res.name} (add a design with + to show them)` : !st.selected.length ? `Pick a design below, then meet ${res.name}` : ran ? `Click ${res.name} to interview them` : `Walk up to ${res.name}, then press H to show everyone`;

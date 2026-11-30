@@ -95,8 +95,7 @@ export class Game {
       if (this.ui.capturing(e)) return;
       const k = e.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { this.keys.add(k); this.player.path = null; e.preventDefault(); }
-      if (k === 'e' || k === 'enter' || k === ' ') { if (this.ui.promptAction('primary')) e.preventDefault(); }
-      if (k === 'g') this.ui.promptAction('show');
+      if (k === 'enter') { if (this.ui.promptAction('primary')) e.preventDefault(); }
       if (k === 'c') this.ui.promptAction('compare');
       if (k === 'u') this.ui.promptAction('update');
     });

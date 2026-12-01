@@ -352,7 +352,7 @@ export class UI {
     const g = this.game, st = this.S, id = g.sceneId; const done = st.experiments.filter(e => e.status === 'done' && e.kind !== 'chat');
     const near = (list) => { let best = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - g.player.x, e.y - g.player.y); if (d < bd) { bd = d; best = e; } } return best; };
     if (id === 'village') {
-      const loc = !done.length ? 'cafe' : !done.some(e => e.location === 'library') ? 'library' : !st.mentor.history.length ? 'office' : 'plaza';
+      const loc = !done.length ? 'cafe' : !done.some(e => e.location === 'library') ? 'library' : !(st.mentor.met || st.mentor.history.length) ? 'office' : 'plaza';
       const d = doorOf(loc);
       return d ? { x: d.x, y: d.y - 6, label: 'Walk to where you want to go' } : null;
     }

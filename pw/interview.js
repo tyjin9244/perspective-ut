@@ -210,6 +210,7 @@ export class Interview {
 
   // ------------------------------------------------------------------ mentor
   mentor() {
+    store.state.mentor.history = []; // every visit to Wren starts a fresh conversation (never kept between visits or reloads)
     const st = this.S; let busy = false;
     const w = this.wrap('interview mentor');
     const portraitBox = h('div', { class: 'iv-portrait' }); const setMood = m => { portraitBox.innerHTML = ''; portraitBox.append(portraitEl(WREN_LOOK, m, 132)); }; setMood('confident');

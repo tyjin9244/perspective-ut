@@ -352,7 +352,7 @@ export async function compareExperiments(aId, bId) {
 
 // ------------------------------------------------------------------ mentor
 export async function askMentor(question, designIds) {
-  const st = S(); const h = st.mentor.history;
+  const st = S(); const h = st.mentor.history; st.mentor.met = true;
   h.push({ role: 'designer', text: question || 'Here is where I am. What am I missing?', ts: Date.now() });
   const ds = []; for (const id of (designIds || []).slice(0, 2)) { const d = store.design(id); if (d) ds.push({ name: d.name, image: (await prep(id, store.image(id), 1000)).image }); }
   const main = store.design((designIds || [])[0]);

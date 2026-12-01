@@ -21,7 +21,10 @@ _model = None
 _lock = threading.Lock()
 
 # Flash = fast and image-capable. Override with GEMINI_MODEL if Google renames/retires it.
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+# Tried in order when the current model is overloaded (503), out of quota (429) or retired (404).
+# (Nov 2026: gemini-2.5-flash is closed to new keys; 3.7/3.8 were overloaded or quota-limited on a new key.)
+FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-latest"]
 # Thinking tokens per effort level ("low" keeps live reactions fast).
 THINKING = {"low": 0, "medium": 1024, "high": 4096}
 
@@ -94,9 +97,12 @@ def gemini_text(system: str, content: list, effort: str = "low", max_tokens: int
 
     parts = _parts(content)
     with_thinking = True
-    for attempt in range(4):
+    chain = [gemini_model()] + [m for m in FALLBACK_MODELS if m != gemini_model()]
+    idx, tries = 0, 0
+    while True:
+        model = chain[idx]
         try:
-            resp = client.models.generate_content(model=gemini_model(), contents=[types.Content(role="user", parts=parts)],
+            resp = client.models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)],
                                                   config=config(with_thinking))
             text = resp.text or ""
             if not text.strip():
@@ -104,19 +110,23 @@ def gemini_text(system: str, content: list, effort: str = "low", max_tokens: int
                 if fb and getattr(fb, "block_reason", None):
                     raise ValueError("The model declined this request. Try rephrasing it.")
                 raise ValueError("Gemini returned an empty response.")
+            if idx:  # remember the model that worked for later calls
+                _model = model
             return text
         except errors.APIError as e:
             code = getattr(e, "code", 0) or 0
             msg = str(e).lower()
-            if code == 404 and attempt == 0:  # model retired/renamed -> find the current Flash
-                found = _resolve_flash_model(client)
-                if found and found != gemini_model():
-                    _model = found
-                    continue
+            tries += 1
             if code == 400 and "thinking" in msg and with_thinking:  # model doesn't take a budget
                 with_thinking = False
                 continue
-            if code in (429, 500, 503) and attempt < 3:
-                time.sleep(1.5 * (attempt + 1) + (2 if code == 429 else 0))
+            if code in (404, 429, 500, 503) and tries < 6:
+                if code == 503 and tries == 1:
+                    time.sleep(1.5)  # brief spike: one retry on the same model
+                    continue
+                if idx + 1 < len(chain):
+                    idx += 1
+                    continue
+                time.sleep(2 * tries)
                 continue
             raise

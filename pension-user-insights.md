@@ -1,500 +1,500 @@
-# 토스뱅크 연금 사용자 리서치 종합 정리
+# Toss Bank Pension — User Research Synthesis
 
-> 6명의 토스뱅크 연금저축 가입자 대상 심층 인터뷰 기반 질적 분석 결과.
-> 두 개의 리포트(분석 리포트 + 패턴 분석)를 통합 정리함.
+> Qualitative analysis based on in-depth interviews with 6 Toss Bank pension savings customers.
+> Combines two reports (the analysis report and the pattern analysis).
 
 ---
 
-## 1. 리서치 개요
+## 1. Research overview
 
-### 리서치 문제 (RQ)
-- RQ1: 연금에 대한 유저의 지식 구조는 어떠한가?
-- RQ2: 연금 상품 가입의 동기와 트리거는 무엇인가?
-- RQ3: 연금 상품 선택의 의사결정은 어떻게 이루어지는가?
-- RQ4: 토스뱅크 연금 상품을 가입했는데도 인지하지 못하는 이유는 무엇인가?
+### Research questions (RQ)
+- RQ1: How is users' knowledge about pensions structured?
+- RQ2: What motivates and triggers signing up for a pension product?
+- RQ3: How do people decide which pension product to choose?
+- RQ4: Why do people who signed up for a Toss Bank pension product not realise they have it?
 
-### 참여자 구성 (6명)
+### Participants (6)
 
-| 참여자 | 세그먼트 | 사전 연금 지식 | 고용 형태 | 연금 상품 |
+| Participant | Segment | Prior pension knowledge | Employment | Pension products |
 |--------|-----------|------------|----------|---------|
-| P01 | 투자 비활성 | 세액공제 정도 | 직장인(정규직) | 연금보험(외부) + 연금저축(토스) |
-| P02 | 투자 비활성 | 세액공제 정도 | 직장인(정규직) | 연금저축(토스) |
-| P03 | 투자 비활성 | 거의 몰랐다~세액공제 정도 | 직장인(정규직) | 연금저축(토스) |
-| P04 | 투자 활성 | 세액공제·투자·과세이연 | 직장인(정규직) | 연금저축(신한증권, 직접) |
-| P05 | 투자 활성 | 세액공제 정도 | 사업자 | IRP(미래에셋) + 연금저축(토스) |
-| P06 | 투자 비활성 | 세액공제·투자 가능 정도 | 직장인(정규직) | 연금저축(토스, 본인 미인지) |
+| P01 | Not actively investing | About the tax credit | Employee (full-time) | Pension insurance (elsewhere) + pension savings (Toss) |
+| P02 | Not actively investing | About the tax credit | Employee (full-time) | Pension savings (Toss) |
+| P03 | Not actively investing | Almost none to the tax credit | Employee (full-time) | Pension savings (Toss) |
+| P04 | Actively investing | Tax credit, investing, tax deferral | Employee (full-time) | Pension savings (Shinhan Securities, directly) |
+| P05 | Actively investing | About the tax credit | Business owner | IRP (Mirae Asset) + pension savings (Toss) |
+| P06 | Not actively investing | Tax credit and that you can invest | Employee (full-time) | Pension savings (Toss; unaware of it) |
 
-- **투자 활성** 2명(P04, P05), **투자 비활성** 4명(P01~P03, P06)
-- **토스 경유 가입** 5명(P01~P03, P05, P06), **토스 미경유** 1명(P04)
+- **Actively investing**: 2 (P04, P05); **not actively investing**: 4 (P01–P03, P06)
+- **Signed up via Toss**: 5 (P01–P03, P05, P06); **not via Toss**: 1 (P04)
 
-### 분석 프레임워크
-- **Decision Journey**: (a) 필요성 인지 → (b) 학습 → (c) 상품/금융사 선택 → (d) 가입 실행 → (e) 활용
-- **Four Forces**: Push(현 상태 불만) / Pull(새 솔루션의 끌어당김) / Anxiety(불안) / Habit(관성)
-- 각 Journey 단계에서 어떤 Force가 작용하는지를 교차 분석
-- **해석 수준 표기**: L1(직접 진술) / L2(합리적 추론) / L3(해석적 가설, 추가 검증 필요)
+### Analysis framework
+- **Decision journey**: (a) recognising the need → (b) learning → (c) choosing a product/provider → (d) signing up → (e) using it
+- **Four Forces**: Push (dissatisfaction with the status quo) / Pull (attraction of the new solution) / Anxiety / Habit (inertia)
+- Cross-analysed which forces act at each journey stage
+- **Interpretation levels**: L1 (direct statement) / L2 (reasonable inference) / L3 (interpretive hypothesis, needs further validation)
 
 ---
 
-## 2. Journey × Forces 통합 분석 요약
+## 2. Journey × Forces summary
 
-### Journey × Forces 개관
+### Overview
 
-| Journey 단계 | 주요 Push | 주요 Pull | 주요 Anxiety | 주요 Habit |
+| Journey stage | Main Push | Main Pull | Main Anxiety | Main Habit |
 |-------------|---------|---------|------------|----------|
-| (a) 필요성 인지 | 노후 불안, 세금 부담 | — | — | 현 상태 관성 |
-| (b) 학습 | — | — | 지식 부족 공포 | 기존 학습 방식 고착 |
-| (c) 상품/금융사 선택 | — | 이벤트, UX 편의성 | 선택 과부하, 복잡성 | 플랫폼 관성 |
-| (d) 가입 실행 | — | 이벤트 보상 | 돈이 묶임, 복잡성 | — |
-| (e) 활용 | — | 수익률 기대 | 종목 선택 공포 | 예적금 관성 |
+| (a) Recognising the need | Retirement worry, tax burden | — | — | Status-quo inertia |
+| (b) Learning | — | — | Fear of not knowing enough | Stuck in existing ways of learning |
+| (c) Choosing a product/provider | — | Events, UX convenience | Choice overload, complexity | Platform inertia |
+| (d) Signing up | — | Event rewards | Money locked up, complexity | — |
+| (e) Using it | — | Expected returns | Fear of picking investments | Deposit/savings inertia |
 
-### 핵심 발견: 이벤트 퍼널의 구조적 문제
-- 현재 토스의 이벤트 퍼널은 Journey의 (a)→(b)→(c)를 건너뛰고 Pull 단독으로 (d)에 도달시키는 구조
-- 이 "단축"이 "유령 계좌" 문제를 만드는 원인 — Journey와 Forces를 겹쳐봐야 비로소 드러남
+### Key finding: a structural problem in the event funnel
+- Toss's current event funnel skips journey stages (a)→(b)→(c) and gets people to (d) on Pull alone
+- This "shortcut" causes the "ghost account" problem — visible only when the journey and the forces are overlaid
 
 ---
 
-## 3. 단계별 상세 분석
+## 3. Detailed analysis by stage
 
-### (a) 필요성 인지 — Push가 행동으로 전환되는 조건
+### (a) Recognising the need — when Push turns into action
 
-**관찰**: 6명 모두 "노후 불안"을 언급했으나, 추상적 불안과 구체적 체감 사이에 결정적 차이가 있음.
+**Observation**: all 6 mentioned "retirement worry", but there's a decisive difference between abstract worry and something felt concretely.
 
-**필요성 인식의 3가지 경로와 행동 전환 강도**:
+**Three paths to recognising the need, and how strongly each turns into action**:
 
-| 경로 | 참여자 | 행동 전환 |
+| Path | Participant | Turned into action |
 |------|--------|----------|
-| 가족 연금 수급 직접 관찰 | P02 | 증액 의지 + 투자 계획 수립 |
-| 가족 연금 수급 직접 관찰 | P03 | 월 50만 원 정기 납입 실행 |
-| 간접 미디어 관찰 | P06 | 동기 형성되었으나 행동 미연결 |
-| 전문가/도서 | P01 | 설계사 의존 가입, 자기주도 행동 미발생 |
+| Directly saw a family member receive a pension | P02 | Wants to increase contributions + made an investment plan |
+| Directly saw a family member receive a pension | P03 | Pays in ₩500,000 a month regularly |
+| Saw it indirectly in the media | P06 | Motivated, but not connected to action |
+| Experts/books | P01 | Signed up relying on an insurance agent; no self-directed action |
 
-**핵심 메커니즘**: 구체적 타인 관찰(가족의 연금 수급 격차)이 Push를 행동으로 전환하는 가장 강력한 경로. 간접 매체(TV)는 인식은 형성하되 행동 미연결.
+**Key mechanism**: seeing a specific other person (the gap in a family member's pension income) is the strongest path from Push to action. Indirect media (TV) builds awareness but doesn't lead to action.
 
-**Forces 작용**: Push(노후 불안)는 보편적이나 행동 전환력이 약함. **감성적 트리거(타인 관찰)가 인식을 형성하고, 구체적 숫자(시뮬레이션, 수급 격차)가 행동을 촉발**하는 이중 구조.
+**Forces**: Push (retirement worry) is universal but weak at producing action. It's a two-part structure: **an emotional trigger (seeing others) builds awareness, and concrete numbers (simulation, income gap) trigger action**.
 
-→ **제품 시사점**: 이벤트 퍼널 진입 전에 "나의 상황에 기반한 구체적 부족분 체감"을 먼저 제공해야 함. "40대라면 노후 생활비를 목표로 정해보라" 유형의 시뮬레이션이 후보.
+→ **Product implication**: before the event funnel, first give people "a concrete sense of their own shortfall, based on their situation". A simulation like "In your 40s? Set a target for your retirement living costs" is a candidate.
 
-### (a→b) 전환: 인지에서 학습으로 — 대부분 여기서 멈춤
+### (a→b) From awareness to learning — where most people stop
 
-- Habit(현 상태 관성)과 Anxiety(지식 부족)가 전환을 차단
-- "연금을 공부하겠다"고 시작한 참여자 **0명**. 학습은 항상 다른 동기(재테크, 세금 문제)의 부산물로만 발생
-- "공부해야겠다"는 의향 표현이 실제 행동으로 이어질 가능성은 낮음. 의도와 행동의 괴리가 반복적으로 관찰됨
+- Habit (status-quo inertia) and Anxiety (lack of knowledge) block the transition
+- **0** participants started out to "study pensions". Learning only ever happened as a by-product of other motives (personal finance, a tax problem)
+- Saying "I should study it" is unlikely to lead to action. The gap between intention and behaviour was seen repeatedly
 
-→ **제품 시사점**: 사용자의 독립적 학습을 전제한 설계는 작동하지 않음. 학습이 아닌 **행동 경로를 제공하되, 경로 안에서 자연스럽게 이해가 형성되는 구조**가 필요
+→ **Product implication**: designs that assume users will learn on their own don't work. Provide **a path to action, not learning, structured so understanding forms naturally along the way**
 
-### (b) 학습 — 지식 구조의 질적 차이와 학습-실행 단절
+### (b) Learning — qualitative differences in knowledge, and the learning–action gap
 
-**관찰**: 지식의 높낮이가 아니라, 지식이 조직되는 방식 자체가 질적으로 다른 **3가지 패턴**으로 분화
+**Observation**: not a matter of more or less knowledge — knowledge is organised in **3 qualitatively different patterns**
 
-| 패턴 | 참여자 | 특징 |
+| Pattern | Participants | Characteristics |
 |------|--------|------|
-| A: "들어본 것들의 모자이크" | P01, P02, P06 | 다양한 개념을 단편적으로 접했으나 개념 간 연결 없음. "~라고 들었다" 기반 |
-| B: "한 측만 깊은 편향 지식" | P03, P05 | 특정 맥락(직무/세금)에 의해 한 영역만 구체적, 나머지는 공백 |
-| C: "통합적 전략 지식" | P04 | 세액공제·과세이연·운용비를 연결하여 전략으로 활용 |
+| A: "A mosaic of things I've heard" | P01, P02, P06 | Has met many concepts in fragments, with no links between them. Based on "I heard that..." |
+| B: "Deep on one side only" | P03, P05 | One area is concrete because of a specific context (job/taxes); the rest is blank |
+| C: "Integrated strategic knowledge" | P04 | Connects tax credit, tax deferral and fees and uses them as a strategy |
 
-**학습-실행 단절**: 5/6명(P04 제외)에서 학습이 행동으로 전환되지 않음
-- P01: "계속 공부만 하고... 무서워 가지고 거기 직접 못 하고" — 1년 반 미실행
-- P03: "잘 모르니까요. 무섭잖아요" — 납입금의 75%를 현금으로 방치
-- **학습이 오히려 두려움을 강화하는 역설** 관찰
+**Learning–action gap**: in 5 of 6 (all but P04), learning didn't turn into action
+- P01: "I just kept studying... I was scared, so I couldn't do it myself" — nothing done for a year and a half
+- P03: "Because I don't really know. It's scary" — left 75% of contributions sitting in cash
+- **Paradox observed: learning actually strengthened the fear**
 
-**가입이 학습의 계기가 되지 못함**: 6명 중 가입 후 의미 있는 신규 학습이 관찰된 사례 **0명**
+**Signing up didn't prompt learning**: **0** of 6 showed meaningful new learning after signing up
 
-**학습 채널**: 6명 모두 유튜브, 블로그, 지인, 도서 등 **비공식 채널**이 지배적. 공식 금융기관 대면 상담을 주요 출처로 언급한 참여자는 없었음.
+**Learning channels**: for all 6, **informal channels** dominate — YouTube, blogs, acquaintances, books. No one named face-to-face advice at an official financial institution as a main source.
 
-**학습 양식의 분화**:
+**Learning styles**:
 
-| 학습 특성 | 패턴 A "모자이크" | 패턴 B "편향 지식" | 패턴 C "통합 전략" |
+| Trait | Pattern A "mosaic" | Pattern B "one-sided" | Pattern C "integrated strategy" |
 |----------|-----------------|----------------|----------------|
-| 학습 동기 | 알고리즘/주변 노출 | 구체적 문제 해결 (세금, 직무) | 포괄적 재테크 학습 |
-| 학습 양식 | 수동적 노출, 반복 친숙화 | 문제 기반 탐색 | 능동적 검증, 크로스체크 |
-| 사회적 학습 | 방향 확인형 ("해야 한다") | 전문가/콘텐츠 참조 | 사회적 학습 거부, 자기 주도 |
-| 학습→실행 | 단절 (공부만, 무서움) | 편향적 실행 (한 측만) | 즉시 실행 (학습=실행) |
-| 정보 품질 인식 | 낮음 (구분 없이 수용) | 중간 (운용사 vs 개인 구분) | 높음 (HTS로 크로스체크) |
+| Motive to learn | Algorithm/exposure from people around | Solving a specific problem (taxes, job) | Broad personal-finance learning |
+| Style | Passive exposure, familiarity through repetition | Problem-based exploration | Active verification, cross-checking |
+| Social learning | Confirms direction ("you should") | Refers to experts/content | Rejects social learning, self-directed |
+| Learning → action | Disconnected (only studies, scared) | One-sided action | Immediate (learning = doing) |
+| Sense of information quality | Low (accepts everything) | Medium (fund manager vs. individual) | High (cross-checks in the trading app) |
 
-→ **제품 시사점**: 사용자의 독립적 학습을 전제한 설계는 작동하지 않음. 학습이 아닌 행동 경로를 제공하되, 경로 안에서 자연스럽게 이해가 형성되는 구조가 필요
+→ **Product implication**: designs that assume users will learn on their own don't work. Provide a path to action, not learning, structured so understanding forms naturally along the way
 
-### (b→c) 전환: 학습에서 선택으로 — "뾰족한 기준"의 부재
+### (b→c) From learning to choosing — no "sharp criterion"
 
-- 참여자들은 나름의 비교를 시도하지만, 특정 금융사를 선택할 뾰족한 기준을 만들지 못함
-- 탐색의 실질적 목적은 최적 상품을 찾는 것이 아니라, **"스스로를 설득할 이유"를 구성하는 것**에 가까움
-- Anxiety(선택 과부하)가 이 전환의 핵심 장벽
-- 비교 기준 자체가 없기 때문에 발생 — 정보 부족이 아니라 **정보를 조직할 축의 부재**
+- Participants try to compare in their own way but can't form a sharp criterion for choosing a particular provider
+- The real purpose of their searching is less to find the best product than to **build "a reason to convince myself"**
+- Anxiety (choice overload) is the key barrier at this transition
+- It happens because there's no basis for comparison — not a lack of information but **no axis to organise information along**
 
-### (c) 상품·금융사 선택 — Pull과 Habit의 교차, 비교 없는 결정
+### (c) Choosing a product and provider — Pull meets Habit; decisions without comparison
 
-**관찰**: 6명 중 5명이 체계적 비교 없이 선택. 선택 메커니즘이 **토스 제휴 상품과 비토스 상품에서 질적으로 다름**.
+**Observation**: 5 of 6 chose without systematic comparison. The mechanism is **qualitatively different for Toss partner products and non-Toss products**.
 
-**토스 제휴 상품 선택: 플랫폼 관성 + 이벤트가 선택을 대신함**
-- 토스 경유 가입자(P01~P03, P05, P06)는 "토스 앱 안에서" 선택이 완결됨
-- 비교 범위가 토스 앱 내 제휴사로 한정되며, 플랫폼 밖 대안은 고려 대상에 포함되지 않음
-- 제휴사 간 선택 기준은 사실상 부재
+**Toss partner products: platform inertia + events make the choice**
+- People who signed up via Toss (P01–P03, P05, P06) completed the choice "inside the Toss app"
+- Comparison is limited to partners inside the Toss app; alternatives outside the platform aren't considered
+- There's effectively no criterion for choosing between partners
 
-**비토스 상품 선택: 기존 관계·플랫폼 관성이 선택을 결정함**
-- P04: "그냥 익숙해서" 신한투자증권 선택 — 기존 증권사 사용 관성이 지배적
-- P01: 보험설계사의 추천 안에 모두 포함 — 기존 대면 관계에 선택을 위임
+**Non-Toss products: existing relationships and platform inertia decide**
+- P04: chose Shinhan Securities "just because it's familiar" — inertia from the brokerage already used dominates
+- P01: everything was included in the insurance agent's recommendation — delegated the choice to an existing face-to-face relationship
 
-**공통 관찰: "한 덩이" 결정 구조**
-- 유형 선택(IRP/연금저축)과 제휴사 선택이 분리되지 않음
-- P02: "가입할 때는 어떤 연금 종류를 선택해야 하는지 그 정도까지 생각하지 않았다"
-- 토스 경유에서는 이벤트가, 비토스 경유에서는 설계사/기존 플랫폼이 "한 덩이"를 통째로 전달하는 구조
+**Common observation: a "single lump" decision**
+- Choosing the type (IRP / pension savings) and the provider aren't separate
+- P02: "When I signed up, I didn't think as far as which type of pension to choose"
+- Via Toss, the event delivers the whole "lump"; outside Toss, the agent or existing platform does
 
-**사후 합리화 패턴**: 5/6명(P04 제외)에서 가입 근거가 약하거나 부재한 상태에서 가입 이유를 사후에 구성
-- 추정형 언어가 반복됨: P02 "아마 포인트가 제일 높았을 **거예요**", P05 "아마 제 추측은", P06 "이벤트가 있어서 가입했던 거 **같아요**"
-- P04만 "과세이연→복리"라는 명확한 사전 근거를 보유하여 합리화 불필요
+**Post-hoc rationalisation**: in 5 of 6 (all but P04), the reason for signing up was weak or absent and constructed afterwards
+- Guessing language recurs: P02 "it **probably** had the most points", P05 "my guess is", P06 "I **think** I signed up because there was an event"
+- Only P04 had a clear prior reason ("tax deferral → compounding"), so needed no rationalisation
 
-**통제감의 두 층위: 실제 통제와 "통제감 장치"의 분리**
+**Two layers of control: real control vs. "sense-of-control devices"**
 
-| 참여자 | 실제 통제 | 통제감 장치 |
+| Participant | Real control | Sense-of-control device |
 |--------|---------|----------|
-| P04 | 전략 수립, 상품 선택, 운용 전반 | 불필요 (실제 통제 충분) |
-| P05 | 자동화 설계, 종목 직접 선택 | 잠금의 "안전장치" 재정의 |
-| P03 | 부분적 (정보 탐색) | 로보어드바이저 거부 + 인플루언서 따라 직접 매수 |
-| P01 | 부재 | 설계사에게 "유지해도 되는지 되게 자주 물어봄" — 확인 의식 |
-| P06 | 부재 | "이제부터는 손대지 않겠다" — 통제 불가를 자발적 비개입으로 재정의 |
+| P04 | Strategy, product choice, overall management | Not needed (real control is enough) |
+| P05 | Designed automation, picks investments directly | Redefines the lock-up as a "safety device" |
+| P03 | Partial (information searching) | Rejects robo-advisors + buys directly following an influencer |
+| P01 | None | "Asked the agent really often whether it's OK to keep it" — a ritual of reassurance |
+| P06 | None | "From now on I won't touch it" — redefines lack of control as voluntary non-intervention |
 
-**Forces 작용**: 토스 경유에서는 Pull(이벤트)과 Habit(플랫폼 관성)이 동시 작동하여 선택을 대신하고, 비토스 경유에서는 Habit(기존 증권사/설계사 관성)이 단독으로 선택을 결정함. 양쪽 모두에서 Anxiety(지식 부족 공포, 선택 과부하)가 비교 행동을 억제
+**Forces**: via Toss, Pull (events) and Habit (platform inertia) act together and make the choice; outside Toss, Habit (existing brokerage/agent inertia) decides on its own. In both, Anxiety (fear of not knowing, choice overload) suppresses comparison
 
-### (c→d) 전환: 최종 가입 실행의 트리거
+### (c→d) What finally triggers sign-up
 
-**토스 제휴 상품: 이벤트 보상이 지배적**
-- 토스 경유 가입 5명 전원이 이벤트를 계기로 가입 실행
-- P02: "만 원 정도 캐시백 때문에 들어가서"
-- P06: "만 원 준다고 해서"
-- 이벤트 경로에서는 가입 불안(돈이 묶임, 상품 복잡성)마저 작용하지 않은 채 가입 완료 — 이것이 미인지의 구조적 원인
+**Toss partner products: event rewards dominate**
+- All 5 who signed up via Toss did so because of an event
+- P02: "I went in for about ₩10,000 cashback"
+- P06: "Because they said they'd give me ₩10,000"
+- On the event path, sign-up completes without even the usual sign-up anxieties (money locked up, product complexity) coming into play — the structural cause of unawareness
 
-**비토스 상품: Habit(플랫폼 관성·기존 관계)이 지배적**
-- P04: 신한투자증권에서 직접 가입. "그냥 익숙해서", "경로 의존이 강하고 귀찮아하는 성격이라 엄청난 베네핏이 아니면 옮길 생각은 없다"
-- 비토스 경유에서는 사용자가 의사결정에 인지적 에너지를 투입함 (P04: 학습 → 자발적 가입)
+**Non-Toss products: Habit (platform inertia, existing relationships) dominates**
+- P04: signed up directly at Shinhan Securities. "Just because it's familiar", "I'm very path-dependent and don't like hassle, so unless there's a huge benefit I won't move"
+- Outside Toss, users invest cognitive energy in the decision (P04: learning → voluntary sign-up)
 
-**가입 불안(Anxiety)은 두 가지로 분화**:
-- **가입 불안**: 돈이 묶임 + 상품 복잡성 — 비토스 경유에서 주로 작용
-- **활성화 전환 불안**: 선택 과부하(뭘 골라야 할지) + 지식 부족 공포(잘 모르니까 무서움) — 가입 후 투자 실행 단계에서 작용
+**Anxiety splits in two**:
+- **Sign-up anxiety**: money locked up + product complexity — mainly outside Toss
+- **Activation anxiety**: choice overload (what to pick) + fear of not knowing (it's scary because I don't know) — at the stage of actually investing after sign-up
 
-### (d) 가입 — "유령 계좌"의 구조적 발생 메커니즘
+### (d) Signing up — how "ghost accounts" arise
 
-**관찰**: 4/6명이 토스 경유 연금 계좌의 존재를 인지하지 못함
+**Observation**: 4 of 6 didn't know they had a pension account opened via Toss
 
-| 참여자 | 미인지 양상 |
+| Participant | How they were unaware |
 |--------|-----------|
-| P01 | 완전 미인지 (가입 사실 부정) → 인터뷰 후반에야 기억. 가입 과정은 "숙숙숙" |
-| P02 | 잠재적 미인지 → 외부 계기 재인지. 인터뷰 응답하면서 알게 됨 |
-| P05 | 인지 없는 활용 (자동화에 의한 유령 계좌). 금액·수익률 모두 몰랐음 |
-| P06 | 완전 미인지 (존재 자체 부정) → 인터뷰 중 앱 탐색에서 발견 |
+| P01 | Completely unaware (denied signing up) → remembered late in the interview. Sign-up went "whoosh, whoosh, whoosh" |
+| P02 | Latently unaware → re-recognised through an outside prompt. Realised while answering the interview |
+| P05 | Using it without awareness (a ghost account through automation). Knew neither the amount nor the return |
+| P06 | Completely unaware (denied it existed) → found it while exploring the app during the interview |
 
-**미인지의 3조건** — 단일 요인이 아니라 3개 조건이 결합될 때 발생:
+**Three conditions for unawareness** — not one factor, but three combined:
 
-| 조건 | 미인지 사례 (P01, P02, P05, P06) | 인지 유지 사례 (P03, P04) |
+| Condition | Unaware (P01, P02, P05, P06) | Stayed aware (P03, P04) |
 |------|-------------------------------|---------------------|
-| ① 필요성 인식 부재 | 가입 시점에 연금 필요성 미인식 | P03: 이직 후 연금 필요성 인식 선행 |
-| ② 심리스 가입 | "숙숙숙"(P01), "계좌 개설 너무 많이 해서"(P05) | P03: 블로그→웹사이트 비교→제휴사 선택의 인지적 투자 |
-| ③ 가입 후 미활용 | 납입 0원(P02, P06), 1년+ 미실행(P01) | P03: 월 50만 원 납입 / P04: 배당 ETF 적극 운용 |
+| ① No felt need | Didn't recognise the need for a pension at sign-up | P03: recognised the need after changing jobs, beforehand |
+| ② Seamless sign-up | "Whoosh, whoosh, whoosh" (P01), "I've opened so many accounts" (P05) | P03: cognitive investment — blog → website comparison → choosing a partner |
+| ③ Not used after sign-up | ₩0 contributed (P02, P06), nothing done for 1+ year (P01) | P03: pays ₩500,000 a month / P04: actively manages dividend ETFs |
 
-**"토스"라는 단일 인식**: 참여자 대부분이 토스뱅크/토스증권/제휴 증권사를 구분하지 않고 "토스"로 통칭
-- P01: 토스 앱 경유 한국투자증권 연금저축을 개설했으나 "토스에서 연금 가입"으로 인식하지 않음
-- 참여자들에게는 서비스 제공 주체의 구분보다, "하나의 앱 안에서 이루어지는 금융 활동"이 경험의 단위
+**One perception: "Toss"**: most participants don't distinguish Toss Bank / Toss Securities / partner brokerages and call it all "Toss"
+- P01: opened a Korea Investment & Securities pension savings account via the Toss app but didn't think of it as "signing up for a pension at Toss"
+- For participants, the unit of experience is "financial activity inside one app", not which company provides the service
 
-→ **제품 시사점**: 현재 이벤트 퍼널은 (a) 필요성 인지와 (c) 선택 근거를 모두 건너뛰고 (d) 가입으로 직행함. 이 퍼널에 "의미 있는 마찰"(필요성 체감 + 선택 근거)을 내장해야 가입 인지와 이후 활성화가 가능
+→ **Product implication**: today's event funnel skips both (a) recognising the need and (c) a reason for the choice and goes straight to (d) sign-up. Building "meaningful friction" (felt need + a reason for the choice) into the funnel is what makes awareness of the account, and later activation, possible
 
-### (e) 가입 후 활용 — "죽음의 계곡"과 통제감의 이중 구조
+### (e) Using it after sign-up — the "valley of death" and the two layers of control
 
-**관찰**: 5/6명(P04 제외)에서 계좌 개설 후 투자 미실행 구간이 관찰됨 (수개월~수년)
+**Observation**: in 5 of 6 (all but P04), there was a period of not investing after opening the account (months to years)
 
-**갭 원인의 3가지 유형**:
+**Three types of cause for the gap**:
 
-**유형 1 — 투자 공포형: "잘 모르니까 무섭다"**
-- 투자 행위 자체에 대한 공포와 지식 부족이 결합되어 실행을 차단
-- P01: "무서워 가지고 거기 직접 못 하고" — 가입 후 약 1년 반 미실행
-- P03: "잘 모르니까요. 무섭잖아요" — 납입금의 75%를 현금으로 방치
-- P06: "투자 관련 지식이 없기 때문에" — 납입 0원 상태 유지
+**Type 1 — Fear of investing: "It's scary because I don't know"**
+- Fear of investing itself combines with lack of knowledge and blocks action
+- P01: "I was scared, so I couldn't do it myself" — nothing done for about a year and a half after sign-up
+- P03: "Because I don't really know. It's scary" — left 75% of contributions in cash
+- P06: "Because I don't know anything about investing" — stayed at ₩0 contributed
 
-**유형 2 — 의사결정 과부하형: "뭘 골라야 할지 모르겠다"**
-- 투자 의지는 있으나, 종목/상품 선택에서 선택지 과잉과 판단 기준 부재로 실행이 지연
-- P03: "ETF가 너무 많고 같은 걸 투자해도 운용사마다 다 다른데 뭘 보고 골라야 되나"
-- P02: "위탁(펀드) vs 직접 투자" 사이에서 고민
+**Type 2 — Decision overload: "I don't know what to pick"**
+- Willing to invest, but too many options and no criteria delay action
+- P03: "There are so many ETFs, and even for the same thing every fund manager is different — what am I supposed to choose by?"
+- P02: torn between "managed (fund) vs. investing directly"
 
-**유형 3 — 자원 경쟁형: "돈/시간/우선순위가 다른 데 있다"**
-- 연금에 대한 의지 자체는 존재하지만 실행 자원이 다른 곳에 먼저 소진
-- P02: "경조사로 시드가 나가서" + "바빠서"라는 자금과 시간의 이중 부족
-- P05: "자금이 부족" + "직접 투자에 우선 집중"
+**Type 3 — Competing resources: "Money/time/priorities are elsewhere"**
+- The will is there, but the resources to act are used up elsewhere first
+- P02: "My seed money went on weddings and funerals" + "I'm busy" — short of both money and time
+- P05: "Not enough money" + "focusing on direct investing first"
 
-**갭 유형별 참여자 분포** — 대부분 유형이 중첩됨:
+**Participants by gap type** — most overlap:
 
-| 참여자 | 유형 1 (투자 공포) | 유형 2 (의사결정 과부하) | 유형 3 (자원 경쟁) | 갭 기간 |
+| Participant | Type 1 (fear of investing) | Type 2 (decision overload) | Type 3 (competing resources) | Gap length |
 |--------|---------------|----------------|-------------|--------|
-| P01 | ● (핵심) | | ○ (교대근무) | 1년 반+ |
-| P02 | | ● (위탁 vs 직접) | ● (시드·시간 부족) | 수개월+ |
-| P03 | ● (무서움) | ● (ETF 선정) | ● (이직 후 바쁨) | 수개월 (부분 실행) |
-| P05 | | ○ (선택 확신 부족) | ● (자금·우선순위) | IRP 소액만 |
-| P06 | ● (지식 부재) | | ● (자금 부족) | 1~2년+ (납입 0원) |
+| P01 | ● (core) | | ○ (shift work) | 1.5 years+ |
+| P02 | | ● (managed vs. direct) | ● (short of seed money and time) | Months+ |
+| P03 | ● (scared) | ● (choosing ETFs) | ● (busy after changing jobs) | Months (partly acted) |
+| P05 | | ○ (unsure about choices) | ● (money, priorities) | Only a small IRP amount |
+| P06 | ● (no knowledge) | | ● (short of money) | 1–2 years+ (₩0 contributed) |
 
-**P04 반대 사례: 갭이 발생하지 않은 조건**
-- P04는 "알고 일주일 내 가입"하고 바로 투자를 실행한 유일한 참여자
-- 갭 부재의 4가지 조건: **전략 선행 + 저관여 설계 + 자금 충족 + 자기 검증 루틴**
+**P04, the counter-example: conditions under which no gap arose**
+- P04 is the only participant who "signed up within a week of learning about it" and invested right away
+- Four conditions for no gap: **strategy first + low-involvement design + enough money + a self-verification routine**
 
-**관찰된 갭 극복 수단**:
+**Ways of overcoming the gap that we observed**:
 
-| 수단 | 참여자 | 메커니즘 | 해소하는 유형 |
+| Means | Participant | Mechanism | Type it resolves |
 |------|--------|----------|-----------|
-| 자동화 | P05 | 자동이체 + 자동매수. 의사결정 부담을 최초 1회로 줄임 | 유형 2, 3 |
-| 참조 가능한 선택 | P03 | 인스타그램 인플루언서의 포트폴리오 공유가 투자 실행 트리거 | 유형 2 (부분적) |
-| 우연적 계기 | P01 | 인터뷰 준비가 계기("어제 처음 ETF 샀다"). 자발적 해소가 아닌 외부 계기 | 유형 1 (일시적) |
-| 저관여 설계 | P04 | "신경 쓰지 않으려고 배당주 선택". 모니터링에 시간/에너지를 쓰지 않는 포지셔닝 | 유형 1, 2, 3 사전 차단 |
+| Automation | P05 | Auto-transfer + auto-buy. Cuts the decision burden to a single first time | Types 2, 3 |
+| A choice you can reference | P03 | An Instagram influencer's portfolio post triggered investing | Type 2 (partly) |
+| A chance prompt | P01 | Preparing for the interview was the prompt ("I bought an ETF for the first time yesterday"). An outside prompt, not resolved on her own | Type 1 (temporary) |
+| Low-involvement design | P04 | "Chose dividend stocks so I wouldn't have to pay attention". Positioned to spend no time/energy monitoring | Pre-empts types 1, 2, 3 |
 
-→ **제품 시사점**: 갭의 3유형에 공통적으로 작동하는 해소 수단은 **"소액 + 자동화 + 추천하되 본인 승인"** 구조. P04의 성공 조건 중 퍼널 설계로 지원 가능한 것은 ①전략 선행(가입 흐름 내 투자 방향 설정), ②저관여 설계(자동 적립 디폴트), ④정보 검증 루틴(비교 가능한 포트폴리오 제시)
+→ **Product implication**: the remedy that works across all three gap types is **"small amounts + automation + recommend, but the user approves"**. Of P04's success conditions, the funnel can support ① strategy first (setting an investment direction within the sign-up flow), ② low-involvement design (auto-saving as the default) and ④ a verification routine (presenting comparable portfolios)
 
 ---
 
-## 4. 가입 전 지식 구조 상세
+## 4. Pre-sign-up knowledge in detail
 
-### 가입 전 지식 수준 매트릭스
+### Knowledge level matrix before sign-up
 
-| 지식 차원 | P01 | P02 | P03 | P04 | P05 | P06 |
+| Knowledge area | P01 | P02 | P03 | P04 | P05 | P06 |
 |----------|-----|-----|-----|-----|-----|-----|
-| ① 세제 혜택 | △ | □ | △ | □ | ● | △ |
-| ② 상품 유형 구분 | ○ | □ | □* | □ | △ | □ |
-| ③ 연금 3층 구조 | □ | ○ | ○ | □ | ○ | □△ |
-| ④ 투자 실행 가능 | □ | △ | □* | ● | △ | △ |
-| ⑤ 과세이연 | ○ | △ | ○ | ● | ○ | ○ |
-| ⑥ 납입/운용 규칙 | △ | △ | ○ | □ | □ | ○△ |
+| ① Tax benefits | △ | □ | △ | □ | ● | △ |
+| ② Telling product types apart | ○ | □ | □* | □ | △ | □ |
+| ③ The three-tier pension system | □ | ○ | ○ | □ | ○ | □△ |
+| ④ That you can invest | □ | △ | □* | ● | △ | △ |
+| ⑤ Tax deferral | ○ | △ | ○ | ● | ○ | ○ |
+| ⑥ Contribution/management rules | △ | △ | ○ | □ | □ | ○△ |
 
-(○: 미인지, △: 오해를 포함한 지식, □: 존재 인지, □*: 직무 경험에서 비롯된 지식, ●: 구체적 지식)
+(○: unaware, △: knowledge that includes misconceptions, □: aware it exists, □*: knowledge from work experience, ●: concrete knowledge)
 
-### 참여자별 가입 전 지식 프로필 요약
+### Pre-sign-up knowledge profile by participant
 
-- **P01**: 넓지만 얕고 불확실한 지식. 절세·3층 구조를 들어서 알지만 순서를 혼동. 금융기관에 대한 부정확한 이해. "들었다" 기반의 간접 지식이 대부분
-- **P02**: 수박 겉핥기를 자각하는 학습자. IRP, 연금저축, 연금보험 그 정도만 개념에 대해서만 알고. 본인도 지식의 표면성을 명확히 자각
-- **P03**: 직무로 구조는 알지만 개인 맥락으로의 전환이 안 됨. 업무에서 퇴직연금 가입 업무를 하다 보니까 은행에서 배웠다. 구조적 지식은 있지만 그것을 개인 자산관리에 적용하는 "실행 지식"으로는 전환되지 않은 상태
-- **P04**: 전략적으로 활용하는 자기주도 학습자. 6명 중 유일하게 가입 전부터 지식을 전략으로 전환하여 활용. 세액공제·과세이연·운용비를 통합적으로 인지한 상태에서 가입
-- **P05**: IRP 세액공제에만 집중된 편향적 지식. 900만 원 넣으면 13% 가까이 세 공제. IRP 세액공제 외의 영역은 거의 공백
-- **P06**: 용어는 아는데 내용은 모르는 상태. 국민연금이 가장 대표적인 거 개인연금, 퇴직연금... IRP, 연금저축. 연금의 가입 조건을 오해. 내용적 이해는 6명 중 가장 낮음
+- **P01**: broad but shallow and uncertain. Has heard of tax saving and the three tiers but mixes up the order. Inaccurate understanding of financial institutions. Mostly second-hand knowledge based on "I heard"
+- **P02**: a learner aware she's only scratching the surface. Knows IRP, pension savings and pension insurance only as concepts. Clearly aware her knowledge is superficial
+- **P03**: knows the structure from work but can't translate it to personal context. Learned at the bank by handling retirement pension enrolment at work. Has structural knowledge, but it hasn't become "action knowledge" for managing personal assets
+- **P04**: a self-directed learner who uses knowledge strategically. The only one of 6 who turned knowledge into strategy before signing up. Signed up with an integrated understanding of tax credit, tax deferral and fees
+- **P05**: one-sided knowledge focused only on the IRP tax credit. "Put in ₩9M and you get close to 13% off your taxes." Almost blank outside the IRP tax credit
+- **P06**: knows the terms but not what they mean. "The national pension is the most typical, personal pension, retirement pension... IRP, pension savings." Misunderstands the conditions for joining. The lowest understanding of content among the 6
 
-### 가입 전후 지식 변화 종합
+### Knowledge change before and after sign-up
 
-| 참여자 | 가입 전 패턴 | 가입 후 변화 | 새로 안 것 | 여전히 모르는 것 |
+| Participant | Pattern before | Change after | Newly learned | Still doesn't know |
 |--------|-----------|----------|----------|------------|
-| P01 | A (모자이크) | 변화 없음 | 없음 | 금융 개념, 계좌 관리 |
-| P02 | A (모자이크) | 미세 변화 1건 | ETF 매수 가능 | IRP/ISA 구체 내용, 투자 방법 |
-| P03 | B (편향: 직무) | 변화 없음, 갭 자각 심화 | 없음 (본인 진술) | 투자 실행, 목표 설정 |
-| P04 | C (통합) | 전략 미세 조정 | 법률 변경 추적 (자발적) | 테크닉적 부분 (자발적 학습 중) |
-| P05 | B (편향: 세금) | 변화 없음 | 연금저축 존재 (인터뷰 계기) | 과세이연, 연금저축 혜택 |
-| P06 | A (모자이크) | 변화 없음, 오해 유지 | 없음 | 연금 종류/활용/혜택 전반 |
+| P01 | A (mosaic) | No change | Nothing | Financial concepts, account management |
+| P02 | A (mosaic) | 1 small change | That you can buy ETFs | Specifics of IRP/ISA, how to invest |
+| P03 | B (one-sided: job) | No change; more aware of the gap | Nothing (her own words) | Actually investing, setting goals |
+| P04 | C (integrated) | Fine-tuned strategy | Tracks law changes (on his own) | Technical details (learning on his own) |
+| P05 | B (one-sided: taxes) | No change | That pension savings exist (prompted by the interview) | Tax deferral, pension savings benefits |
+| P06 | A (mosaic) | No change; misconceptions remain | Nothing | Pension types, use and benefits overall |
 
-**핵심 발견**: 가입이라는 이벤트가 지식 학습을 촉발한 사례는 6명 중 **0명**. 가입 전 지식 구조가 가입 후에도 거의 그대로 유지됨.
+**Key finding**: signing up triggered learning in **0** of 6. Pre-sign-up knowledge stays almost exactly the same after sign-up.
 
 ---
 
-## 5. Four Forces 코드 상세
+## 5. Four Forces codes in detail
 
-### Push Forces — "현재 상황에서 벗어나게 하는 힘"
+### Push forces — "what pushes people out of the current situation"
 
-| 코드 | 정의 |
+| Code | Definition |
 |------|------|
-| **PUSH-RETIRE** | 노후 대비에 대한 불안이나 필요성 인식. 현재 준비가 부족하다는 인식에서 비롯되는 전환 동기 |
-| **PUSH-TAX** | 현재 세금 부담에 대한 불만 또는 절세 필요성 인식. 세금을 줄이기 위한 수단으로 연금을 고려하게 만드는 힘 |
-| **PUSH-GAP** | 현재 자산/소득 수준과 목표(노후 생활비, 자산 규모 등) 사이의 격차 인식 |
-| **PUSH-SOCIAL** | 주변인의 조언, 권위자의 사회적 증거 제시, 동료 집단의 대화 등 사회적 영향에 의한 행동 촉발 |
+| **PUSH-RETIRE** | Worry about, or recognised need for, retirement provision. Motivation to change that comes from feeling currently underprepared |
+| **PUSH-TAX** | Dissatisfaction with the current tax burden or recognised need to save tax. Makes people consider a pension as a way to reduce tax |
+| **PUSH-GAP** | Awareness of the gap between current assets/income and a goal (retirement living costs, asset size, etc.) |
+| **PUSH-SOCIAL** | Action triggered by social influence: advice from people around, social proof from authorities, peer conversations |
 
-- **PUSH-RETIRE**: 가장 보편적(5/6명)이지만 질적으로 분화. 3가지 변이 존재:
-  1. 목격된 필요성 — 구체적 타인의 연금 수급/비수급을 직접 관찰하여 촉발 (P02, P03, P06)
-  2. 계산된 필요성 — 구체적 숫자로 노후 목표를 설정 (P02, P05, P06)
-  3. 제도 불신 기반 — 국민연금에 대한 불신에서 사적연금 필요성 도출 (P02, P05)
-- **PUSH-TAX**: 투자 활성 사용자(P04, P05)에게서만 관찰. 가입 결정과 납입 유지 단계 모두에 걸쳐 작동
-- **PUSH-GAP**: 배경적 긴장을 형성하나 단독으로 행동을 촉발하지 못하는 Push. 실제 가입 행동은 이벤트(PULL-EVENT)에 의해 촉발
-- **PUSH-SOCIAL**: P01(1건)과 P02(1건)에서만 관찰. 빈도는 낮지만 P01의 경우 가입 결정에 결정적 역할
+- **PUSH-RETIRE**: the most universal (5/6) but qualitatively varied. Three variants:
+  1. Witnessed need — triggered by directly seeing a specific person receive (or not receive) a pension (P02, P03, P06)
+  2. Calculated need — set a retirement goal in concrete numbers (P02, P05, P06)
+  3. Distrust of the system — need for a private pension derived from distrust of the national pension (P02, P05)
+- **PUSH-TAX**: seen only in actively investing users (P04, P05). Acts both at the sign-up decision and in keeping up contributions
+- **PUSH-GAP**: forms background tension but can't trigger action on its own. Actual sign-up was triggered by events (PULL-EVENT)
+- **PUSH-SOCIAL**: seen only in P01 (1) and P02 (1). Rare, but decisive in P01's sign-up decision
 
-### Pull Forces — "새로운 솔루션으로 끌어당기는 힘"
+### Pull forces — "what draws people to the new solution"
 
-| 코드 | 정의 |
+| Code | Definition |
 |------|------|
-| **PULL-EVENT** | 이벤트/프로모션(포인트, 현금 보상 등)이 가입 행동을 직접 촉발하는 힘 |
-| **PULL-EASE** | 가입·관리 과정의 편의성(쉬운 UI, 간편한 프로세스)이 특정 플랫폼/상품을 선택하게 만드는 힘 |
-| **PULL-RETURN** | 투자 수익률에 대한 기대가 연금 계좌 활용을 끌어당기는 힘 |
-| **PULL-BENEFIT** | 세액공제·과세이연 등 제도적 혜택이 연금 가입/납입을 끌어당기는 힘 |
-| **PULL-TRUST** | 특정 채널·추천인에 대한 신뢰가 상품/제휴사 선택을 끌어당기는 힘 |
+| **PULL-EVENT** | Events/promotions (points, cash rewards, etc.) directly trigger sign-up |
+| **PULL-EASE** | Convenience of signing up and managing (easy UI, simple process) leads people to choose a particular platform/product |
+| **PULL-RETURN** | Expected investment returns draw people to use the pension account |
+| **PULL-BENEFIT** | Institutional benefits like tax credit and tax deferral draw people to sign up / contribute |
+| **PULL-TRUST** | Trust in a particular channel or recommender draws the product/partner choice |
 
-- **PULL-EVENT**: 가장 보편적인 행동 촉발자이나, **단독 작동 시 인지 부재로 귀결**. 토스뱅크를 통해 가입한 5명 전원에서 이벤트가 가입의 직접적 트리거. 그러나 가입 후 행동(투자 실행, 납입 유지)을 유지하는 힘은 거의 관찰되지 않음
-- **PULL-EASE**: 투자 비활성 사용자에게 집중되며, **가입 촉진과 투자 실행 사이의 단절** 존재. 총 21건으로 Pull 항목 중 가장 많은 코딩 건수. 가입 단계에서는 강하게 작동하나, 가입 후 투자 단계로 그 힘이 연속되지 않는 단절 존재
-- **PULL-RETURN**: 가입 단계에서 추상적 기대로 작동하다가, **투자 실행 단계에서 구체적 전략으로 전환되는 경우에만 지속력**을 가짐 (P04에서만 관찰)
-- **PULL-BENEFIT**: PUSH-TAX와 표리 관계이며, 가입 단계와 납입·운용 단계 모두에 걸쳐 작동하는 유일한 Pull 항목
-- **PULL-TRUST**: P01(3건)과 P03(5건)에서만 관찰. 신뢰 형성의 메커니즘이 질적으로 다름 — P01은 대인 신뢰(설계사), P03은 정보 투명성에 기반한 기관 신뢰(삼성증권 블로그)
+- **PULL-EVENT**: the most common trigger, but **acting alone it ends in unawareness**. For all 5 who signed up via Toss Bank, an event was the direct trigger. But it shows almost no power to sustain post-sign-up behaviour (investing, keeping up contributions)
+- **PULL-EASE**: concentrated in users not actively investing, with a **disconnect between encouraging sign-up and actually investing**. 21 codings, the most of any Pull. Strong at sign-up, but the force doesn't carry over into investing after sign-up
+- **PULL-RETURN**: acts as an abstract expectation at sign-up, and **only lasts when it turns into a concrete strategy at the investing stage** (seen only in P04)
+- **PULL-BENEFIT**: the flip side of PUSH-TAX, and the only Pull that acts both at sign-up and during contribution/management
+- **PULL-TRUST**: seen only in P01 (3) and P03 (5). Trust forms in qualitatively different ways — P01 through interpersonal trust (an agent), P03 through institutional trust based on transparency (Samsung Securities' blog)
 
-### Anxiety Forces — "전환을 막는 불안"
+### Anxiety forces — "worries that block the switch"
 
-| 코드 | 정의 |
+| Code | Definition |
 |------|------|
-| **ANX-KNOWLEDGE** | 투자 지식 부족에 대한 불안. "잘 모르니까 무섭다"는 인식이 투자 실행을 가로막는 힘 |
-| **ANX-CHOICE** | 잘못된 선택에 대한 불안. 여러 옵션(ETF, 포트폴리오 비중 등) 중 잘못 고를까 봐 결정을 미루게 하는 힘 |
-| **ANX-LOCK** | 돈이 장기간 묶이는 것에 대한 불안. 연금 계좌의 인출 제한이 가입이나 납입을 주저하게 만드는 힘 |
-| **ANX-COMPLEX** | 상품·제도·용어의 복잡성에 대한 불안. 이해할 수 없는 정보가 진입 자체를 어렵게 만드는 힘 |
+| **ANX-KNOWLEDGE** | Anxiety about lacking investment knowledge. "It's scary because I don't know" blocks investing |
+| **ANX-CHOICE** | Anxiety about choosing wrong. Fear of picking the wrong option among many (ETFs, portfolio weights, etc.) delays decisions |
+| **ANX-LOCK** | Anxiety about money being locked up long-term. Withdrawal limits on pension accounts make people hesitate to sign up or contribute |
+| **ANX-COMPLEX** | Anxiety about the complexity of products, rules and terms. Incomprehensible information makes getting in at all difficult |
 
-- **ANX-KNOWLEDGE**: 가장 보편적이고, 가입 후에도 지속되는 핵심 장벽. 총 15건으로 Anxiety 항목 중 가장 많음. 가입 전과 가입 후 모두에서 지속되는 것이 핵심 특성. **죽음의 계곡의 Anxiety 측면의 핵심 장벽**
-- **ANX-CHOICE**: ANX-KNOWLEDGE와 높은 동시 출현율. "무엇을 모르는지는 알겠는데, 그래서 무엇을 골라야 할지 판단이 안 된다"는 구조
-- **ANX-LOCK**: 가입·납입 결정 단계의 불안이며, 잠금에 대한 반응이 세 유형으로 분화 — 잠금을 통제감 상실로 경험하며 저항(P05), 전략적 설계로 수용(P04), 실질적 제약으로 경험하지 않는 경우(P01, P02)
-- **ANX-COMPLEX**: 가입 단계에 집중되며, P01(4건)과 P06(2건)에서만 관찰. 지식 수준이 가장 낮은 참여자에게만 작동하는 가입 단계 진입 장벽
+- **ANX-KNOWLEDGE**: the most universal, and a core barrier that persists after sign-up. 15 codings, the most of any Anxiety. Its key trait is that it persists both before and after sign-up. **The core Anxiety barrier in the valley of death**
+- **ANX-CHOICE**: often appears together with ANX-KNOWLEDGE. The structure: "I know what I don't know, but I still can't judge what to pick"
+- **ANX-LOCK**: an anxiety at the sign-up/contribution decision, with three kinds of reaction to the lock-up — resisting it as loss of control (P05), accepting it as strategic design (P04), and not experiencing it as a real constraint (P01, P02)
+- **ANX-COMPLEX**: concentrated at sign-up, seen only in P01 (4) and P06 (2). An entry barrier that acts only on the participants with the least knowledge
 
-### Habit Forces — "기존 행동을 유지하게 하는 관성"
+### Habit forces — "inertia that keeps existing behaviour"
 
-| 코드 | 정의 |
+| Code | Definition |
 |------|------|
-| **HAB-ANCHOR** | 기존에 사용하던 금융 서비스(슈퍼앱 또는 증권사)에 묶여 있는 관성. 새로운 서비스 탐색을 억제하거나, 역으로 이미 사용 중인 서비스 안에서 연금 가입을 촉진하는 이중적 힘 |
-| **HAB-SAVING** | 기존 예적금 중심 자산 운용 방식을 유지하려는 관성. 투자(ETF 매수 등)로의 전환을 늦추는 힘 |
-| **HAB-PROCRASTINATE** | "나중에 해야지"라는 미루기 태도. 가입이나 투자 실행을 지연시키는 힘 |
-| **HAB-STYLE** | 기존에 확립된 투자 스타일에 대한 관성. 이미 자신만의 투자 방식이 있는 사용자에게 연금 계좌의 운용 방식(ETF 중심, 분산 투자)이 전환 부담으로 작동하여 연금 계좌 내 투자 실행을 지연시키는 힘 |
+| **HAB-ANCHOR** | Inertia from being tied to a financial service already in use (a super-app or a brokerage). A dual force: suppresses exploring new services, or conversely encourages signing up for a pension inside the service already used |
+| **HAB-SAVING** | Inertia to keep managing assets mainly through deposits and savings. Slows the switch to investing (buying ETFs, etc.) |
+| **HAB-PROCRASTINATE** | An "I'll do it later" attitude. Delays signing up or investing |
+| **HAB-STYLE** | Inertia from an established investing style. For users who already have their own way of investing, the pension account's style (ETF-centred, diversified) becomes a switching burden that delays investing inside it |
 
-- **HAB-ANCHOR**: 총 27건으로 전체 Four Forces 코드 중 가장 높은 코딩 빈도. 6명 전원에서 관찰. 두 유형으로 분화:
-  - **유형 1 (슈퍼앱 생태계 관성)**: 한 앱에서 모든 금융을 관리하는 패턴이 형성되어 그 앱 밖을 탐색하지 않게 됨 → 진입 장벽 완화 방향으로 작동(HAB-ANCHOR × PULL-EVENT × PULL-EASE = "이미 쓰는 앱에서 이벤트가 떠서 편하게 가입")
-  - **유형 2 (증권사 경로 의존)**: 기존 계좌와 경험이 만든 전환 비용 인식 → 전환을 억제하는 단방향으로만 작동
-- **HAB-SAVING**: 총 10건으로, P01(5건), P03(2건), P06(3건)에서 관찰. **투자 활성 사용자(P04, P05)에서는 관찰되지 않음**. HAB-SAVING과 ANX-KNOWLEDGE의 상호 강화 루프 관찰: "투자를 모르니까 무서움 → 적금이 안전 → 적금 유지 → 투자 경험이 없어 계속 모른다 → 적금을 유지"
-- **HAB-PROCRASTINATE**: 단독으로 작동하지 않으며, 결합 요인에 따라 형태가 분화 — P06은 HAB-ANCHOR, P03은 ANX-KNOWLEDGE, P02는 ANX-CHOICE가 각각 결합
-- **HAB-STYLE**: 총 7건으로, 모두 P02에서 관찰. P02의 기존 투자 스타일(개별 종목 95%, 고위험 능동 투자)과 연금 계좌의 ETF 중심 분산 투자 환경 사이의 스타일 미스매치
-
----
-
-## 6. 세그먼트별 Four Forces 힘의 구조
-
-### 투자 비활성 사용자 (P01, P02, P03, P06)
-```
-Push:  PUSH-RETIRE(배경적) + PUSH-GAP(약한)
-       ↓ 그 자체로는 행동 미촉발
-Pull:  PULL-EVENT(이벤트가 가입 실행을 촉발) + PULL-EASE(편의성이 플랫폼 선택)
-       ↓ 가입은 되나
-Anxiety: ANX-KNOWLEDGE(지속) + ANX-COMPLEX(가입 후에도 유지)
-       ↓ 투자 실행을 가로막음
-Habit: HAB-SAVING(예적금 관성) + HAB-ANCHOR(이중적)
-```
-→ **PULL-EVENT에 의해 비교적 쉽게 발생하지만, 투자 실행은 ANX-KNOWLEDGE에 의해 장기간 지연**. 이것이 "죽음의 계곡"의 역학적 설명.
-
-### 투자 활성 사용자 — P04 (자기주도형)
-```
-Push:  PUSH-TAX(과세이연, 강력) + PUSH-GAP(자산 분산 전략의 일부)
-Pull:  PULL-RETURN(수익률 기대, 강력) — 이벤트 불필요
-Anxiety: 거의 없음 (높은 지식이 ANX를 해소)
-Habit: HAB-ANCHOR(기존 증권사 관성 → 토스 미사용)
-```
-
-### 투자 활성 사용자 — P05 (세금 주도형)
-```
-Push:  PUSH-TAX(세액공제, 매우 강력) + PUSH-RETIRE(보조적)
-Pull:  PULL-BENEFIT(세금 환급, 강력) + PULL-EVENT(토스 이벤트, 보조적)
-Anxiety: ANX-LOCK(잠금 저항, 강력하지만 수입 증가 후 완화)
-Habit: HAB-ANCHOR(토스 관성 → 토스 내 가입 촉진)
-```
+- **HAB-ANCHOR**: 27 codings, the highest of all Four Forces codes. Seen in all 6. Two types:
+  - **Type 1 (super-app ecosystem inertia)**: a habit of managing all finances in one app means people don't look outside it → acts to lower entry barriers (HAB-ANCHOR × PULL-EVENT × PULL-EASE = "an event popped up in the app I already use, so I signed up easily")
+  - **Type 2 (brokerage path dependence)**: perceived switching costs built by existing accounts and experience → acts only one way, suppressing switching
+- **HAB-SAVING**: 10 codings, in P01 (5), P03 (2) and P06 (3). **Not seen in actively investing users (P04, P05)**. A mutually reinforcing loop with ANX-KNOWLEDGE: "Investing is scary because I don't know it → savings are safe → keep the savings → no investing experience so I still don't know → keep the savings"
+- **HAB-PROCRASTINATE**: never acts alone; its form depends on what it combines with — HAB-ANCHOR for P06, ANX-KNOWLEDGE for P03, ANX-CHOICE for P02
+- **HAB-STYLE**: 7 codings, all from P02. A style mismatch between P02's existing style (95% individual stocks, high-risk active investing) and the pension account's ETF-centred diversified environment
 
 ---
 
-## 7. Decision Journey 단계별 요약 (STAGE 1~6)
+## 6. Four Forces structure by segment
 
-### STAGE-1: 연금 필요성 인식
+### Users not actively investing (P01, P02, P03, P06)
+```
+Push:    PUSH-RETIRE (background) + PUSH-GAP (weak)
+         ↓ doesn't trigger action on its own
+Pull:    PULL-EVENT (event triggers sign-up) + PULL-EASE (convenience picks the platform)
+         ↓ they sign up, but
+Anxiety: ANX-KNOWLEDGE (persistent) + ANX-COMPLEX (remains after sign-up)
+         ↓ blocks investing
+Habit:   HAB-SAVING (deposit/savings inertia) + HAB-ANCHOR (dual)
+```
+→ **Sign-up happens fairly easily through PULL-EVENT, but investing is delayed for a long time by ANX-KNOWLEDGE**. This is the dynamic behind the "valley of death".
 
-3가지 메커니즘이 관찰됨:
-- **메커니즘 A** (타인 관찰 → 자기 투영): P02, P03, P06. 가족/미디어에서 타인의 연금 수급 경험을 관찰
-  - 분기점: 관찰 이후 "나는 얼마나 준비해야 하는가"라는 구체적 질문이 유발되었는지 여부
-  - 경로 A1 (학습 연계 → 수치화된 인식): P02, P03 — 빠른 전환
-  - 경로 A2 (관찰 → 학습 미연계 → 막연한 불안에 머무름): P06 — 느린 전환
-- **메커니즘 B** (직접 체감 → 절세 탐색 → 연금 발견): P05. 세금 고통에서 출발, 절세 항목 탐색 중 연금 발견
-- **메커니즘 C** (지식 습득 → 기회비용 인식 → 목적의식 있는 가입): P04, P01. 재테크 학습이 필요성 인식의 출발점
+### Actively investing — P04 (self-directed)
+```
+Push:    PUSH-TAX (tax deferral, strong) + PUSH-GAP (part of an asset-diversification strategy)
+Pull:    PULL-RETURN (expected returns, strong) — no event needed
+Anxiety: almost none (high knowledge resolves anxiety)
+Habit:   HAB-ANCHOR (existing brokerage inertia → doesn't use Toss)
+```
 
-### STAGE-2: 정보 탐색
-
-- "연금 공부"는 거의 일어나지 않았고, "투자 공부"는 다른 시점에 일어남
-- 정보 탐색을 Layer 1(연금 상품 탐색 = "어디에 가입하지?")과 Layer 2(투자 전략/종목 탐색 = "가입 후 무엇을 매수할 것인가?")로 분리
-- Layer 2를 가입 전에 완료한 참여자는 **P04 1명**뿐. 나머지 5명은 "연금에 가입한다 = 연금 상품을 선택한다"까지만 탐색의 범위로 인식
-- 이 두 탐색의 시간적 분리가 STAGE-6의 "가입-활용 계곡"을 구조적으로 만들어냄
-
-### STAGE-3: 상품 유형 선택
-
-- 코딩 3건으로 전체 Journey에서 가장 적은 단계. **6명 중 5명에게 "연금보험/연금저축/IRP 중 무엇을 선택할 것인가"라는 질문은 의사결정 과정에서 인지적으로 존재하지 않았음**
-- P04만 유일하게 유형 간 구조적 차이를 이해하고 선택 (연금저축 선택, 운용비/자율성 기준)
-- 나머지 4명에게 유형은 "선택"이 아니라 "이미 존재하는 계좌에 부수되는 속성"
-
-### STAGE-4: 제휴사/플랫폼 선택
-
-- 코딩 13건으로 STAGE-6 다음으로 많음. 선택이 많이 발생하지만 대부분 **체계적 비교 없이** 이루어짐
-- 가입 경로에 따른 선택 메커니즘의 질적 차이:
-  - 토스 경유(5명): 플랫폼 관성 + 이벤트 + UX 편의성의 복합 작용, "토스 안에서 선택할 거 같고요"
-  - 비토스 경유(P04): 기존 증권사(신한투자증권)에 대한 관성, "그냥 익숙해서"
-
-### STAGE-5: 가입 실행
-
-- 토스 경유: 이벤트가 직접적 트리거. "계좌 만들면 돈 준다고 떠서"(P01)
-- 비토스 경유: 자발적 Push/Pull. P04는 "재테크 스터디에서 공부하고 일주일 내 가입"
-
-### STAGE-6: 가입 후 활용
-
-- 코딩 31건으로 압도적으로 많은 단계 — 모든 참여자가 가장 많은 이야기를 함
-- **"죽음의 계곡"** (계좌 개설~투자 실행 사이의 장기 미실행 구간)이 5/6명에서 관찰
-- 투자 전략/종목 탐색의 6가지 메커니즘(A~F)이 분화됨
+### Actively investing — P05 (tax-driven)
+```
+Push:    PUSH-TAX (tax credit, very strong) + PUSH-RETIRE (secondary)
+Pull:    PULL-BENEFIT (tax refund, strong) + PULL-EVENT (Toss event, secondary)
+Anxiety: ANX-LOCK (resists lock-up; strong, but eased after income rose)
+Habit:   HAB-ANCHOR (Toss inertia → encourages signing up inside Toss)
+```
 
 ---
 
-## 8. 종합 제품 전략·정책·디자인 제안
+## 7. Decision journey summary by stage (STAGE 1–6)
 
-### 전략 1: "스터디 바이브" 비교 경험 제공 — Journey (b)(c)
+### STAGE-1: Recognising the need for a pension
 
-**대응 문제**: 비교 기준 자체가 없어 학습이 선택으로 전환되지 못하고(b→c 전환 실패), 가입까지 도달하지 못하거나 이벤트에 떠밀려 근거 없는 가입으로 귀결됨
+Three mechanisms observed:
+- **Mechanism A** (seeing others → projecting onto self): P02, P03, P06. Saw others' pension experience in the family or media
+  - Branch point: whether seeing it prompted the concrete question "how much do I need to prepare?"
+  - Path A1 (linked to learning → awareness in numbers): P02, P03 — fast transition
+  - Path A2 (seeing → no learning → stays a vague worry): P06 — slow transition
+- **Mechanism B** (felt directly → looking for tax savings → discovering pensions): P05. Started from tax pain; found pensions while looking for tax-saving items
+- **Mechanism C** (gaining knowledge → recognising opportunity cost → purposeful sign-up): P04, P01. Personal-finance learning was the starting point
 
-- **전략 방향**: 깊은 학습이 아닌 "알아보고 선택했다는 감각"을 제공하는 구조화된 비교 경험 설계
-- **제품 정책**: 가입 흐름 내에 제휴사/상품 비교 스텝 삽입. 비교 후 최종 선택은 반드시 사용자가 수행 — "내가 결정했다"는 통제감 유지
-- **디자인 제안**:
-  - 비교 카드 UI: 제휴사 2~3개를 구조화된 비교 축(수수료, ETF 종목 수, 앱 내 관리 편의성)으로 나란히 제시
-  - "나의 선택 이유" 생성: 사용자가 비교 후 선택하면, 선택 근거를 자동 요약
-  - 정보량의 적정선: 구조화된 비교 형태로 제시하는 것이 핵심. 정보의 절대량이 아니라 제시 방식이 중요
+### STAGE-2: Searching for information
 
-### 전략 2: 이벤트 퍼널에 "의미 있는 마찰" 내장 — Journey (a)(d)
+- "Studying pensions" almost never happened; "studying investing" happened at a different time
+- Information search splits into Layer 1 (searching pension products = "where do I sign up?") and Layer 2 (investment strategy/picks = "what do I buy after signing up?")
+- Only **P04** finished Layer 2 before signing up. The other 5 saw the search as ending at "signing up for a pension = choosing a pension product"
+- This separation in time between the two searches structurally creates STAGE-6's "sign-up–use valley"
 
-**대응 문제**: 이벤트 퍼널이 필요성 인지를 건너뛰어 유령 계좌 발생 (4/6명 미인지)
+### STAGE-3: Choosing the product type
 
-- **전략 방향**: 가입 전환율을 일부 양보하더라도, 가입 인지율과 활성화율을 함께 높이는 퍼널로 전환
-- **제품 정책**: 이벤트 가입 흐름에 필요성 인식 스텝을 필수 삽입 (건너뛰기 불가). 가입 완료 후 "내가 가입한 이유" 요약 화면 제공
-- **디자인 제안**:
-  - 노후 부족분 시뮬레이션: 사용자의 현재 나이·소득 기반으로 "지금 연금을 시작하면/안 하면" 비교 제시
-  - 가입 완료 화면에 "내 선택 요약": 가입한 상품 유형, 선택 이유(비교 기준 기반), 예상 혜택을 한 화면에 정리
+- 3 codings, the fewest of any stage. **For 5 of 6, the question "pension insurance, pension savings or IRP?" didn't exist cognitively in the decision**
+- Only P04 understood the structural differences between types and chose (pension savings, on fees/autonomy)
+- For the other 4, the type wasn't a "choice" but "an attribute that came with an account that already existed"
 
-### 전략 3: 가입 직후 저관여 첫 투자 연결 — Journey (e), 후순위
+### STAGE-4: Choosing the partner/platform
 
-**대응 문제**: 계좌 개설-투자 실행 사이 "죽음의 계곡" (5/6명, 수개월~수년)
+- 13 codings, second only to STAGE-6. Many choices happen, but mostly **without systematic comparison**
+- The mechanism differs qualitatively by sign-up path:
+  - Via Toss (5): platform inertia + events + UX convenience combined; "I think I'd choose inside Toss"
+  - Not via Toss (P04): inertia toward the existing brokerage (Shinhan Securities); "just because it's familiar"
 
-- **전략 방향**: 3가지 갭 유형(공포/과부하/자원경쟁)에 공통적으로 작동하는 **"소액 + 자동화 + 추천하되 본인 승인"** 구조로 첫 투자 장벽을 최소화
-- **제품 정책**: 가입 완료 직후 "첫 투자 설정" 스텝 연결 (선택적이되, 디폴트로 노출). 자동 적립 + 자동 매수 기본 옵션 제공 (월 소액부터). 추천 포트폴리오를 제시하되 **사용자가 "시작하기"를 직접 누르는 구조** — 통제감 유지
-- **디자인 제안**:
-  - 가입 완료 → "첫 투자, 월 1만 원으로 시작해볼까요?" 화면
-  - 추천 포트폴리오 2~3개를 간단히 비교 제시 (안정형/균형형/성장형)
-  - "자동 적립 설정" 토글 — 설정 후 다음 달부터 자동 실행됨을 명시
-  - "연금은 한 번 설정하면 신경 쓰지 않아도 되는 상품" 맥락의 문구 활용 — P04의 저관여 운용 성공 사례에서 도출된 핵심 프레이밍
+### STAGE-5: Signing up
+
+- Via Toss: the event is the direct trigger. "It popped up saying they'd give you money if you open an account" (P01)
+- Not via Toss: voluntary Push/Pull. P04 "studied in a personal-finance study group and signed up within a week"
+
+### STAGE-6: Using it after sign-up
+
+- 31 codings, by far the most — every participant talked about this most
+- The **"valley of death"** (a long period of not investing between opening the account and investing) was seen in 5 of 6
+- Six mechanisms (A–F) of searching for investment strategy/picks emerged
 
 ---
 
-## 9. 가설 검증 결과 매핑 (Appendix)
+## 8. Product strategy, policy and design recommendations
 
-| 가설 | 판정 | 핵심 요약 |
+### Strategy 1: A "study vibe" comparison experience — journey (b)(c)
+
+**Problem addressed**: with no basis for comparison, learning doesn't turn into choosing (b→c fails), so people either don't reach sign-up or are pushed by events into signing up without a reason
+
+- **Direction**: design a structured comparison experience that gives "the feeling of having looked into it and chosen", not deep learning
+- **Product policy**: insert a partner/product comparison step into the sign-up flow. The user always makes the final choice after comparing — keep the sense of "I decided"
+- **Design ideas**:
+  - Comparison card UI: show 2–3 partners side by side on structured axes (fees, number of ETFs, ease of management in the app)
+  - Generate "Why I chose this": when the user chooses after comparing, summarise the reasons automatically
+  - The right amount of information: presenting it as a structured comparison is the key. The way it's presented matters, not the absolute amount
+
+### Strategy 2: Build "meaningful friction" into the event funnel — journey (a)(d)
+
+**Problem addressed**: the event funnel skips recognising the need and creates ghost accounts (4 of 6 unaware)
+
+- **Direction**: move to a funnel that raises both awareness of the account and activation, even at some cost to sign-up conversion
+- **Product policy**: a mandatory need-recognition step in the event sign-up flow (can't be skipped). After sign-up, a "Why I signed up" summary screen
+- **Design ideas**:
+  - Retirement shortfall simulation: based on the user's current age and income, compare "if you start a pension now / if you don't"
+  - "My choice summary" on the sign-up completion screen: the product type, the reason for the choice (based on comparison criteria) and expected benefits on one screen
+
+### Strategy 3: Connect a low-involvement first investment right after sign-up — journey (e), lower priority
+
+**Problem addressed**: the "valley of death" between opening the account and investing (5 of 6, months to years)
+
+- **Direction**: minimise the first-investment barrier with the **"small amounts + automation + recommend, but the user approves"** structure that works across all three gap types (fear / overload / competing resources)
+- **Product policy**: connect a "Set up your first investment" step right after sign-up (optional, but shown by default). Offer auto-saving + auto-buy as the default (starting with a small monthly amount). Present recommended portfolios, but **the user taps "Start" themselves** — keeping a sense of control
+- **Design ideas**:
+  - Sign-up complete → a "Start your first investment with ₩10,000 a month?" screen
+  - Compare 2–3 recommended portfolios simply (conservative / balanced / growth)
+  - An "Auto-save" toggle — state clearly that it runs automatically from next month once set
+  - Use copy framing pensions as "a product you can set once and stop worrying about" — the key framing drawn from P04's successful low-involvement management
+
+---
+
+## 9. Hypothesis results (appendix)
+
+| Hypothesis | Verdict | Summary |
 |------|------|---------|
-| H1-1: 가입 전 지식 구조 | 변형 필요 → 3패턴 분화 | 지식의 높낮이가 아닌 구조 자체가 3가지 패턴으로 분화 |
-| H1-2: 가입 후 지식 변화 | 지지됨 (보강) | 가입 자체가 지식 전환의 계기가 되지 못함 |
-| H1-3: 학습 채널/양식 | 지지됨 (확장) | 비공식 채널 지배적, 재테크 부산물로 학습, 학습-실행 단절 |
-| H2-1: 가입 동기 두 축 | 지지됨 | 노후 대비·세금 혜택 두 축 확인, 각 축 내 질적 차이 관찰 |
-| H2-2: 이벤트 트리거 | 부분 지지 | 트리거 다양, 토스 경유는 이벤트 편중 |
-| H2-3: 소극적 선택 | 지지됨 (보강) | 이벤트+관성+UX 편의 복합 작용, 토스/뱅크/증권 미구분 |
-| H3-1: 비교 부재 | 지지됨 (보강) | 비교 부재 5명, 사회적·인지적 압력 등 다양한 압력, 사후 합리화 |
-| H3-2: 유형-제휴사 비분리 | 지지됨 (보강) | 유형 인식 부재, 플랫폼·패키지·위임자 일괄 추천이 한 덩이 결정 유발 |
-| H3-3: 가입 불안 요인 | 변형 필요 | 가입 불안과 활성화 전환 불안 분리 — ANX-LOCK+COMPLEX는 가입, ANX-KNOWLEDGE+CHOICE는 활성화 |
-| H4-1~3 (통합): 가입 미인지 | 지지됨 (확장) | 필요성 미인식 + 심리스 가입 + 미활용의 3조건 결합 시 미인지 발생 |
-| H-NEW-1: 죽음의 계곡 | 지지됨 (확장) | 갭 원인 3유형 — 투자 공포형·의사결정 과부하형·자원 경쟁형. P04 반대사례에서 "전략 선행→저관여 설계"가 갭 해소 조건 |
-| H-NEW-2: 통합관리 > 상품특성 | 지지됨 | 관성>통합관리>상품특성의 가치 위계. 플랫폼 안 선택지가 사실상의 비교 범위 |
-| H-NEW-3: 타인 관찰 트리거 | 지지됨 | 가족 연금 수급 직접 관찰이 필요성 인식 형성의 핵심 경로 |
-| H-NEW-5: 사후 합리화 | 지지됨 (확장) | 사후 합리화 3유형(이벤트 반응/권위자 수용/즉흥 결정) + 학습 격차 지속과의 순환 관계 + 통제감 형성과의 상호작용 |
-| H-NEW-6: 통제감 두 층위 | 지지됨 (확장) | 실제 통제 장치(전략 수립·자동화·직접 선택)와 통제감 장치(확인 의식·계획 보유·재정의·위임 대상 선별)의 두 층위 분화. 실제 통제 부재 영역에서 통제감 장치가 보완적으로 작동 |
+| H1-1: Knowledge structure before sign-up | Needs revision → 3 patterns | Not high vs. low knowledge; the structure itself splits into 3 patterns |
+| H1-2: Knowledge change after sign-up | Supported (strengthened) | Signing up itself doesn't prompt a change in knowledge |
+| H1-3: Learning channels/styles | Supported (extended) | Informal channels dominate; learning as a by-product of personal finance; learning–action gap |
+| H2-1: Two axes of motivation | Supported | Retirement provision and tax benefit confirmed as two axes, with qualitative differences within each |
+| H2-2: Event trigger | Partly supported | Triggers vary; via Toss they skew to events |
+| H2-3: Passive choice | Supported (strengthened) | Events + inertia + UX convenience combined; Toss/Bank/Securities not distinguished |
+| H3-1: No comparison | Supported (strengthened) | 5 didn't compare; various social and cognitive pressures; post-hoc rationalisation |
+| H3-2: Type and partner not separated | Supported (strengthened) | No awareness of types; bundled recommendations from a platform, package or delegate cause a single-lump decision |
+| H3-3: Sign-up anxiety factors | Needs revision | Sign-up anxiety and activation anxiety separate — ANX-LOCK + COMPLEX at sign-up, ANX-KNOWLEDGE + CHOICE at activation |
+| H4-1–3 (combined): Unawareness of sign-up | Supported (extended) | Unawareness arises when no felt need + seamless sign-up + no use combine |
+| H-NEW-1: Valley of death | Supported (extended) | Three gap types — fear of investing, decision overload, competing resources. P04's counter-example shows "strategy first → low-involvement design" resolves the gap |
+| H-NEW-2: Integrated management > product features | Supported | Value hierarchy: inertia > integrated management > product features. The options inside the platform are effectively the comparison set |
+| H-NEW-3: Seeing others as a trigger | Supported | Directly seeing a family member receive a pension is the core path to recognising the need |
+| H-NEW-5: Post-hoc rationalisation | Supported (extended) | Three types (reacting to events / accepting an authority / impulse decision) + a cycle with the persistent learning gap + interaction with forming a sense of control |
+| H-NEW-6: Two layers of control | Supported (extended) | Real control (strategy, automation, direct choice) and sense-of-control devices (reassurance rituals, having a plan, redefinition, choosing whom to delegate to) split into two layers. Where real control is absent, sense-of-control devices compensate |
 
 ---
 
-## 10. 핵심 인사이트 요약 (Claude Code 빠른 참조용)
+## 10. Key insights (quick reference)
 
-1. **이벤트 퍼널의 구조적 문제**: 현재 토스의 이벤트 기반 가입 퍼널은 필요성 인지(a)와 선택 근거(c)를 건너뛰고 가입(d)으로 직행 → 4/6명 가입 미인지("유령 계좌")
-2. **학습은 독립적으로 일어나지 않음**: "연금을 공부하겠다"고 시작한 사람 0명. 모든 학습은 재테크/세금 학습의 부산물
-3. **가입이 학습의 계기가 되지 못함**: 가입 후 유의미한 지식 전환이 관찰된 참여자 0명
-4. **"죽음의 계곡"**: 5/6명에서 계좌 개설 후 투자 미실행 구간 존재 (수개월~수년). 3가지 원인 유형(투자 공포/의사결정 과부하/자원 경쟁)이 중첩 작용
-5. **P04 = 유일한 성공 사례**: 전략 선행 + 저관여 설계 + 자금 충족 + 자기 검증 루틴의 4가지 조건 결합 시 갭 없이 즉시 실행
-6. **HAB-ANCHOR(플랫폼 관성)이 가장 강력한 힘**: 27건으로 전체 코드 중 최다. "이미 쓰는 앱에서 이벤트가 떠서 편하게 가입"이라는 3중 결합(HAB-ANCHOR × PULL-EVENT × PULL-EASE)이 토스 경유 가입의 핵심 메커니즘
-7. **ANX-KNOWLEDGE가 가장 지속적인 장벽**: 가입 전과 후 모두에서 작동. "잘 모르니까 무섭다" → 투자 미실행의 핵심 원인
-8. **"토스"라는 단일 인식**: 토스뱅크/토스증권/제휴 증권사를 구분하지 않음. "하나의 앱 안에서 이루어지는 금융 활동"이 경험의 단위
-9. **통제감의 두 층위**: 실제 통제(전략·자동화·직접 선택)와 통제감 장치(확인 의식·비개입 재정의 등)가 분리되어 작동. 실제 통제 부재 영역에서 통제감 장치가 보완적으로 작동
-10. **핵심 해소 구조**: "소액 + 자동화 + 추천하되 본인 승인" — P04의 저관여 설계와 P05의 자동화가 유일하게 효과적이었던 갭 극복 수단
+1. **A structural problem in the event funnel**: Toss's current event-based sign-up funnel skips recognising the need (a) and a reason for the choice (c) and goes straight to sign-up (d) → 4 of 6 unaware they signed up ("ghost accounts")
+2. **Learning doesn't happen on its own**: 0 people started out to "study pensions". All learning was a by-product of personal-finance or tax learning
+3. **Signing up doesn't prompt learning**: 0 participants showed a meaningful change in knowledge after sign-up
+4. **The "valley of death"**: 5 of 6 had a period of not investing after opening the account (months to years). Three causes (fear of investing / decision overload / competing resources) overlap
+5. **P04 = the only success case**: invested right away with no gap when four conditions combined — strategy first + low-involvement design + enough money + a self-verification routine
+6. **HAB-ANCHOR (platform inertia) is the strongest force**: 27 codings, the most of any code. The triple combination "an event popped up in the app I already use, so I signed up easily" (HAB-ANCHOR × PULL-EVENT × PULL-EASE) is the core mechanism of sign-up via Toss
+7. **ANX-KNOWLEDGE is the most persistent barrier**: acts both before and after sign-up. "It's scary because I don't know" → the core reason people don't invest
+8. **One perception: "Toss"**: people don't distinguish Toss Bank / Toss Securities / partner brokerages. The unit of experience is "financial activity inside one app"
+9. **Two layers of control**: real control (strategy, automation, direct choice) and sense-of-control devices (reassurance rituals, redefining non-intervention, etc.) act separately. Where real control is absent, sense-of-control devices compensate
+10. **The core remedy**: "small amounts + automation + recommend, but the user approves" — P04's low-involvement design and P05's automation were the only effective ways of overcoming the gap

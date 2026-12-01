@@ -1,73 +1,77 @@
-# 타이틀 (Title)
+# Title
 
-타이틀 = 화면의 핵심 메시지. 사용자가 이 화면에서 무엇을 해야 하는지, 가치가 무엇인지 한눈에 알 수 있게 쓴다.
+> This guide is for writing **Korean** UI copy, so the examples stay in Korean, with English glosses in brackets.
+
+The title is the screen's key message. Write it so people see at a glance what they should do on this screen, or what its value is.
 
 ---
 
-## 기본 형태
+## Basic form
 
-| 항목 | 규칙 |
+| Item | Rule |
 |------|------|
-| 마침표 | 금지 |
-| 줄 수 | 최대 2줄 |
-| 글자 수 | 한 줄 18자 이내 권장 |
+| Full stop | Not allowed |
+| Lines | 2 at most |
+| Length | Up to 18 characters per line recommended |
 
 ---
 
-## 금지 패턴
+## Patterns to avoid
 
-### 1. 타이틀 끝 마침표
+### 1. A full stop at the end of a title
 
 ```
-Don't: 돈을 보냈어요. 
-Do: 돈을 보냈어요
+Don't: 돈을 보냈어요.
+Do: 돈을 보냈어요 [Money sent]
 ```
-마침표는 디스크립션에서만 쓴다.
+Use full stops only in descriptions.
 
-### 2. 3줄 이상 타이틀
+### 2. Titles of 3 lines or more
 
 ```
 Don't: 토스에서 드리는
        특별한 혜택을
        지금 바로 확인해보세요
-Do: 토스에서 혜택을 드려요
+       [Check out right now / the special benefits / from Toss]
+Do: 토스에서 혜택을 드려요 [Toss has benefits for you]
 ```
-길어지면 디스크립션으로 분리한다.
+If it gets long, move the rest to the description.
 
-### 3. 본문형 타이틀
+### 3. Body-text titles
 
 ```
 Don't: 계좌를 등록하면 자동으로 잔액을 확인할 수 있고 송금도 더 빠르게 할 수 있어요
-Do: 계좌를 등록하면 잔액을 쉽게 확인할 수 있어요
+       [Register your account and you can check your balance automatically and send money faster too]
+Do: 계좌를 등록하면 잔액을 쉽게 확인할 수 있어요 [Register your account to check your balance easily]
 ```
-타이틀이 2개 이상의 가치를 제안한다면 1개에 집중한다. 나머지는 디스크립션에서 설명한다. 
+If a title offers more than one value, focus on one. Explain the rest in the description.
 
-### 4. 타이틀/디스크립션 중복                                                                                         
+### 4. Title–description duplication
 
-```                                                                                                                        
-Don't:                                                                                                                
-- 타이틀: 토스증권은 국내주식 수수료 완전 무료
-- 아래 디스크립션: 2026년 6월까지 국내주식 수수료 무료예요 
-                                                                                                                        
-Do:                                                                                                                   
-- 타이틀: 올해 6월까지 국내주식 수수료 0원
-- (디스크립션 생략)                                                                                                     
 ```
-타이틀과 디스크립션 내용이 사실상 중복된다면, 타이틀로 합치고 디스크립션은 생략한다.   
+Don't:
+- Title: 토스증권은 국내주식 수수료 완전 무료 [Toss Securities: domestic stock fees completely free]
+- Description below: 2026년 6월까지 국내주식 수수료 무료예요 [Domestic stock fees are free until June 2026]
 
-### 5. 콤마로 연결된 타이틀 
+Do:
+- Title: 올해 6월까지 국내주식 수수료 0원 [Domestic stock fees ₩0 until June this year]
+- (no description)
 ```
-Don't: 흩어진 주식, 토스증권에서 모아보세요
-Do: 흩어진 주식을 토스증권에서 모아보세요
+If the title and description say essentially the same thing, merge them into the title and drop the description.
 
-콤마는 나열에만 사용. 두 문장 연결 시 조사나 연결어미 사용.
+### 5. Titles joined with a comma
+```
+Don't: 흩어진 주식, 토스증권에서 모아보세요 [Scattered stocks, bring them together at Toss Securities]
+Do: 흩어진 주식을 토스증권에서 모아보세요 [Bring your scattered stocks together at Toss Securities]
+
+Use commas only for lists. To join two clauses, use a particle or a connective ending.
 ```
 
 ---
 
-## 검토 체크리스트
+## Review checklist
 
-1. 이 화면의 가치나 목적이 한눈에 보이는가?
-2. 마침표 없이 끝나는가?
-3. 2줄 이내인가?
-4. 타이틀과 디스크립션이 중복되지 않는가?                                                                             
+1. Is the screen's value or purpose visible at a glance?
+2. Does it end without a full stop?
+3. Is it 2 lines or fewer?
+4. Do the title and description not duplicate each other?

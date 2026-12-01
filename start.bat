@@ -1,38 +1,38 @@
 @echo off
-REM UT Agent - 시작 스크립트 (Windows)
+REM UT Agent - start script (Windows)
 
-echo 🚀 UT Agent를 시작합니다...
+echo Starting UT Agent...
 echo.
 
-REM .env 없으면 예시에서 생성
+REM Create .env from the example if missing
 if not exist ".env" (
     if exist ".env.example" copy .env.example .env >nul
 )
 
-REM .env.local 에 GEMINI_API_KEY 를 설정하세요.
+REM Set GEMINI_API_KEY in .env.local.
 findstr /C:"GEMINI_API_KEY=" ".env.local" >nul 2>&1
 if errorlevel 1 (
-    echo ⚠️  GEMINI_API_KEY가 설정되지 않았습니다. .env.local 에 GEMINI_API_KEY=... 를 입력하세요.
+    echo GEMINI_API_KEY is not set. Add GEMINI_API_KEY=... to .env.local.
 )
 
-REM Python 확인
+REM Check for Python
 python --version >nul 2>&1
 if errorlevel 1 (
-    echo ❌ Python이 설치되지 않았습니다.
+    echo Python is not installed.
     pause
     exit /b 1
 )
 
-REM 의존성 확인
+REM Check dependencies
 python -c "import flask" >nul 2>&1
 if errorlevel 1 (
-    echo 📦 의존성을 설치 중입니다...
+    echo Installing dependencies...
     pip install -r requirements.txt
 )
 
 echo.
-echo 🌐 브라우저에서 http://localhost:5000 을 열어주세요
-echo 🛑 중단하려면: Ctrl+C
+echo Open http://localhost:5000 in your browser
+echo To stop: Ctrl+C
 echo.
 
 python app.py

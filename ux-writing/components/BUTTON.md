@@ -1,101 +1,103 @@
-# 버튼 (Button)
+# Button
 
-버튼 = 화면의 동사. 누르면 무엇을 할 수 있는지, 어디로 가는지 예측할 수 있게 쓴다.
+> This guide is for writing **Korean** UI copy, so the examples stay in Korean, with English glosses in brackets.
+
+A button is the verb of the screen. Write it so people can predict what pressing it does, or where it takes them.
 
 ---
 
-## 기본 형태
+## Basic form
 
-**동명사형 `-하기`로 쓴다.**
+**Use the gerund form `-하기` ("do ~").**
 
-| 버튼 유형 | 형태 | 글자 수 |
+| Button type | Form | Length |
 |----------|------|--------|
-| 큰 버튼 (공간 제약 없음) | `-하기` | 최대 10자 (큰글씨 모드 2줄 이내) |
-| 작은 버튼 (공간 제약 있음) | 명사형 허용 (송금, 이동, 공유) | 최대 5자 권장 |
+| Large button (no space limit) | `-하기` | Up to 10 characters (within 2 lines in large-text mode) |
+| Small button (limited space) | A noun is allowed (송금 [transfer], 이동 [go], 공유 [share]) | Up to 5 characters recommended |
 
 ---
 
-## 금지 패턴
+## Patterns to avoid
 
-### 1. 결과를 예측할 수 없는 버튼
-
-```
-Don't: 확인
-Do: 알아보기, 한도 확인하기
-```
-`확인`은 관성적으로 쓰이는 문구. 사용자를 주어, 목적어를 목적어에 두고 다시 쓴다. 단, 다이얼로그의 primary button에서는 `확인` 사용 가능.
-
-### 2. 상태값을 버튼에 쓰기
+### 1. A button whose result you can't predict
 
 ```
-Don't: [Button] 기회 3회
-Do: [Badge] 기회 3회
+Don't: 확인 [OK]
+Do: 알아보기 [Find out], 한도 확인하기 [Check my limit]
 ```
-행동이 아닌 결과·조건(받을 수 있는 금액, 혜택, 남은 횟수)은 Badge에 쓴다. 버튼과 Badge를 동시에 쓰지 않는다.
+`확인` [OK] is used out of habit. Rewrite it with the user as the subject and the thing they act on as the object. Exception: `확인` is fine as a dialog's primary button.
 
-### 3. 같은 화면에서 형태 혼용
-
-```
-Don't: 할인 받기 / 쿠폰 받기 / 점수 확인
-Do: 할인 받기 / 쿠폰 받기 / 순위 보기
-```
-동명사형과 명사형을 섞으면 일관성이 떨어진다. 하나로 통일한다.
-
-### 4. 버튼 문구 반복
+### 2. Putting a status on a button
 
 ```
-Don't: [Title] 최저가 찾고 사료 받기
-       [List] 사료 1개 / 사료 1개 / 사료 1개
+Don't: [Button] 기회 3회 [3 chances]
+Do: [Badge] 기회 3회 [3 chances]
+```
+Results and conditions rather than actions (an amount you can get, a benefit, attempts left) go in a badge. Don't use a button and a badge for the same thing.
 
-Do: [Title] 최저가 찾고 사료 1개 받기
+### 3. Mixing forms on one screen
+
+```
+Don't: 할인 받기 [Get discount] / 쿠폰 받기 [Get coupon] / 점수 확인 [Score check]
+Do: 할인 받기 [Get discount] / 쿠폰 받기 [Get coupon] / 순위 보기 [See ranking]
+```
+Mixing gerund and noun forms breaks consistency. Pick one.
+
+### 4. Repeating button copy
+
+```
+Don't: [Title] 최저가 찾고 사료 받기 [Find the lowest price and get pet food]
+       [List] 사료 1개 / 사료 1개 / 사료 1개 [1 pet food / 1 pet food / 1 pet food]
+
+Do: [Title] 최저가 찾고 사료 1개 받기 [Find the lowest price and get 1 pet food]
     [List] > / > / >
 ```
-반복되는 문구는 타이틀로 올린다. 단, 해지·송금 등 민감한 액션은 명확성을 위해 반복해도 된다.
+Move repeated copy up to the title. Exception: sensitive actions such as cancelling or sending money may repeat, for clarity.
 
-### 5. 앞 문구와 이어서 쓰기
+### 5. Continuing the sentence before the button
 
 ```
-Don't: [Text] 대출 홈 방문하고 [Button] 퍼즐 받기
-       [Text] 대출 혜택 알림받고 [Button] 퍼즐 받기
+Don't: [Text] 대출 홈 방문하고 [Visit the loan home and] [Button] 퍼즐 받기 [get a puzzle piece]
+       [Text] 대출 혜택 알림받고 [Get loan benefit alerts and] [Button] 퍼즐 받기 [get a puzzle piece]
 
-Do: [Text] 대출 홈 구경하기 [Arrow] >
-    [Text] 대출 혜택 알림 받기 [Arrow] >
+Do: [Text] 대출 홈 구경하기 [Look around the loan home] [Arrow] >
+    [Text] 대출 혜택 알림 받기 [Get loan benefit alerts] [Arrow] >
 ```
-버튼 없이도 완전한 문장이어야 한다. 다국어 번역 시 문장이 깨질 수 있다.
+The text must be a complete sentence without the button. Otherwise the sentence can break when translated into other languages.
 
-### 6. 띄어쓰기 오류
+### 6. Spacing errors
 
 ```
 Don't: 자세히보기
-Do: 자세히 보기
+Do: 자세히 보기 [See details]
 ```
 
 ---
 
-## 다이얼로그 보조 버튼
+## Dialog secondary button
 
-**`닫기`로 통일한다.**
+**Always use `닫기` [Close].**
 
 ```
-Don't: 취소
-Do: 닫기
+Don't: 취소 [Cancel]
+Do: 닫기 [Close]
 ```
-`취소`는 닫기가 아닌 취소 액션을 연상시킬 수 있다.
+`취소` [Cancel] can suggest cancelling something rather than closing.
 
 ---
 
-## 문장형 버튼 주의사항
+## Sentence-style buttons
 
-문장형(`확인했어요`, `알겠어요`)은 플로우 마무리나 브랜딩 효과가 명확할 때만 사용한다.
+Use sentence-style buttons (`확인했어요` [I've checked], `알겠어요` [Got it]) only at the end of a flow, or when the branding effect is clear.
 
-**주의**: 문장형 버튼은 공급자의 감정을 강요하는 인상을 줄 수 있다. 충분히 검증되지 않은 문구로 사용자의 감정을 하이재킹하지 않는다.
+**Caution**: sentence-style buttons can feel like the provider is putting feelings in the user's mouth. Don't hijack people's emotions with copy that hasn't been properly tested.
 
 ---
 
-## 검토 체크리스트
+## Review checklist
 
-1. 누르면 어떤 일이 일어날지 예측할 수 있는가?
-2. 같은 화면에서 형태(동명사형/명사형)가 통일되어 있는가?
-3. 상태값이 버튼이 아닌 Badge에 있는가?
-4. 불필요한 반복이 없는가?
-5. 버튼 없이도 앞 문장이 완전한가?
+1. Can people predict what happens when they press it?
+2. Is the form (gerund/noun) consistent on the screen?
+3. Are statuses in a badge, not a button?
+4. Is there no unnecessary repetition?
+5. Is the text before the button complete without it?

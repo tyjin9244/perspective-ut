@@ -80,7 +80,7 @@ def _internal():
             title = part.splitlines()[0].lstrip("# ").strip()
             out.append({"id": f"internal-{fn.split('.')[0]}-{i}", "kind": "internal", "title": title,
                         "domain": "finance", "observed_behavior": part[:1200], "mechanism": "", "design_implication": "",
-                        "conditions": [{"axis": "knowledge", "value": "low"}] if re.search(r"초보|지식|novice|모르", part) else [],
+                        "conditions": [{"axis": "knowledge", "value": "low"}] if re.search(r"novice|beginner|first[- ]time|knowledge|unfamiliar|초보|모르", part) else [],
                         "user": {"knowledge": "mixed"}, "confidence": "medium",
                         "source": {"title": label, "url": None, "license": "internal — owner-provided project research; confirm sharing permission before publishing"},
                         "provenance": {"span_verified": None, "note": "designer's own UT notes, used as-is"}})

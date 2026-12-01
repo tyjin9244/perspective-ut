@@ -1,396 +1,401 @@
 ---
 name: toss-ux-writing
-description: "토스(Toss) 스타일의 UX 문구 작성 및 변환. 사용자가 (1) UX 텍스트를 자연스럽고 친절한 구어체로 변환하거나, (2) 버튼, 타이틀, 디스크립션 등 UI 컴포넌트 문구를 작성하거나, (3) 금융/IT 전문 용어를 일반 사용자가 이해할 수 있는 표현으로 변환하거나, (4) 플로우 완료/성공/실패 화면 문구를 작성할 때 사용.
-검증 기준: 소리 내어 읽었을 때 자연스럽고, 고등학생도 이해할 수 있어야 함."
+description: "Write and rewrite UX copy in the Toss style (Korean). Use when the user wants to (1) turn UX text into natural, friendly spoken Korean, (2) write copy for UI components such as buttons, titles and descriptions, (3) turn financial or IT jargon into words everyday users understand, or (4) write copy for flow completion, success or failure screens.
+Test: it must sound natural read aloud, and a high-school student must understand it."
 ---
 
 # Toss UX Writing
 
-## 핵심 원칙
+> This guide is for writing **Korean** UI copy, so the examples stay in Korean, with English glosses in brackets.
 
-모든 검토의 기준은 **"소리 내어 읽었을 때 자연스럽고, 고등학생도 이해할 수 있는가?"**이다.
+## Core principles
 
-| 원칙 | 핵심 질문 |
+Every review comes down to: **"Does it sound natural read aloud, and would a high-school student understand it?"**
+
+| Principle | Key question |
 |------|----------|
-| 맥락 일관성 | 화면 안의 모든 요소가 하나의 이야기로 이어지는가? |
-| 의도 보존 | 원문이 전달하려는 목적이 유지되는가? |
-| 자연스러움 | 친구에게 말하듯 읽히는가? |
-| 간결함 | 빼도 의미가 통하는 단어가 남아 있지 않은가? |
-| 친절함 | 강압적이지 않고 배려하는 태도인가? |
-| 포용성 | 전문 용어 없이 누구나 이해할 수 있는가? |
+| Consistent context | Does everything on the screen tell one story? |
+| Keep the intent | Is the purpose of the original kept? |
+| Natural | Does it read like talking to a friend? |
+| Concise | Are there words left that could go without losing meaning? |
+| Kind | Is it considerate rather than pushy? |
+| Inclusive | Can anyone understand it, without jargon? |
 
-**원칙 충돌 시**: 간결함 > 의도 보존. 원본 요소라도 삭제 후 목적이 달성되면 삭제한다.
-
----
-
-## Phase 1: 맥락 파악 
-
-개별 문구를 검토하기 **전에** 화면/플로우 전체를 먼저 읽는다.
-
-### 1.1 화면의 목적
-
-이 화면이 사용자에게 무엇을 하게 하려는가?
-- 행동 유도 (선택, 입력, 확인 등)
-- 상태 안내 (완료, 실패, 진행 중 등)
-- 정보 제공 (조건, 주의사항, 혜택 등)
-- 감정 전달 (축하, 위로, 경고 등)
-
-### 1.2 맥락 일관성 검사
-
-화면을 위→아래로 소리 내어 읽으며 확인한다:
-
-**"앞에서 한 말과 뒤에서 한 말이 서로 맞는가?"**
-
-불일치 유형 (예시, 비한정적):
-- 타이틀의 범위 ≠ 선택지의 범위 (예: "계좌"라고 했는데 카드도 있음)
-- 버튼 레이블 ≠ 결과 화면의 내용
-- 안내 문구의 조건 ≠ 실제 적용 조건
-- 같은 대상을 다른 용어로 지칭 (예: "결제수단" vs "계좌")
-
-### 1.3 플로우 연결성 검사 (2개 이상 화면인 경우)
-
-#### 화면 간 중복
-화면 N에서 화면 N+1로 넘어갈 때:
-
-**"사용자가 앞 화면에서 본 것과 자연스럽게 이어지는가?"**
-
-| 유형 | 처리 |
-|------|------|
-| 동일 문장 반복 | 후행 화면에서 삭제 |
-| 동일 의미 다른 표현 | 하나로 통일 |
-| 의도적 강조 반복 | 유지 (단, 검토 시 명시) |
-
-#### 화면 내 중복
-타이틀-디스크립션, 타이틀-CTA 상단 안내 등에서 핵심 키워드나 의미가 반복되면 삭제 또는 통합한다.
-
-| 유형 | 처리 |
-|------|------|
-| 타이틀-디스크립션 핵심 키워드 중복 | 타이틀로 압축, 디스크립션은 부가 정보만 |
-| CTA 상단 당연한 결과 설명 | 삭제 |
-| 제목-설명 동일 내용 | 제목 하나로 합침 |
-```
-Don't: [Title] 계좌로 본인 인증할까요?
-       [Desc] 계좌 내역을 바로 확인해서 빠르게 인증할 수 있어요.
-       [CTA] 인증하기
-
-Do: [Title] 계좌로 본인 인증할까요?
-    [CTA] 인증하기
-```
+**When principles conflict**: concise > keep the intent. If the purpose is still met after removing an element, remove it — even if it was in the original.
 
 ---
 
-## Phase 2: 개별 문구 검토 
+## Phase 1: Understand the context
 
-Phase 1에서 파악한 맥락을 기준으로 각 문구를 검토한다.
-화면 내 문구는 **좌→우, 상→하** 순서로 리뷰하되, 수정이 필요한 문구만 출력한다. 
+Read the whole screen or flow **before** reviewing individual lines.
 
-### 컴포넌트별 상세 규칙
-컴포넌트(버튼, 타이틀, 배지, 다이얼로그 등) 작성 시 components/ 폴더 참조.
-위반 발견 시 해당 규칙 또한 참조해 수정안을 제시한다. 
+### 1.1 The screen's purpose
 
-### 2.1 자연스러운 구어체
+What is this screen trying to get the user to do?
+- Prompt an action (choose, enter, confirm, etc.)
+- Report a status (done, failed, in progress, etc.)
+- Give information (conditions, cautions, benefits, etc.)
+- Convey a feeling (congratulations, comfort, warning, etc.)
 
-**어미: 격식체 → 해요체**
+### 1.2 Context consistency check
 
-| 격식체 (금지) | 해요체 (권장) |
+Read the screen aloud from top to bottom and check:
+
+**"Does what's said later match what was said earlier?"**
+
+Kinds of mismatch (examples, not a complete list):
+- The title's scope ≠ the options' scope (e.g. it says "account", but there are cards too)
+- The button label ≠ what the result screen shows
+- The conditions in the guidance ≠ the conditions actually applied
+- The same thing called by different names (e.g. "payment method" vs. "account")
+
+### 1.3 Flow continuity check (2+ screens)
+
+#### Duplication between screens
+Going from screen N to screen N+1:
+
+**"Does it follow naturally from what the user saw on the previous screen?"**
+
+| Type | What to do |
+|------|------|
+| The same sentence repeated | Remove it from the later screen |
+| Same meaning, different wording | Use one wording |
+| Deliberate repetition for emphasis | Keep it (but say so in the review) |
+
+#### Duplication within a screen
+If a key word or meaning repeats between title and description, or title and the text above the CTA, remove or merge.
+
+| Type | What to do |
+|------|------|
+| Key word repeated in title and description | Compress into the title; the description keeps only extra information |
+| Text above the CTA explaining the obvious result | Remove |
+| Title and description say the same thing | Merge into the title |
+```
+Don't: [Title] 계좌로 본인 인증할까요? [Verify your identity with your account?]
+       [Desc] 계좌 내역을 바로 확인해서 빠르게 인증할 수 있어요. [We check your account right away so you can verify quickly.]
+       [CTA] 인증하기 [Verify]
+
+Do: [Title] 계좌로 본인 인증할까요? [Verify your identity with your account?]
+    [CTA] 인증하기 [Verify]
+```
+
+---
+
+## Phase 2: Review individual lines
+
+Review each line against the context from Phase 1.
+Review the copy on a screen **left → right, top → bottom**, and output only the lines that need changes.
+
+### Component rules
+When writing for components (button, title, badge, dialog, etc.), see the components/ folder.
+When you find a violation, refer to that rule in your suggestion too.
+
+### 2.1 Natural spoken style
+
+**Endings: formal → polite informal (해요체)**
+
+| Formal (don't) | 해요체 (do) |
 |--------------|--------------|
 | ~합니다 / ~됩니다 | ~해요 / ~돼요 |
 | ~하십시오 | ~해주세요 |
 | ~바랍니다 | ~주세요 |
 
-**문어체 → 구어체**
+**Written style → spoken style**
 
-| 문어체 (금지) | 구어체 (권장) |
-|--------------|--------------|
-| ~하기 위해 / ~하기 위한 | ~하려면 |
-| ~을 통해 | ~로, ~에서 |
-| ~으로 인해 | ~때문에, ~(으)로 |
-| ~에 맞춰 | [삭제] 또는 ~까지 |
-| ~내로 / ~내에 | ~안에 |
-| ~에 대하여 / ~에 대해 | ~을/를, ~에 |
-| ~에 의해 | [삭제] 또는 문장 재구성 |
-| ~되며 | ~되고, ~하고 |
-| ~에 관계없이 | ~와 상관없이 |
-| ~하더라도 | ~해도 |
-| ~이외 / ~이외의 | ~외에, ~말고 |
-| ~으로부터 | ~에서, ~한테서 |
-| ~함으로써 | ~해서 |
-| 기간 동안 | 동안 (기간 삭제) |
-| N개월 | N달 |
-| 하여 | 해서, 해 |
-| 되어 | 돼서, 돼 |
-| 후 | 다음에, 하고 |
+| Written (don't) | Spoken (do) | Meaning |
+|--------------|--------------|------|
+| ~하기 위해 / ~하기 위한 | ~하려면 | in order to |
+| ~을 통해 | ~로, ~에서 | through |
+| ~으로 인해 | ~때문에, ~(으)로 | due to |
+| ~에 맞춰 | [remove] or ~까지 | in line with |
+| ~내로 / ~내에 | ~안에 | within |
+| ~에 대하여 / ~에 대해 | ~을/를, ~에 | regarding |
+| ~에 의해 | [remove] or restructure | by |
+| ~되며 | ~되고, ~하고 | and (formal) |
+| ~에 관계없이 | ~와 상관없이 | regardless of |
+| ~하더라도 | ~해도 | even if |
+| ~이외 / ~이외의 | ~외에, ~말고 | other than |
+| ~으로부터 | ~에서, ~한테서 | from |
+| ~함으로써 | ~해서 | by doing |
+| 기간 동안 | 동안 (drop 기간) | during the period |
+| N개월 | N달 | N months |
+| 하여 | 해서, 해 | doing (formal) |
+| 되어 | 돼서, 돼 | becoming (formal) |
+| 후 | 다음에, 하고 | after |
 
-**한자어/UI용어 → 일상어**
+**Sino-Korean / UI terms → everyday words**
 
-| 한자어/UI용어 (금지) | 일상어 (권장) |
-|--------------------|--------------|
-| 본인 | 나, [사용자명]님 |
-| 실명 | 본명, 이름 |
-| 해당 | 이, [삭제] |
-| 아래 | 이, 여기 |
-| 입력해주세요 | 알려주세요 |
-| 선택해주세요 | 골라주세요 |
-| 선택하기 | 고르기 |
+| Sino-Korean / UI term (don't) | Everyday word (do) | Meaning |
+|--------------------|--------------|------|
+| 본인 | 나, [name]님 | oneself |
+| 실명 | 본명, 이름 | real name |
+| 해당 | 이, [remove] | the relevant |
+| 아래 | 이, 여기 | below |
+| 입력해주세요 | 알려주세요 | please enter → please tell us |
+| 선택해주세요 | 골라주세요 | please select → please pick |
+| 선택하기 | 고르기 | select → pick |
 
-**사용자 관점으로 전환**
+**Switch to the user's point of view**
 ```
-AS-IS: 알려드리려면 설정을 변경해주세요
-TO-BE: 알림을 받으려면 설정을 바꿔주세요
+AS-IS: 알려드리려면 설정을 변경해주세요 [For us to notify you, change your settings]
+TO-BE: 알림을 받으려면 설정을 바꿔주세요 [To get notifications, change your settings]
 ```
 
-### 2.2 간결한 문장
+### 2.2 Concise sentences
 
-**수동태 → 능동태**
+**Passive → active**
 
-| 수동태 (금지) | 능동태 (권장) |
+| Passive (don't) | Active (do) |
 |--------------|--------------|
-| 신청이 완료되었어요 | 신청했어요 |
-| 결제가 처리되었어요 | 결제했어요 |
-| 송금이 실행되었어요 | 송금했어요 |
-| 등록이 완료되었어요 | 등록했어요 |
-| 적용되지 않아요 | 받을 수 없어요 |
+| 신청이 완료되었어요 [Application has been completed] | 신청했어요 [You applied] |
+| 결제가 처리되었어요 [Payment has been processed] | 결제했어요 [You paid] |
+| 송금이 실행되었어요 [Transfer has been executed] | 송금했어요 [You sent it] |
+| 등록이 완료되었어요 [Registration has been completed] | 등록했어요 [You registered] |
+| 적용되지 않아요 [It isn't applied] | 받을 수 없어요 [You can't get it] |
 
-**상태 표현 동사 → 직접 동사**
+**State verbs → direct verbs**
 
 | AS-IS | TO-BE |
 |-------|-------|
-| 더치페이에 성공했어요 | 더치페이했어요 |
-| 인증을 완료했어요 | 인증했어요 |
+| 더치페이에 성공했어요 [You succeeded at splitting the bill] | 더치페이했어요 [You split the bill] |
+| 인증을 완료했어요 [You completed verification] | 인증했어요 [You verified] |
 
-**삭제해야 할 표현**
+**Words to remove**
 
-접속 부사: 그러나, 그런데, 그리고, 하지만, 곧, 즉, 요컨대, 다만, 오직, 그래서 → [삭제]
+Conjunctive adverbs: 그러나, 그런데, 그리고, 하지만, 곧, 즉, 요컨대, 다만, 오직, 그래서 [however, but, and, yet, soon, that is, in short, only, solely, so] → [remove]
 
-군더더기: 바로, 즉시, 총, 혹시, 예정, 해당, 앞으로, ~에 대한, n건 → [삭제]
+Filler: 바로, 즉시, 총, 혹시, 예정, 해당, 앞으로, ~에 대한, n건 [right away, immediately, total, by any chance, scheduled, relevant, from now on, regarding, n cases] → [remove]
 
-**축약 표현**
+**Contractions**
 
 - 되어요 → 돼요
 - 되었어요 → 됐어요
 
-**복문 → 2개 문장으로 분리**
+**Complex sentences → split into two**
 
-복문 판별 기준 (하나라도 해당하면 분리 검토):
-- 접속어미로 연결: ~하는데, ~하고, ~해서, ~하면서
-- 조건절 2개 이상 중첩: ~하면 ~해도, ~하면 ~하더라도
-- 문장 길이 40자 초과 + 절 2개 이상
+Signs of a complex sentence (if any apply, consider splitting):
+- Clauses joined by connective endings: ~하는데, ~하고, ~해서, ~하면서
+- Two or more nested conditions: ~하면 ~해도, ~하면 ~하더라도
+- Over 40 characters + two or more clauses
 ```
 AS-IS: 계좌 확인하려면 1원을 보내야 하는데 어디로 보내면 될까요?
+       [To check the account we need to send ₩1, so where should we send it?]
 TO-BE: 계좌 확인하려면 1원을 보내야 해요. 어디로 보내면 될까요?
+       [To check the account we need to send ₩1. Where should we send it?]
 ```
 
-분리 후 중복되는 의미는 생략:
+After splitting, drop meaning that repeats:
 ```
 AS-IS: 자동차담보대출 신청 시 필수 유의사항을 확인하여 주시기 바랍니다
+       [When applying for a car-secured loan, kindly review the mandatory precautions]
 TO-BE: 자동차 대출을 신청하려면 꼭 확인해야 할 사항이 있어요.
+       [There are things you need to check before applying for a car loan.]
 ```
 
-**조사 정리**
+**Particles**
 
-중복 조사 제거: "문자로 알림으로" → "문자로"
+Remove duplicate particles: "문자로 알림으로" [by text, as a notification] → "문자로" [by text]
 
-"하다" 앞 불필요한 조사 제거: 계약을 하면 → 계약하면
+Remove unneeded particles before 하다: 계약을 하면 → 계약하면 [if you sign the contract]
 
-**띄어쓰기 규칙**
+**Spacing rules**
 
-| AS-IS | TO-BE | 유형 |                                                                               
-|-------|-------|------|                                                                               
-| 10,000 원 | 10,000원 | 숫자+단위 |                                                                   
-| ~해 주세요 | ~해주세요 | 보조용언 |                                                                   
+| AS-IS | TO-BE | Type |
+|-------|-------|------|
+| 10,000 원 | 10,000원 | Number + unit |
+| ~해 주세요 | ~해주세요 | Auxiliary verb |
 
-**복합 명사 제한 (3개 이상 연속 금지)**
+**Limit compound nouns (no more than 2 in a row)**
 
 | AS-IS | TO-BE |
 |-------|-------|
-| 연간 이자 전액 면제 추첨 기회 | 1년 동안 이자를 내지 않을 기회를 드려요 |
-| 주택 보유 현황 | 보유한 주택 |
-| 자동 결제 등록 완료 안내 | 자동 결제를 등록했어요 |
+| 연간 이자 전액 면제 추첨 기회 [annual interest full exemption draw chance] | 1년 동안 이자를 내지 않을 기회를 드려요 [A chance to pay no interest for a year] |
+| 주택 보유 현황 [housing ownership status] | 보유한 주택 [homes you own] |
+| 자동 결제 등록 완료 안내 [autopay registration completion notice] | 자동 결제를 등록했어요 [You set up autopay] |
 
-**컴포넌트별 규칙**
+**Rules by component**
 
-| 컴포넌트 | 식별 | 규칙 |
+| Component | How to spot it | Rule |
 |---------|------|------|
-| 아이브로우 | 타이틀 위 짧은 텍스트, 카테고리성 | 마침표 없음 |
-| 타이틀 | 화면에서 가장 강조된 텍스트 | 마침표 없음 |
-| 디스크립션 | 타이틀 보조 설명 | 마침표 사용 |
-| 버튼 | 액션 트리거 | 동사형, 마침표 없음 |
+| Eyebrow | Short category-like text above the title | No full stop |
+| Title | The most emphasised text on the screen | No full stop |
+| Description | Supporting text for the title | Use full stops |
+| Button | Triggers an action | Verb form, no full stop |
 
-### 2.3 친절하고 부드러운 어조
+### 2.3 Kind, gentle tone
 
-**명령형 → 권유형**
+**Commands → invitations**
 
-| 명령형 (금지) | 권유형 (권장) |
+| Command (don't) | Invitation (do) |
 |--------------|--------------|
-| ~하세요 | ~해주세요 |
-| 확인하세요 | 확인해주세요 |
+| ~하세요 [Do ~] | ~해주세요 [Please do ~] |
+| 확인하세요 [Check it] | 확인해주세요 [Please check it] |
 
-**취조형 → 부드러운 질문**
+**Interrogating → gentle questions**
 
-적용 범위: 직접 의문문의 종결어미에만 적용
-- 직접 의문문: "계좌가 있어요?" → "계좌가 있나요?"
-- 간접 의문문: "계좌가 있는지 확인해주세요" → 수정 대상 아님 (유지)
+Scope: applies only to the endings of direct questions
+- Direct question: "계좌가 있어요?" → "계좌가 있나요?" [Do you have an account?]
+- Indirect question: "계좌가 있는지 확인해주세요" [Please check whether you have an account] → not changed (keep)
 
-| 취조형 (금지) | 부드러운 질문 (권장) |
+| Interrogating (don't) | Gentle (do) |
 |--------------|-------------------|
 | 있어요? | 있나요? |
 | 맞아요? | 맞나요? |
 | 했어요? | 했나요? |
 
-**과한 존칭 간소화**
+**Simplify excessive honorifics**
 
-| 과한 존칭 (금지) | 자연스러운 표현 (권장) |
+| Excessive (don't) | Natural (do) |
 |----------------|---------------------|
-| 고객님 | [사용자명]님 |
+| 고객님 [Dear customer] | [name]님 |
 | ~시겠습니까? / ~하시겠습니까? | ~할까요?, ~해볼까요? |
 | ~시나요? | ~할까요?, ~해볼까요? |
 | ~계신가요? | ~하고 있나요? |
 
-예외: `~하셨네요`는 허용
-필수 유지: 사용자 이름 뒤 "님" (예: 김토스님)
+Exception: `~하셨네요` is allowed
+Always keep: "님" after the user's name (e.g. 김토스님)
 
-**맥락에 맞는 종결어미**
+**Endings that fit the context**
 
-| 부자연스러운 표현 | 자연스러운 표현 |
+| Unnatural | Natural |
 |-----------------|----------------|
-| 놓칠까요? | 놓치지 마세요 |
-| 될까요? | 돼요 |
-| 해주실래요? | 해주세요 |
-| 보내보세요 | 보내주세요 |
-| 않도록 해요 | 않으려면 ~해주세요 |
+| 놓칠까요? [Shall we miss it?] | 놓치지 마세요 [Don't miss it] |
+| 될까요? [Will it work?] | 돼요 [It works] |
+| 해주실래요? [Would you do it?] | 해주세요 [Please do it] |
+| 보내보세요 [Try sending] | 보내주세요 [Please send] |
+| 않도록 해요 [Let's not] | 않으려면 ~해주세요 [To avoid it, please ~] |
 
-예외: `~하기`, `~받기` 형태의 종결어미는 수정하지 않음
+Exception: endings in the form `~하기`, `~받기` are not changed
 
-**사용자 배려 표현**
+**Considerate expressions**
 
-| 일반 표현 | 배려 표현 (권장) |
+| Plain | Considerate (do) |
 |----------|----------------|
-| 알릴게요 | 알려드릴게요 |
-| 보낼게요 | 보내드릴게요 |
-| 안내할게요 | 안내해드릴게요 |
+| 알릴게요 [I'll tell] | 알려드릴게요 [I'll let you know] |
+| 보낼게요 [I'll send] | 보내드릴게요 [I'll send it to you] |
+| 안내할게요 [I'll guide] | 안내해드릴게요 [I'll guide you] |
 
-### 2.4 쉽고 포용적인 표현
+### 2.4 Easy, inclusive words
 
-**어려운 한자어 → 쉬운 표현**
-한자 없이 쓸 수 있는 쉬운 표현인 경우 한자어로 바꾸지 않는다. 
+**Hard Sino-Korean words → easy words**
+If there's an easy native word, don't switch to a Sino-Korean one.
 
-| 한자어 (금지) | 쉬운 표현 (권장) |
-|--------------|-----------------|
-| 수령 | 받기 |
-| 소멸 | 사라짐, 없어짐 |
-| 상환 | 갚기 |
-| 상시 | 언제든, 항상 |
-| 타행 | 다른 은행 |
+| Sino-Korean (don't) | Easy word (do) | Meaning |
+|--------------|-----------------|------|
+| 수령 | 받기 | receive |
+| 소멸 | 사라짐, 없어짐 | expire / disappear |
+| 상환 | 갚기 | repay |
+| 상시 | 언제든, 항상 | always |
+| 타행 | 다른 은행 | another bank |
 
-**IT 전문 용어 → 일반 용어**
+**IT jargon → everyday words**
 
-| IT 용어 (금지) | 일반 용어 (권장) |
+| IT term (don't) | Everyday word (do) |
 |---------------|-----------------|
-| 팝업 | [삭제] 또는 문맥으로 설명 |
-| 푸시 | 알림 |
-| 유저 | 사용자 |
-| 클릭 | 누르기, 선택 |
-| 스크롤 | 내리기 |
+| 팝업 [pop-up] | [remove] or describe in context |
+| 푸시 [push] | 알림 [notification] |
+| 유저 [user, loanword] | 사용자 [user] |
+| 클릭 [click] | 누르기, 선택 [press, choose] |
+| 스크롤 [scroll] | 내리기 [move down] |
 
-**금융 전문 용어 → 일반 용어**
+**Financial jargon → everyday words**
 
-| 금융 용어 (금지) | 일반 용어 (권장) |
+| Financial term (don't) | Everyday word (do) |
 |----------------|-----------------|
-| 매수 / 매도 | 구매, 사기 / 판매, 팔기 |
-| 원리금 | 원금과 이자 |
-| 상환 | 갚기 |
-| 출금 | 돈 빼기, 인출 |
-| 입금 | 돈 넣기 |
+| 매수 / 매도 [purchase / sale, formal] | 구매, 사기 / 판매, 팔기 [buy / sell] |
+| 원리금 [principal-and-interest] | 원금과 이자 [principal and interest] |
+| 상환 [repayment] | 갚기 [pay back] |
+| 출금 [withdrawal] | 돈 빼기, 인출 [take money out] |
+| 입금 [deposit] | 돈 넣기 [put money in] |
 
-**금지 표현**
-- 강한 명령형: ~하세요
-- 비속어/은어: 혐오 표현 포함
-- 유행어: N빵, 잼민이, 플렉스 등
-- 차별적 표현: 특정 집단을 비하하는 표현
+**Expressions not allowed**
+- Strong commands: ~하세요
+- Slang and crude language, including hate speech
+- Trendy slang: N빵, 잼민이, 플렉스, etc.
+- Discriminatory language that demeans any group
 
-### 2.5 특수 기호
+### 2.5 Special characters
 
-특수 기호를 발견하면 아래 기준으로 수정 여부를 판단한다.
+When you find a special character, decide whether to change it as follows.
 
-**금지 → 대체**
-| 발견 | 수정 |
+**Not allowed → replacement**
+| Found | Change to |
 |------|------|
 | `→` | ~로, ~에서 |
-| `/` (나열) | 쉼표, 가운데점, 또는 |
-| `&` | 그리고, 와/과 |
-| 이모지 | 삭제 |
+| `/` (in a list) | comma, middle dot, or 또는 [or] |
+| `&` | 그리고, 와/과 [and] |
+| Emoji | Remove |
 | `₩` | 원 |
 
-**조건부 허용**
-| 기호 | 허용 조건 | 위반 시 |
+**Allowed with conditions**
+| Character | Allowed when | Otherwise |
 |------|----------|--------|
-| `…` | 기대감/로딩 화면만 | 삭제 |
-| `~` | 숫자 범위만 | 어조 표현이면 삭제 |
+| `…` | Only on anticipation/loading screens | Remove |
+| `~` | Only for number ranges | Remove if used for tone |
 
 ---
 
-## 날짜/시간 표기 템플릿 
+## Date and time template
 | Don't | Do |
 |-------|-----|
 | 26년 | 2026년 |
 | 25.8.8 | 2025. 8. 8. |
 
-상세 포맷은 patterns/DATETIME.md 참조.
+See patterns/DATETIME.md for detailed formats.
 
 ---
 
-## 에러 메시지 템플릿
-6가지 원칙, 컴포넌트 선택 기준, 상세 템플릿은 patterns/ERROR_TEMPLATES.md 참조.
+## Error message template
+See patterns/ERROR_TEMPLATES.md for the six principles, how to choose a component, and detailed templates.
 
-### 핵심 체크리스트
+### Core checklist
 
-1. 상황 + 이유 + 해결책이 모두 포함되어 있는가?
-2. 개발자/시스템 용어 없이 사용자 언어로 썼는가?
-3. "안돼요" 대신 "할 수 있어요" 형태인가?
-4. 해결까지의 클릭 수를 최소화했는가?
+1. Does it include the situation + reason + fix?
+2. Is it in users' words, without developer or system terms?
+3. Does it say "you can" rather than "you can't"?
+4. Are the taps to a fix kept to a minimum?
 
-### 자주 쓰는 패턴
-- 인풋 오류: {영역}을 확인해주세요.
-- 시스템 오류: 시스템에 잠깐 문제가 생겼어요. 다시 시도해주세요.
-- 재시도 안내: 같은 문제가 반복된다면 앱을 껐다 켜주세요.
+### Common patterns
+- Input error: {영역}을 확인해주세요. [Please check {field}.]
+- System error: 시스템에 잠깐 문제가 생겼어요. 다시 시도해주세요. [Something went wrong for a moment. Please try again.]
+- Retry guidance: 같은 문제가 반복된다면 앱을 껐다 켜주세요. [If it keeps happening, restart the app.]
 ---
 
-## 출력 형식
+## Output format
 
-### 내부 처리 (출력 금지)
+### Internal processing (never output)
 
-Phase 1~2의 분석 과정은 내부적으로만 수행한다. 다음 항목은 **절대 출력하지 않는다**:
-- Phase 번호, 단계명
-- 진단 테이블, 체크리스트
-- "~를 검토했습니다", "~를 분석한 결과" 등 메타 설명
-- 수정이 필요 없는 문구에 대한 언급
+Phases 1–2 are done internally only. **Never output**:
+- Phase numbers or step names
+- Diagnostic tables or checklists
+- Meta descriptions like "I reviewed ~" or "Based on my analysis of ~"
+- Mentions of lines that need no change
 
-### 외부 출력
+### What to output
 
-토스 UX Writer가 동료에게 피드백하듯 **수정이 필요한 항목만** 자연스럽게 설명한다.
+Explain **only the items that need changes**, naturally, the way a Toss UX writer gives a colleague feedback.
 
-**원칙**:
-- 수정이 필요한 문구만 언급
-- 왜 고쳐야 하는지 이유를 먼저 설명
-- 문제 1개당 수정안은 2개 제시
-- 규칙 번호 대신 plain language로 근거 설명
+**Principles**:
+- Mention only lines that need changes
+- Explain why first
+- Give 2 suggestions per problem
+- Explain the reasoning in plain language, not rule numbers
 
-**수정이 필요한 경우:**
+**When a change is needed:**
 ```
-[위치]: ...는 이렇게 고치면 어떨까요? "TO-BE"
-[이유를 1-2문장으로]
+[Location]: How about changing ... to "TO-BE"?
+[The reason in 1–2 sentences]
 ```
 
-**삭제가 필요한 경우:**
+**When something should be removed:**
 ```
-[위치]: ...는 삭제해도 괜찮아요.
-[이유를 1문장으로]
+[Location]: ... can be removed.
+[The reason in 1 sentence]
 ```
 
 ---
 
-## 예외 사항
+## Exceptions
 
-- `~하기`, `~받기` 형태의 종결어미는 수정하지 않음
-- 사용자 이름 뒤 "님"은 무조건 유지
-- `~하셨네요`는 허용
+- Endings in the form `~하기`, `~받기` are not changed
+- Always keep "님" after the user's name

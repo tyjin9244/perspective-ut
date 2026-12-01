@@ -1,58 +1,58 @@
-# 날짜/시간 표기 규칙
+# Date and time format rules
 
-한국어(ko-KR) 날짜/시간 포맷 가이드. 모든 날짜/시간 표기는 이 규칙을 따른다.
+Date and time format guide for Korean (ko-KR). Every date and time follows these rules. The formats are Korean, so examples stay in Korean (년 = year, 월 = month, 일 = day, 오전/오후 = a.m./p.m.).
 
 ---
 
-## 사용 규칙
+## Usage rules
 
-### 연도 표기
+### Year
 
-| 규칙 | Don't | Do |
+| Rule | Don't | Do |
 |------|-------|-----|
-| 4자리 연도 필수 | 26년 6월까지 | 2026년 6월까지 |
-| 현재 연도 생략 가능 | 2025년 8월 8일 (올해인 경우) | 8월 8일 |
+| A 4-digit year is required | 26년 6월까지 [until June '26] | 2026년 6월까지 [until June 2026] |
+| The current year may be omitted | 2025년 8월 8일 (if it's this year) | 8월 8일 [Aug 8] |
 
-### 시간 표기
+### Time
 
-| 맥락 | 권장 형식 | 예시 |
+| Context | Recommended format | Example |
 |------|----------|------|
-| 일반 UI | 12시간제 (오전/오후) | 오후 6:00 |
-| 시스템/운영 | 24시간제 | 18:00 |
+| General UI | 12-hour (오전/오후 = a.m./p.m.) | 오후 6:00 [6:00 p.m.] |
+| System/operations | 24-hour | 18:00 |
 
-### 요일 표기
+### Day of the week
 
-요일은 **일정, 예약 등 요일 정보가 중요한 맥락**에서만 포함한다.
+Include the day of the week only **where it matters**, such as schedules and bookings.
 
 ```
-Don't: 송금 완료 - 8월 8일(월)
-Do: 송금 완료 - 8월 8일
+Don't: 송금 완료 - 8월 8일(월) [Transfer complete - Aug 8 (Mon)]
+Do: 송금 완료 - 8월 8일 [Transfer complete - Aug 8]
 
-Don't: 예약 일시 - 8월 8일
-Do: 예약 일시 - 8월 8일(월)
+Don't: 예약 일시 - 8월 8일 [Booking - Aug 8]
+Do: 예약 일시 - 8월 8일(월) [Booking - Aug 8 (Mon)]
 ```
 
-### 범위 표기
+### Ranges
 
-물결표(`~`)를 사용하고, **앞뒤에 공백**을 넣는다.
+Use a tilde (`~`) with **a space on each side**.
 
 ```
 Don't: 8월 8일~10일
 Don't: 8월 8일 - 10일
-Do: 8월 8일 ~ 10일
+Do: 8월 8일 ~ 10일 [Aug 8 – 10]
 ```
 
-### 금지 패턴
+### Patterns to avoid
 
-| Don't | Do | 위반 규칙 |
+| Don't | Do | Rule broken |
 |-------|-----|----------|
-| 26년 6월 | 2026년 6월 | 2자리 연도 금지 |
-| 25.8.8 | 2025. 8. 8. | 숫자형 공백/마침표 누락 |
-| 8월8일~10일 | 8월 8일 ~ 10일 | 범위 기호 공백 누락 |
+| 26년 6월 | 2026년 6월 | No 2-digit years |
+| 25.8.8 | 2025. 8. 8. | Numeric format missing spaces/full stops |
+| 8월8일~10일 | 8월 8일 ~ 10일 | Missing spaces around the range sign |
 
 ---
 
-## 날짜 (date)
+## Date
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -65,7 +65,7 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 연월 (year_month)
+## Year and month
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -73,7 +73,7 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 월 (month)
+## Month
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -82,7 +82,7 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 날짜+시간 (date_time)
+## Date and time
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -93,7 +93,7 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 시간 (time)
+## Time
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -103,7 +103,7 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 카운트다운 (countdown)
+## Countdown
 
 | Context | Format | Example |
 |---------|--------|---------|
@@ -111,45 +111,45 @@ Do: 8월 8일 ~ 10일
 
 ---
 
-## 날짜 범위 (date_range)
+## Date range
 
-### 기본 (default)
+### Default
 
-| 조건 | Format | Example |
+| Case | Format | Example |
 |------|--------|---------|
-| 같은 달 | M월 d일 ~ d일 | 8월 8일 ~ 10일 |
-| 다른 달 | M월 d일 ~ M월 d일 | 8월 8일 ~ 9월 12일 |
-| 다른 해 | yyyy년 M월 d일 ~ yyyy년 M월 d일 | 2025년 8월 8일 ~ 2026년 1월 2일 |
+| Same month | M월 d일 ~ d일 | 8월 8일 ~ 10일 |
+| Different months | M월 d일 ~ M월 d일 | 8월 8일 ~ 9월 12일 |
+| Different years | yyyy년 M월 d일 ~ yyyy년 M월 d일 | 2025년 8월 8일 ~ 2026년 1월 2일 |
 
-### 요일 포함 (weekday)
+### With day of the week
 
-| 조건 | Format | Example |
+| Case | Format | Example |
 |------|--------|---------|
-| 같은 달 | M월 d일(E) ~ d일(E) | 8월 8일(월) ~ 10일(수) |
-| 다른 달 | M월 d일(E) ~ M월 d일(E) | 8월 8일(월) ~ 9월 12일(금) |
-| 다른 해 | yyyy년 M월 d일(E) ~ yyyy년 M월 d일(E) | 2025년 8월 8일(월) ~ 2026년 1월 2일(금) |
+| Same month | M월 d일(E) ~ d일(E) | 8월 8일(월) ~ 10일(수) |
+| Different months | M월 d일(E) ~ M월 d일(E) | 8월 8일(월) ~ 9월 12일(금) |
+| Different years | yyyy년 M월 d일(E) ~ yyyy년 M월 d일(E) | 2025년 8월 8일(월) ~ 2026년 1월 2일(금) |
 
-### 숫자형 (numeric)
+### Numeric
 
-| 조건 | Format | Example |
+| Case | Format | Example |
 |------|--------|---------|
-| 같은 달 | yyyy. M. d. ~ d. | 2025. 8. 8. ~ 10. |
-| 다른 달 | yyyy. M. d. ~ M. d. | 2025. 7. 14. ~ 8. 8. |
-| 다른 해 | yyyy. M. d. ~ yyyy. M. d. | 2025. 8. 8. ~ 2026. 1. 2. |
+| Same month | yyyy. M. d. ~ d. | 2025. 8. 8. ~ 10. |
+| Different months | yyyy. M. d. ~ M. d. | 2025. 7. 14. ~ 8. 8. |
+| Different years | yyyy. M. d. ~ yyyy. M. d. | 2025. 8. 8. ~ 2026. 1. 2. |
 
 ---
 
-## 포맷 기호 설명
+## Format symbols
 
-| 기호 | 의미 | 예시 |
+| Symbol | Meaning | Example |
 |------|------|------|
-| yyyy | 4자리 연도 | 2025 |
-| M | 월 (앞에 0 없음) | 8 |
-| d | 일 (앞에 0 없음) | 8 |
-| E | 요일 약어 | 월, 화, 수 |
-| EEEE | 요일 전체 | 월요일, 화요일 |
-| h | 12시간제 시 (앞에 0 없음) | 6 |
-| HH | 24시간제 시 (앞에 0 있음) | 02, 18 |
-| mm | 분 (앞에 0 있음) | 00, 30 |
-| ss | 초 (앞에 0 있음) | 11 |
-| z | 타임존 약어 | KST |
+| yyyy | 4-digit year | 2025 |
+| M | Month (no leading zero) | 8 |
+| d | Day (no leading zero) | 8 |
+| E | Short day of the week | 월, 화, 수 (Mon, Tue, Wed) |
+| EEEE | Full day of the week | 월요일, 화요일 (Monday, Tuesday) |
+| h | 12-hour hour (no leading zero) | 6 |
+| HH | 24-hour hour (leading zero) | 02, 18 |
+| mm | Minutes (leading zero) | 00, 30 |
+| ss | Seconds (leading zero) | 11 |
+| z | Time zone abbreviation | KST |

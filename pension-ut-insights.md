@@ -1,325 +1,325 @@
-# 토스뱅크 연금 UT 인사이트 정리
+# Toss Bank Pension — UT Insights
 
-> 홈화면 및 계좌 인트로 화면 대상 사용자 테스트(U1~U4) 결과 정리.
-> `실행 가능` / `실행 어려움(컴플 이슈), 고민 필요` / `UT 메모` / `인사이트` 구분하여 정리.
-
----
-
-## 1. 홈화면
-
-### 실행 가능
-
-**⭐️ 동기 없는 유저를 위한 연금 시뮬레이션 강화**
-- 모티베이션 있는 유저와 없는 유저의 퍼널을 분리
-  - 동기 0 → "지금도 괜찮아" 메시지
-  - 동기 없음 → 시뮬레이션을 통한 가입 유도
-
-**⭐️⭐️ 연금 지식 학습 온보딩 연구: 온보딩 진입점 만들기 vs 바로 노출시키는 UI**
-- 연금에 대한 지식이 부족한 상태에서는 선택 자체가 어려움 → 연금에 대한 설명부터 필요
-- 현재 "어떤 연금 계좌를 만들면 나에게 좋은지" 설명이 없고, "13% 세금 혜택" 내용만 있음 → 필요성이 느껴지지 않는 원인
-- 세금 혜택이 왜 나에게 좋은지 설명 필요
-- 연금 자체가 생소한 개념이라 내용에 대한 이해 자체가 어려워 진입장벽 발생
-
-**기타 실행 항목**
-- 왕배너: 광고처럼 보임 → 맥락 연결 부족, **삭제 고려**
-- 후기 소구 효과 없음 → **삭제** 또는 다른 사람들-사용자 맥락 정보 제공으로 교체
-- 홈화면 퍼널 나눌 필요 없음
-  - 가설 검증 실패: "세금 혜택 인지 완료 시 투자 가치 소구가 될 것"이라는 가설
-  - 이유: 초보자는 세금 혜택 인지 자체가 어려움
-  - 올바른 정보 이해 순서: 연금이 뭔지 안다 → 세금 혜택이 있다 → 투자도 된다
-- 리스트 헤드 카피 → **`<연금으로 돈을 굴리기도 가능해요>`** 로 수정
-
-### 실행 어려움 (컴플 이슈, 고민 필요)
-
-**리스트 항목별 이득 체감 기능**
-- 투자 가치를 보여주는 리스트의 이득이 더 체감될 수 있도록 개선 필요
-
-**ETF, 포트폴리오, IRP 용어 난이도**
-- 리스트 용어가 어려워서 더 쉽게 풀어야 함
-- 이미 알고 있는 익숙한 용어(예: 종신연금)를 사용해야 진입장벽이 낮아짐
+> Summary of user tests (U1–U4) on the home screen and the account intro screen.
+> Organised into `Actionable` / `Hard to act on (compliance issues), needs thought` / `UT notes` / `Insights`.
 
 ---
 
-## 2. 계좌 인트로
+## 1. Home screen
 
-### 실행 가능
+### Actionable
 
-**⭐️⭐️⭐️ 연금 혜택·투자·수령 시뮬레이션 강화**
-- "한 달에 얼마가 나가고, 이후에 얼마가 들어오는지"가 가장 중요한 정보값
-- 상품이 어떤 방식으로, 어느 기간 동안, 어떻게 운영되는지에 대한 개념 제공 필요 (투자 방법)
-- "이걸 왜 지금 해야 하는지" 이해 부재
-- 월 납부처럼 보이는 방식 해결 필요 (납입 꾸준함보다는 **납입 금액**에 더 큰 영향을 받음)
-- 이 상품을 가입했을 때 예상되는 시나리오를 구체적으로 그릴 수 있게 만들기 필요
+**⭐️ Stronger pension simulation for users with no motivation**
+- Split the funnel for motivated and unmotivated users
+  - Zero motivation → a "You're fine for now" message
+  - No motivation → lead them to sign up through a simulation
 
-**⭐️⭐️ TDF 자동 매수 수정 사항: '예상 은퇴 시기를 선택'이 어색함**
-- 언제부터 안정적으로 바뀌는지에 대한 설명 필요
-- 내용을 이해하겠다고 마음먹더라도 현재 설명이 충분하지 않음
+**⭐️⭐️ Research a pension-learning onboarding: an onboarding entry point vs. UI that shows it right away**
+- Without pension knowledge, choosing at all is hard → explain pensions first
+- Today there's no explanation of "which pension account would be good for me", only "13% tax benefit" → why people don't feel the need
+- Explain why the tax benefit is good for me
+- Pensions are an unfamiliar concept, so understanding the content is itself a barrier to entry
+
+**Other actionable items**
+- Hero banner: looks like an ad → weak link to the context; **consider removing**
+- Testimonial appeal has no effect → **remove**, or replace with context that connects other people to the user
+- No need to split the home-screen funnel
+  - Hypothesis failed: "once people know about the tax benefit, the investment value will appeal"
+  - Why: beginners struggle to grasp the tax benefit in the first place
+  - The right order of understanding: know what a pension is → there's a tax benefit → it can also be invested
+- Change the list header copy to **`<You can also grow your money with a pension>`**
+
+### Hard to act on (compliance issues, needs thought)
+
+**Make the gain of each list item feel real**
+- The list that shows investment value needs to make its gains feel more tangible
+
+**Difficulty of terms: ETF, portfolio, IRP**
+- The list's terms are hard and need plainer wording
+- Using terms people already know (e.g. lifetime annuity) lowers the barrier to entry
 
 ---
 
-## 3. UT 메모별 상세 인사이트
+## 2. Account intro
 
-### U1 — 연금 중급자
+### Actionable
 
-**배경**
-- 연금 지식은 있으나 가입 의사 낮음 (현재 당장 필요한 상품이 아니라고 생각)
+**⭐️⭐️⭐️ Stronger simulation of pension benefits, investment and payout**
+- "How much goes out each month, and how much comes back later" is the most important piece of information
+- Give a sense of how the product works, for how long, and how it's managed (investment method)
+- People don't understand "why I should do this now"
+- Fix how it looks like a monthly payment (people are affected more by the **contribution amount** than by contributing regularly)
+- Let people picture concretely what to expect if they sign up for this product
 
-> 💡 가입 의사에 따라 퍼널을 나눠야 하지 않을까? (의사가 있는 사람 → 상품 소개, 없는 사람 → 노후 대비 콘텐츠 등 제공)
+**⭐️⭐️ TDF auto-buy fix: "Choose your expected retirement date" feels awkward**
+- Explain when it switches to a more stable allocation
+- Even when people decide to understand it, the current explanation isn't enough
 
-**화면 1 (홈)**
-- 화면 내용 = 세금 혜택이 있다는 것을 강조하고 있다고 이해
-- 13% 수치에 대한 판단 기준점 없음 (높은 건지 낮은 건지 모름)
-- 다른 사람들의 코멘트가 잘 작동하지 않음 → 나의 맥락과 다른 후기라 공감 못함
+---
 
-  > 💡 다른 사람들의 코멘트가 잘 작동하려면 사용자의 맥락과 공유될 수 있는 정보를 함께 알려줘야 함
+## 3. Detailed insights by UT session
 
-- '1원을 넣어도'라는 표현이 마음의 부담을 줄여주는 장치로 작동 → '알아보기' 버튼을 누르고 싶은 동기 발생 요소 (단, 동기 자체가 높지는 않았음)
+### U1 — Intermediate pension user
 
-  > 💡 연금 가입으로 연결되지 않는 주요 장벽 중 하나는 '부담감': 돈을 많이 넣어야, 돈을 주기적으로 넣어야, 중도 인출 불가능 등의 요소
+**Background**
+- Knows about pensions but has little intention to sign up (doesn't see it as a product needed right now)
 
-**화면 2 (상품 리스트)**
-- 최상단의 상품은 토스뱅크와 해당 금융사 사이의 비즈니스 관계에 의한 것이라고 생각 (혜택이 더 좋다고 생각하지는 않음)
+> 💡 Should the funnel split by intention? (Intends to → product introduction; doesn't → retirement-planning content, etc.)
 
-  > 💡 제휴 상품 리스트가 일종의 '광고'라고 인식
+**Screen 1 (home)**
+- Understood the screen as emphasising that there's a tax benefit
+- No reference point for the 13% figure (doesn't know whether it's high or low)
+- Other people's comments didn't work → testimonials from a different context than hers, so no empathy
 
-- 각 회사별 차이를 확인할 수 없어 선택에 어려움
-  - 각 회사별 상품이 "그래서 나에게 어떤 점이 좋은데?"라는 질문에 답을 주지 못함
+  > 💡 For other people's comments to work, show information the user can relate to their own context
 
-  > 💡 차이점을 보여줄 수 있는 정보를 줘야 하나? 정작 제공되었을 때 차이가 거의 없다고 생각하면 의사결정은 여전히 어렵지 않을까?
+- The phrase "even if you put in ₩1" eased the mental burden → a reason she wanted to tap "Learn more" (though her motivation wasn't high)
 
-- 그럼에도 금융사별 상품 소개가 최종 의사결정의 이유가 됨
-  - 금융사로는 선택할 수 없어서 상품 소개로 의사결정
-  - NH의 포트폴리오 설명 → "알고리즘 투자보다는 대가들을 따라하는 게 더 효과적이라고 생각했음"
+  > 💡 One of the main barriers between interest and sign-up is "burden": having to put in a lot, having to pay in regularly, being unable to withdraw early
 
-**화면 3 (상품 상세)**
-- 각 탭에서 제공하는 정보가 기대한 만큼이 아니었음
-- 상품이 어떤 방식으로, 어느 기간 동안, 어떻게 운영되는지에 대한 개념이 없었고, 상품 설명을 통해서도 이해하기 어려웠음
+**Screen 2 (product list)**
+- Assumed the top product was there because of a business relationship between Toss Bank and that provider (didn't think its benefits were better)
 
-  > 💡 상품 구성 방식을 설명하는 것이 효과가 있을까? 설명을 구체적으로 하기 시작하면 이탈할 텐데, 어떻게 해야 통제감을 가진 것 같은 느낌을 주게 만들까?
+  > 💡 The partner product list is perceived as a kind of "ad"
 
-- '중도 인출 가능' 태그는 거부감을 없애는 장치로 작동 → 돈이 묶인다는 거부감을 완화
+- Couldn't see how the providers differed, so choosing was hard
+  - Each provider's product didn't answer "so what's good about it for me?"
 
-**U1 인사이트 요약 (연금 중급자)**
+  > 💡 Should we show information that reveals the differences? If people then see almost no difference, won't deciding still be hard?
 
-| 항목 | 인사이트 |
+- Even so, the provider product descriptions became the reason for the final decision
+  - Couldn't choose by provider, so decided by product description
+  - NH's portfolio description → "I thought following the masters would work better than algorithmic investing"
+
+**Screen 3 (product detail)**
+- The information in each tab wasn't what she expected
+- Had no idea how the product works, for how long, or how it's managed, and the product description didn't make it clear
+
+  > 💡 Would explaining how the product is built help? If we explain in detail, people will drop off. How do we give a sense of control?
+
+- The "early withdrawal possible" tag removed resistance → eased the worry that money would be locked up
+
+**U1 insight summary (intermediate)**
+
+| Item | Insight |
 |------|---------|
-| 후기 소구 | 효과 없음 → 삭제 또는 맥락 정보 제공으로 교체 |
-| 퍼널 분리 | 모티베이션 있음 → 상품 소개 / 없음 → 시뮬레이션 |
-| 헤딩 | 세금 13% 공제를 더 이득처럼 보이게 개선 (또는 대안 탐색). '환급' 용어에 대한 불신 주의 |
-| 왕배너 | 광고처럼 보임 → 맥락 연결 부족 |
-| 리스트 이득 | 연금 특징처럼 보임 (제휴사별 상품 특징 아님) → 이득 체감 개선 필요 |
-| 투자 방법 | 상품 운영 방식·기간·방법에 대한 개념 필요. "이걸 왜 지금 해야 하는지" 설명 필요. 월 납부처럼 보이는 방식 해결 필요 |
-| 태그 | 중도 인출·최소 금액 보여주는 태그 → 진입장벽 낮춤 효과 있음 |
+| Testimonials | No effect → remove or replace with contextual information |
+| Funnel split | Motivated → product introduction / not motivated → simulation |
+| Heading | Make the 13% tax deduction feel more like a gain (or explore alternatives). Watch for distrust of the word "refund" |
+| Hero banner | Looks like an ad → weak link to the context |
+| List gains | Read as pension features (not partner product features) → make the gain feel real |
+| Investment method | Needs a sense of how the product runs, for how long and how. Explain "why do this now". Fix how it looks like a monthly payment |
+| Tags | Tags showing early withdrawal and minimum amount → lower the barrier to entry |
 
 ---
 
-### U2 — 연금 초보자
+### U2 — Pension beginner
 
-**배경**
-- 알고 있는 지식: 누구나 들 수 있고, 금액에 따라 다름
+**Background**
+- What she knows: anyone can join, and it depends on the amount
 
-  > 💡 연금 지식 매우 부족한 상태
+  > 💡 Very little pension knowledge
 
-- 연금 계좌 없음 / 일반 주식 투자도 전혀 안 함
-- 연금 가입 생각은 있는데, 시점에 대한 고민: "지금 해야 하나, 시간을 좀 더 들여야 하나"
+- No pension account / doesn't invest in stocks at all
+- Thinking about joining, but unsure about timing: "Should I do it now, or take more time?"
 
-**첫 화면**
-- 연금 상품으로 노후 준비가 가능할까 의문
-- 화면으로 이해한 정보: "연금을 잘 활용해야겠다" (단, 내용을 제대로 이해하지 못한 것으로 추정)
-- "목표 수익에 맞춰 굴리기" 에 긍정적 반응 → 목표를 정의하면 자동으로 해준다는 안도감 + 수익을 준다는 긍정적 표현에 후킹
-- 상품 리스트를 보며 "내가 이걸 할 수 있을까?" 걱정
+**First screen**
+- Doubts a pension product can prepare her for retirement
+- What she understood from the screen: "I should make good use of pensions" (probably didn't really understand the content)
+- Positive about "Grow it toward a target return" → relief that it runs automatically once you set a goal + hooked by the positive word "return"
+- Looking at the product list, worried "Could I do this?"
 
-  > 💡 꾸준함보다는 납입 금액에 더 큰 영향을 받음
+  > 💡 Affected more by the contribution amount than by regularity
 
-- 원하는 ETF 모으기 어렵다고 언급 (주식을 안 해서 지식 없음)
-- 가장 끌리는 항목: "목표 수익에 맞춰 굴리기" / "꾸준한 수익 받기"
+- Said picking ETFs she wants would be hard (no stock knowledge)
+- Most appealing items: "Grow it toward a target return" / "Get a steady income"
 
-  > 💡 목표를 정의하면 자동으로 해준다는 안도감 + 수익을 준다는 긍정적 표현에 후킹되는 것 아닐까?
+  > 💡 Hooked by the relief of automation once a goal is set + the positive wording about returns?
 
-**두 번째 화면 (목표 수익에 맞춰 굴리기)**
-- 자동으로 투자할 수 있을 것으로 예상 → 기능 자체에는 긍정적
-- 계좌 만들기 전에 고민 발생: 1년 동안 금액을 넣고 세금을 받는 게 좋지만 정기적으로 일정 금액 납입하는 게 쉽지 않음
-- 한 달에 20~25만 원이 납입 가능하다고 생각하는 최대 금액
+**Second screen (grow it toward a target return)**
+- Expected to be able to invest automatically → positive about the feature itself
+- Hesitated before opening an account: paying in for a year and getting the tax benefit is good, but paying a fixed amount regularly isn't easy
+- ₩200,000–250,000 a month is the most she thinks she can contribute
 
-  > 💡 연 600만 원이라고 명시된 부분이 오히려 금액 부담으로 작용
+  > 💡 The stated "₩6M a year" actually worked as a money burden
 
-**두 번째 화면 (삼성생명 IRP)**
-- '종신연금'에 반응 → 아는 단어라 반응한 것
+**Second screen (Samsung Life IRP)**
+- Reacted to "lifetime annuity" → because it's a word she knows
 
-  > 💡 사용자들이 평소에 알고 있는 친근한 용어를 섞어서 쓰는 게 의사결정에 도움을 줌
+  > 💡 Mixing in friendly terms people already know helps them decide
 
-**디브리핑**
-- 600만 원 또는 900만 원에 대한 부담감 존재
+**Debrief**
+- Felt burdened by ₩6M or ₩9M
 
-  > 💡 연금 가입 의사가 있다고 한 응답은 바이어스 가능성 높음 (진행자 의도를 따라가는 경향)
+  > 💡 Her saying she intends to join is likely biased (tendency to follow the moderator's intent)
 
-  > 💡 novice 사용자에게는 이미 알고 있는 익숙한 용어를 써야 진입장벽이 낮아짐
+  > 💡 For novice users, using familiar terms they already know lowers the barrier to entry
 
-  > 💡 600만 원은 최대 상한 금액인데, 이걸 "600만 원씩 넣어야 된다"고 인식하여 부담으로 작용. "600만 원까지 혜택을 받을 수 있고, 그 아래에서는 조금만 넣어도 문제없다"는 커뮤니케이션 필요
+  > 💡 ₩6M is the maximum cap, but she read it as "I have to put in ₩6M", which became a burden. Communicate "You get the benefit on up to ₩6M, and putting in less than that is fine"
 
-**U2 인사이트 요약 (연금 초보자)**
+**U2 insight summary (beginner)**
 
-| 항목 | 인사이트 |
+| Item | Insight |
 |------|---------|
-| 납입 | 꾸준함보다 납입 금액에 더 큰 영향 받음 |
-| 리스트 용어 | 이미 알고 있는 익숙한 용어(종신연금 등)를 사용해야 진입장벽 낮아짐 |
-| 끌리는 항목 | "목표 수익에 맞춰 굴리기" / "꾸준한 수익 받기" — 자동화 안도감 + 수익 표현에 후킹 |
-| 600만 원 표기 | 최대 금액을 "넣어야 하는 금액"으로 오해 → 삭제 또는 "최대까지" 표현으로 교체 |
+| Contributions | Affected more by amount than by regularity |
+| List terms | Familiar terms people already know (lifetime annuity, etc.) lower the barrier |
+| Appealing items | "Grow it toward a target return" / "Get a steady income" — relief of automation + wording about returns |
+| ₩6M label | The maximum is misread as "the amount you must put in" → remove, or replace with "up to" wording |
 
 ---
 
-### U3 — 연금 초·중급자
+### U3 — Beginner-to-intermediate pension user
 
-**배경**
-- 연금에 대해 거의 지식 없음 / 퇴직연금이 있다는 것 정도만 앎
-- 연금 계좌 보유(추정 상: 퇴직연금 계좌만) / 투자 이력 없음 / 투자는 매일 하고 있음
+**Background**
+- Knows almost nothing about pensions / only knows that retirement pensions exist
+- Has a pension account (probably only a retirement pension account) / no investment history in it / invests every day
 
-**첫 화면**
-- 화면 내용 이해: "계좌를 만들면 돈을 준다"는 내용으로 이해
-- 나에게 필요성이 느껴지지 않음
-  - 이유: 어떤 연금 계좌를 만들면 나에게 좋은지 설명이 없고, 13% 세금 혜택만 있음
+**First screen**
+- Understood the screen as "they give you money if you open an account"
+- Doesn't feel the need
+  - Why: no explanation of which pension account would be good for him, only the 13% tax benefit
 
-  > 💡 현재 사용자의 의식 흐름: 세금 혜택을 주네? → 연금 만들어볼까? → 연금이 뭐가 있지? → 아 근데 나한테는 별로네 (이탈)
+  > 💡 The user's current train of thought: They give a tax benefit? → Should I open a pension? → What pensions are there? → Ah, not really for me (drop-off)
 
-- '알아보기' 버튼을 누르면 연금 계좌에 대한 설명이 나올 것으로 예상
-- 사용자 후기 정보에 큰 관심 없음 → 본인과 상관없는 이야기라 인식. 차라리 연금 계좌에 대한 내용이 더 나을 것
+- Expected "Learn more" to explain pension accounts
+- Not interested in testimonials → saw them as irrelevant to him. Content about pension accounts would be better
 
-  > 💡 연금 자체가 생소한 개념이라 내용에 대한 이해 자체가 어려워 진입장벽 발생
+  > 💡 Pensions are an unfamiliar concept, so understanding the content is itself a barrier
 
-  > 💡 연금에 관심이 없었던 사람이 연금에 대한 설명을 제시한다고 가입할까? — 인터뷰어에게 답하기 위해 만들어진 발화일 확률 있음
+  > 💡 Would someone uninterested in pensions sign up just because pensions are explained? — possibly said to answer the interviewer
 
-**두 번째 화면**
-- 의식의 흐름: "화면 구성이 주식 같음 → 자세히 보니 연금 상품이네 → 관계가 없구나 (이탈)"
-- 연금에 대한 설명이 들어가면 탐색 의사가 생길 수도 있음
-- 각 금융기관 이름보다 각각 제공하는 상품 특성 텍스트에 반응 → 그중 '알고리즘 투자'에 관심
+**Second screen**
+- Train of thought: "The layout looks like stocks → looking closer, it's pension products → not relevant to me (drop-off)"
+- An explanation of pensions might make him want to explore
+- Reacted to each product's description text rather than the provider names → interested in "algorithmic investing"
 
-  > 💡 기본적으로 모르는 용어가 나오면 외면하거나 이탈하는 경향
+  > 💡 Tends to ignore or leave when an unknown term appears
 
-  > 💡 브랜드보다는 설명에 더 반응하는 모습
+  > 💡 Reacts more to descriptions than to brands
 
-- 연금 혜택이나 투자, 수령에 대한 시뮬레이션이 있으면 궁금해서라도 해볼 것 같음
+- If there were a simulation of pension benefits, investment or payout, he'd try it out of curiosity
 
-  > 💡 숫자로 보여지는 직접적인 혜택·수익이 내 맥락과 함께 보여질 때 관심을 높일 수 있음
+  > 💡 Direct benefits and returns shown in numbers, together with my context, can raise interest
 
-**세 번째 화면**
-- 숫자 기반의 시뮬레이션에 대한 이해 시도 → 제대로 이해하지는 못함
-- 연금에 대한 설명 내용들을 정확히 이해하지 못함
+**Third screen**
+- Tried to understand the number-based simulation → didn't really understand it
+- Didn't accurately understand the explanations of pensions
 
-  > 💡 각 개념에 대한 이해가 부족하고, 이해해야 하는 동기도 부족하기 때문에 인지적 노력도 높지 않음
+  > 💡 Lacks understanding of each concept and the motivation to understand, so his cognitive effort is low
 
-- **"한 달에 얼마가 나가고, 이후에 얼마가 들어오는 것인지"가 가장 중요한 정보값**
-- 투자 방법 탭 인식 못함 → "투자 방법 → 설명으로 이어지는 구조"가 더 적합할 것으로 생각
-- '중도인출 가능', '자동투자' 태그는 처음부터 발견 → 의미는 확실히 이해했으나, 당연한 내용이므로 의사결정에 크게 도움 안 됨
-- 연금 상품의 혜택을 예금·적금과 동일한 스킴으로 이해
-- 콘텐츠로 가입 의사 변하지 않음 ('시작하기' 버튼 누르고 싶은 마음 최초 1점 → 인터뷰어 의도에 편향된 응답으로 추정)
+- **"How much goes out each month, and how much comes in later" is the most important piece of information**
+- Didn't notice the investment-method tab → thinks "investment method → explanation" would be a better structure
+- Noticed the "early withdrawal possible" and "auto-invest" tags right away → understood them clearly, but they're obvious so they didn't help much with the decision
+- Understood pension benefits through the same scheme as deposits and savings accounts
+- The content didn't change his intention to sign up (desire to tap "Start" was 1 point at first → probably an answer biased toward the interviewer's intent)
 
-**U3 인사이트 요약 (연금 초·중급자)**
+**U3 insight summary (beginner-to-intermediate)**
 
-| 항목 | 인사이트 |
+| Item | Insight |
 |------|---------|
-| 시뮬레이션 | 숫자로 시뮬레이션 되는 것을 기대. 연금은 "현재 보상을 뒤로 미뤄서 더 큰 보상을 얻는 메커니즘"이라 더 그런 것 같음 → 고려할 가치 있는 지점 |
-| 필요성 | 어떤 연금 계좌를 만들면 나에게 좋은지 설명이 없음 → 필요성이 느껴지지 않음 |
-| 세금혜택 설명 | 세금혜택이 왜 나에게 좋은지 설명 필요 / 연금 자체가 생소해서 이해 자체가 진입장벽 |
-| 투자 방법 | 계좌 인트로에서 투자 방법부터 보고 싶음 |
+| Simulation | Expects a numeric simulation. Likely more so because a pension is "a mechanism that delays reward now to gain a larger one later" → worth considering |
+| Need | No explanation of which pension account is good for me → no felt need |
+| Tax benefit explanation | Explain why the tax benefit is good for me / pensions are unfamiliar, so understanding itself is a barrier |
+| Investment method | Wants to see the investment method first in the account intro |
 
 ---
 
-### U4 — 연금 초·중급자
+### U4 — Beginner-to-intermediate pension user
 
-**배경**
-- 개인 연금이 있다는 사실 인지 (증권사, 보험회사 연금)
-- 국민연금이 부족해서 개인 연금이 필요하다는 것을 인지
-- 연금 보험 보유 — 노후 준비 위해 보유
-- 주식은 하고 있는데 잘 몰라서 발만 담근 수준 / 연금 기반 투자는 전혀 안 함
+**Background**
+- Knows that personal pensions exist (securities firm and insurance company pensions)
+- Knows that the national pension isn't enough, so a personal pension is needed
+- Has a pension insurance policy — for retirement
+- Invests in stocks but only dabbles because she doesn't know much / no pension-based investing at all
 
-**첫 화면**
-- "연금을 넣어 투자 가능하다"는 내용으로 이해
-- 서술로 된 정보는 이해하지만, 모르는 용어가 나오면 이해 단계로 넘어가지 못함
-- 연금에 대한 지식이 부족한 상태에서는 선택하는 것이 어려움 (선택지 많음, 모르는 용어 나옴 — ETF 언급)
-- "나이들어 안정적으로 관리하기", ETF 선택
+**First screen**
+- Understood it as "you can invest by putting money in a pension"
+- Understands descriptive information, but can't move on to understanding when an unknown term appears
+- Choosing is hard without pension knowledge (many options, unknown terms — mentioned ETF)
+- Chose "Manage it steadily as you get older" and ETF
 
-  > 💡 리스크 관리, 동조 효과 작동
+  > 💡 Risk management and herd effect at work
 
-  > 💡 본인의 성향에 맞추어진 제품 제안을 받기 원함
+  > 💡 Wants product suggestions tailored to her own profile
 
-  > 💡 가만히 두면 자동으로 투자되는 상품에 반응
+  > 💡 Reacts to products that invest automatically if left alone
 
-- 투자 용어가 섞여있지 않은 문구는 의도에 맞게 잘 이해
-- '알아보기' 버튼 누르면 상품에 대한 상세한 설명이 나올 것으로 예상
-- 이벤트에 반응할 것으로 응답 → 토스는 믿을만해서 이벤트 맞춰 가입할 것 → 이벤트를 상단에 배치 제안
+- Understands copy without investment jargon as intended
+- Expected "Learn more" to give a detailed product description
+- Said she'd respond to events → Toss is trustworthy, so she'd sign up for an event → suggested putting events at the top
 
-  > 💡 국민연금 대비 유리한 것에 대한 궁금증 존재
+  > 💡 Curious about the advantages over the national pension
 
-- 토스 증권에서 만든 연금에 대한 신뢰 → 리스크 없이 안정적으로 관리하기를 최종 선택
+- Trusts pensions made by Toss Securities → finally chose "Manage it steadily without risk"
 
-**두 번째 화면**
-- '예상 은퇴 시기를 선택'이 어색함
-- 문구 의미에 대한 민감도 높음
+**Second screen**
+- "Choose your expected retirement date" feels awkward
+- Highly sensitive to the meaning of the wording
 
-  > 💡 보수적인 성향으로 의미가 모호한 표현에 진입장벽을 느낄 수도 있음
+  > 💡 A conservative person may feel a barrier at ambiguous wording
 
-- 연금에 최대로 넣을 수 있는 금액 = 그만큼 입력해야 한다고 이해 → 오히려 부담 발생 (U2와 동일한 응답). 월 50만 원 납입은 부담됨
-- 좀 더 디테일한 정보를 원함
+- Read the maximum you can put into a pension as the amount you have to enter → became a burden (same answer as U2). ₩500,000 a month feels heavy
+- Wants more detailed information
 
-  > 💡 내용을 이해하겠다고 마음먹는다면 현재 설명이 충분하지 않다고 생각하는 것 같음
+  > 💡 If she decides to understand it, she seems to feel the current explanation isn't enough
 
-- 실제로 연금을 가입하는 것보다 연금을 학습하며 시작할 수 있는 **온보딩** 언급 (연금 지식 + 나에게 맞는 설명)
+- Mentioned an **onboarding** where you learn about pensions as you start, rather than actually signing up (pension knowledge + an explanation that fits me)
 
-**U4 인사이트 요약 (연금 초·중급자)**
+**U4 insight summary (beginner-to-intermediate)**
 
-| 항목 | 인사이트 |
+| Item | Insight |
 |------|---------|
-| 지식 | 연금에 대한 지식이 부족한 상태에서는 선택이 어려움 |
-| 개인화 | 본인의 성향에 맞추어진 제품 제안을 받기 원함 |
-| 금액 표기 | 최대 납입 금액을 "넣어야 하는 금액"으로 오해 → U2와 동일한 패턴 |
-| TDF 문구 | '예상 은퇴 시기를 선택'이 어색함 → 언제부터 안정적으로 바뀌는지 설명 필요 |
-| 온보딩 | 실제 가입보다 "연금을 학습하며 시작할 수 있는 온보딩" 경험 선호 |
+| Knowledge | Choosing is hard without pension knowledge |
+| Personalisation | Wants product suggestions tailored to her profile |
+| Amount label | Misreads the maximum contribution as "the amount you must put in" → same pattern as U2 |
+| TDF copy | "Choose your expected retirement date" feels awkward → explain when it becomes more stable |
+| Onboarding | Prefers an onboarding where you "learn about pensions as you start" over actually signing up |
 
 ---
 
-## 4. 종합 인사이트 정리
+## 4. Overall insights
 
-### 공통 패턴 (U1~U4 전체)
+### Common patterns (U1–U4)
 
-**1. 시뮬레이션 필요성**
-- 한 달에 얼마가 나가고 이후에 얼마가 들어오는지가 가장 중요한 정보값 (U3)
-- 숫자로 보여지는 직접적인 혜택·수익이 내 맥락과 함께 보여질 때 관심 상승 (U3)
-- 연금은 "현재의 보상을 뒤로 미뤄서 더 큰 보상을 얻는 메커니즘"의 상품이라 시뮬레이션 요구 (U3)
+**1. Need for simulation**
+- How much goes out each month and how much comes back later is the most important information (U3)
+- Interest rises when direct benefits and returns are shown in numbers together with my context (U3)
+- A pension is "a mechanism that delays reward now to gain a larger one later", so people want a simulation (U3)
 
-**2. 필요성 인식 부재**
-- "어떤 연금 계좌를 만들면 나에게 좋은지" 설명 없음 → 필요성이 느껴지지 않음 (U3, U4)
-- 세금혜택이 왜 나에게 좋은지 설명 필요 (U3)
-- 연금 자체가 생소한 개념이라 이해 자체가 진입장벽 (U3)
+**2. No felt need**
+- No explanation of "which pension account would be good for me" → no felt need (U3, U4)
+- Explain why the tax benefit is good for me (U3)
+- Pensions are an unfamiliar concept, so understanding itself is a barrier (U3)
 
-**3. 부담감 장벽 (복수 참여자 공통)**
-- 돈을 많이 넣어야, 주기적으로 넣어야, 중도 인출 불가능 → 부담감이 가입 장벽 (U1)
-- 600만 원/900만 원 최대 한도 표기 → "넣어야 하는 금액"으로 오해하여 부담 발생 (U2, U4)
-- 납입 꾸준함보다 **납입 금액**에 더 큰 영향을 받음 (U2)
+**3. Burden as a barrier (several participants)**
+- Having to put in a lot, pay in regularly, no early withdrawal → burden blocks sign-up (U1)
+- ₩6M / ₩9M maximum labels → misread as "the amount you must put in", creating a burden (U2, U4)
+- Affected more by the **contribution amount** than by regularity (U2)
 
-**4. 용어 난이도**
-- 모르는 용어가 나오면 외면하거나 이탈하는 경향 (U3, U4)
-- 이미 알고 있는 익숙한 용어(종신연금 등)를 사용해야 진입장벽 낮아짐 (U2)
-- 브랜드보다 **상품 설명 문구**에 더 반응 (U3)
+**4. Difficulty of terms**
+- Tend to ignore or leave when an unknown term appears (U3, U4)
+- Familiar terms people already know (lifetime annuity, etc.) lower the barrier (U2)
+- React more to **product description copy** than to brands (U3)
 
-**5. 자동화·저관여 선호**
-- 목표를 정의하면 자동으로 해준다는 안도감에 후킹 (U2)
-- 가만히 두면 자동으로 투자되는 상품에 반응 (U4)
-- "목표 수익에 맞춰 굴리기" / "꾸준한 수익 받기"가 가장 끌리는 항목 (U2)
+**5. Preference for automation and low involvement**
+- Hooked by the relief that it runs automatically once a goal is set (U2)
+- React to products that invest automatically if left alone (U4)
+- "Grow it toward a target return" / "Get a steady income" are the most appealing items (U2)
 
-**6. 후기 소구 효과 없음**
-- 다른 사람들의 코멘트 = 나의 맥락과 다른 후기라고 인식, 공감 못함 (U1)
-- 사용자 후기 정보에 큰 관심 없음 (U3)
+**6. Testimonials don't work**
+- Other people's comments = testimonials from a different context, no empathy (U1)
+- Little interest in user testimonials (U3)
 
-### 실행 우선순위 요약
+### Action priorities
 
-| 우선순위 | 항목 | 화면 |
+| Priority | Item | Screen |
 |---------|------|------|
-| ⭐️⭐️⭐️ | 연금 혜택·투자·수령 시뮬레이션 (한 달 납입 → 이후 수령액) | 계좌 인트로 |
-| ⭐️⭐️ | 연금 지식 학습 온보딩 (진입점 or 바로 노출 방식 비교 연구) | 홈화면 |
-| ⭐️⭐️ | TDF '예상 은퇴 시기를 선택' 문구 및 설명 개선 | 계좌 인트로 |
-| ⭐️ | 동기 없는 유저 대상 시뮬레이션 강화 퍼널 | 홈화면 |
-| — | 왕배너 삭제 고려 | 홈화면 |
-| — | 후기 소구 삭제 또는 맥락 정보 제공으로 교체 | 홈 / 계좌 인트로 |
-| — | 600만 원/900만 원 최대 한도 표기 방식 개선 (삭제 or "최대까지" 표현으로) | 계좌 인트로 |
-| — | 리스트 헤드 카피 → `<연금으로 돈을 굴리기도 가능해요>` 수정 | 홈화면 |
-| — | 리스트 용어 쉽게 풀기 (ETF, IRP, 포트폴리오 → 익숙한 용어) | 홈화면 |
+| ⭐️⭐️⭐️ | Simulation of pension benefits, investment and payout (monthly contribution → later payout) | Account intro |
+| ⭐️⭐️ | Pension-learning onboarding (study: entry point vs. shown right away) | Home |
+| ⭐️⭐️ | Improve the TDF "Choose your expected retirement date" copy and explanation | Account intro |
+| ⭐️ | A simulation-led funnel for unmotivated users | Home |
+| — | Consider removing the hero banner | Home |
+| — | Remove testimonials or replace with contextual information | Home / account intro |
+| — | Improve the ₩6M / ₩9M maximum label (remove, or use "up to" wording) | Account intro |
+| — | Change the list header copy to `<You can also grow your money with a pension>` | Home |
+| — | Plainer list terms (ETF, IRP, portfolio → familiar terms) | Home |

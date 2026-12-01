@@ -274,7 +274,7 @@ def call_claude_vision_single(
     if response.stop_reason == "max_tokens":
         retry_messages = messages + [
             {"role": "assistant", "content": response.content[0].text},
-            {"role": "user", "content": "JSON이 잘렸어. 각 필드를 더 짧게 유지하면서 완전한 JSON만 다시 응답해줘."},
+            {"role": "user", "content": "The JSON was cut off. Reply again with complete JSON only, keeping each field shorter."},
         ]
         response = client.messages.create(
             model=CLAUDE_MODEL,
@@ -322,7 +322,7 @@ def call_claude_vision_ab(
             "content": [
                 {
                     "type": "text",
-                    "text": f"{user_prompt}\n\n이미지 설명:\n[이미지 A: {label_a}]",
+                    "text": f"{user_prompt}\n\nImages:\n[Image A: {label_a}]",
                 },
                 {
                     "type": "image",
@@ -334,7 +334,7 @@ def call_claude_vision_ab(
                 },
                 {
                     "type": "text",
-                    "text": f"[이미지 B: {label_b}]",
+                    "text": f"[Image B: {label_b}]",
                 },
                 {
                     "type": "image",
@@ -360,7 +360,7 @@ def call_claude_vision_ab(
     if response.stop_reason == "max_tokens":
         retry_messages = messages + [
             {"role": "assistant", "content": response.content[0].text},
-            {"role": "user", "content": "JSON이 잘렸어. 각 필드를 더 짧게 유지하면서 완전한 JSON만 다시 응답해줘."},
+            {"role": "user", "content": "The JSON was cut off. Reply again with complete JSON only, keeping each field shorter."},
         ]
         response = client.messages.create(
             model=CLAUDE_MODEL,

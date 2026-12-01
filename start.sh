@@ -18,6 +18,6 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "🔑 Auth: macOS uses your Claude Code login (run \`claude\` once). Elsewhere set ANTHROPIC_API_KEY."
+echo "🔑 AI: Google Gemini. Set GEMINI_API_KEY in .env.local (Vercel: Environment Variables)."
 echo "🌐 http://localhost:$PORT    🛑 Ctrl+C to stop"
 PORT="$PORT" exec .venv/bin/python app.py

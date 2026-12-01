@@ -110,7 +110,7 @@ export class Interview {
     const anotherBtn = h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show another design');
     const transcript = h('div', { class: 'transcript' });
     const dialog = h('footer', { class: 'iv-dialog' }, nameTab, h('div', { class: 'dl-inner' }, line, notable, why, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn, transcriptBtn, h('span', { class: 'grow' }), h('span', { class: 'muted small' }, KIND_LABEL[exp.kind] + ' · ' + new Date(exp.ts).toLocaleString()))), transcript);
-    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('b', {}, g?.name), h('span', { class: 'muted' }, designs.map(d => d.name).join(' vs ') || 'Conversation'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
+    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('b', {}, g?.name), h('span', { class: 'muted' }, designs.map(d => d.name).join(' vs ') || 'Conversation'), exp.scripted ? h('span', { class: 'iv-sample', title: 'Sample designs replay answers recorded once from the live AI. Upload your own design to talk to the AI live.' }, 'Sample scenario · recorded answers') : null, h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
     w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, canvasCol), dialog));
     renderStage(); renderRegion();
 

@@ -10,8 +10,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-import anthropic
-from anthropic import Anthropic
+import ai_provider as AI
 
 import deus_client
 from prompts import (
@@ -24,11 +23,6 @@ from prompts import (
 # Load environment variables
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env.local'))  # local secrets (git-ignored)
 load_dotenv()
-
-# NOTE: We intentionally do NOT pop ANTHROPIC_API_KEY here. On hosted/serverless
-# deploys the key is the ONLY credential, so removing it would break auth.
-# get_client() still prefers the local macOS keychain (Max subscription) when present,
-# and only there does it drop the env key to avoid an auth_token/api_key conflict.
 
 # Initialize Flask app
 # Only the frontend assets are public (the repo root also holds source and .env files).
@@ -47,106 +41,36 @@ def verify_password():
     """No access gate anymore; kept for compatibility."""
     return jsonify({"ok": True}), 200
 
-# --- Max 구독(Claude Code OAuth) 인증 ---------------------------------------
-# 별도 API 키 대신 Claude Code 로그인(`claude` /login)이 macOS 키체인에 저장한
-# OAuth 토큰을 사용해 Max 구독으로 호출한다. raw API 키(크레딧 과금)가 아니다.
-#
-# 요구 조건:
-#   1) Authorization: Bearer <token>           (auth_token 으로 SDK가 자동 처리)
-#   2) anthropic-beta: oauth-2025-04-20 헤더
-#   3) system 프롬프트 첫 블록이 아래 CLAUDE_CODE_SYSTEM 문구로 시작
-CLAUDE_CODE_SYSTEM = "You are Claude Code, Anthropic's official CLI for Claude."
-
-_token_lock = threading.Lock()
-_token_cache = {"token": None, "expires_at": 0.0}
+# --- AI client: Google Gemini only (see ai_provider.py) ----------------------
+# The classic analyzer endpoints below were written against a messages.create()
+# interface; this small adapter serves them from Gemini so there is one AI path.
+class _Resp:
+    def __init__(self, text):
+        self.content = [type("Block", (), {"text": text, "type": "text"})()]
+        self.stop_reason = "end_turn"
 
 
-def _read_keychain_credential() -> dict | None:
-    """macOS 키체인에서 Claude Code OAuth 자격증명을 읽는다."""
-    try:
-        out = subprocess.run(
-            ["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
-            capture_output=True, text=True, timeout=10,
-        )
-    except Exception:
-        return None
-    if out.returncode != 0 or not out.stdout.strip():
-        return None
-    try:
-        return json.loads(out.stdout)["claudeAiOauth"]
-    except (json.JSONDecodeError, KeyError):
-        return None
+class _Messages:
+    @staticmethod
+    def create(model=None, max_tokens=3000, system=None, messages=None, **_):
+        sys_text = "\n\n".join(b.get("text", "") for b in system) if isinstance(system, list) else (system or "")
+        return _Resp(AI.gemini_chat(sys_text, messages or [], max_tokens=min(int(max_tokens), 16000)))
 
 
-def get_oauth_token() -> str:
-    """
-    유효한 Claude Code OAuth access token을 반환한다.
-    프로세스 내에서 만료 60초 전까지 캐싱하고, 그 이후엔 키체인을 다시 읽는다.
-    (토큰 갱신 자체는 Claude Code가 담당 — 한 번 실행하면 자동 갱신됨)
-    """
-    now = time.time()
-    with _token_lock:
-        if _token_cache["token"] and now < _token_cache["expires_at"] - 60:
-            return _token_cache["token"]
-
-        cred = _read_keychain_credential()
-        if not cred or not cred.get("accessToken"):
-            raise RuntimeError(
-                "Claude Code 로그인 토큰을 찾을 수 없습니다. "
-                "터미널에서 `claude` 를 실행해 로그인했는지 확인하세요."
-            )
-
-        expires_at = float(cred.get("expiresAt", 0)) / 1000.0
-        if now >= expires_at:
-            raise RuntimeError(
-                "Claude Code 토큰이 만료됐습니다. "
-                "Claude Code(`claude`)를 한 번 실행하면 토큰이 자동 갱신됩니다."
-            )
-
-        _token_cache["token"] = cred["accessToken"]
-        _token_cache["expires_at"] = expires_at
-        return cred["accessToken"]
+class _GeminiClient:
+    messages = _Messages()
 
 
-def get_client() -> Anthropic:
-    """
-    Anthropic 클라이언트를 만든다.
-    - 로컬(macOS): Claude Code 로그인(키체인 OAuth)으로 Max 구독 호출.
-    - 키체인이 없으면(Windows·서버 등): ANTHROPIC_API_KEY 환경변수로 폴백(크레딧 과금).
-    """
-    cred = _read_keychain_credential()
-    if cred and cred.get("accessToken"):
-        # 구독 OAuth 경로: 환경에 raw API 키가 있으면 SDK가 x-api-key까지 실어 보내
-        # 구독 대신 API 키 계정(과금)으로 인증되므로(=credit balance too low), 매번 제거한다.
-        os.environ.pop("ANTHROPIC_API_KEY", None)
-        os.environ.pop("ANTHROPIC_AUTH_TOKEN", None)
-        return Anthropic(
-            auth_token=get_oauth_token(),
-            default_headers={"anthropic-beta": "oauth-2025-04-20"},
-        )
-
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if api_key:
-        return Anthropic(api_key=api_key)
-
-    raise RuntimeError(
-        "Claude 자격증명이 없습니다. 로컬에선 `claude`로 로그인하거나, "
-        "서버에선 ANTHROPIC_API_KEY 환경변수를 설정하세요."
-    )
+def get_client() -> _GeminiClient:
+    return _GeminiClient()
 
 
 def build_system(prompt: str | None = None) -> list:
-    """
-    OAuth 호출에 필요한 Claude Code 식별 블록을 첫 번째로 넣어 system 프롬프트를 구성한다.
-    """
-    blocks = [{"type": "text", "text": CLAUDE_CODE_SYSTEM}]
-    if prompt:
-        blocks.append({"type": "text", "text": prompt})
-    return blocks
+    return [{"type": "text", "text": prompt}] if prompt else []
 
 
 # Model selection
-CLAUDE_MODEL = "claude-sonnet-4-6"  # Balanced and efficient model
+CLAUDE_MODEL = AI.gemini_model()  # name kept for the classic endpoints; always the Gemini model
 MAX_TOKENS = 20000  # Room for the full analysis plus the ut_plan section
 
 
@@ -254,7 +178,7 @@ def parse_claude_response(raw_response: str) -> dict:
                 )
                 return json.loads(fixed2)
         except Exception:
-            raise ValueError(f"Invalid JSON from Claude: {str(e)}\nRaw (first 1000 chars): {raw_response[:1000]}")
+            raise ValueError(f"Invalid JSON from the model: {str(e)}\nRaw (first 1000 chars): {raw_response[:1000]}")
 
 
 def resolve_image_to_base64(image_file=None, deus_url=None) -> tuple[str, str]:
@@ -364,7 +288,7 @@ def call_claude_vision_single(
     try:
         return parse_claude_response(raw_response)
     except (json.JSONDecodeError, ValueError) as e:
-        raise ValueError(f"Claude returned invalid JSON: {str(e)}\nRaw: {raw_response[:500]}")
+        raise ValueError(f"The model returned invalid JSON: {str(e)}\nRaw: {raw_response[:500]}")
 
 
 def call_claude_vision_ab(
@@ -450,7 +374,7 @@ def call_claude_vision_ab(
     try:
         return parse_claude_response(raw_response)
     except (json.JSONDecodeError, ValueError) as e:
-        raise ValueError(f"Claude returned invalid JSON: {str(e)}\nRaw: {raw_response[:500]}")
+        raise ValueError(f"The model returned invalid JSON: {str(e)}\nRaw: {raw_response[:500]}")
 
 
 # Routes
@@ -476,37 +400,17 @@ def health():
 
 def classify_error(e):
     """Map an exception to (code, user-facing message, http status)."""
+    if isinstance(e, AI.AIError):
+        return (e.code, e.message, e.status)
     msg = str(e)
     low = msg.lower()
-    if "gemini_api_key is not set" in low:
-        return ("auth", "No Gemini API key on the server. Set GEMINI_API_KEY (locally in .env.local, on Vercel in Environment Variables).", 401)
-    if isinstance(e, RuntimeError) and ("token" in low or "토큰" in msg or "credential" in low or "자격증명" in msg):
-        return ("auth",
-                "No Claude credentials. Locally: run `claude` to log in. On a server: set ANTHROPIC_API_KEY.",
-                401)
-    if "api key not valid" in low or "api_key_invalid" in low or ("permission_denied" in low and "key" in low):
-        return ("auth", "The Gemini API key was rejected. Check GEMINI_API_KEY.", 401)
-    if "resource_exhausted" in low or "quota" in low:
-        return ("rate_limit", "The AI quota is used up for the moment. Wait a minute and try again.", 429)
-    if "unavailable" in low and "503" in low:
-        return ("overloaded", "The model is busy right now. Please try again in a moment.", 503)
-    if "credit balance" in low:
-        return ("credit",
-                "This request was billed to an API account with no credits. Sign in to Claude Code (run `claude`) so it uses your subscription.",
-                402)
-    if isinstance(e, anthropic.AuthenticationError) or "authentication_error" in low:
-        return ("auth", "Authentication failed. Run `claude` once to refresh your login, then try again.", 401)
-    if isinstance(e, anthropic.RateLimitError) or "rate_limit" in low:
-        return ("rate_limit", "Too many requests right now. Wait a moment and try again.", 429)
-    if "overloaded" in low:
-        return ("overloaded", "The model is busy right now. Please try again in a moment.", 503)
-    if "could not process image" in low or ("image" in low and "process" in low) or "request_too_large" in low:
+    if "could not process image" in low or "request_too_large" in low:
         return ("image", "Couldn't read that image. Try a different PNG or JPG screenshot.", 400)
     if "invalid json" in low or "returned invalid" in low:
-        return ("parse", "The analysis came back malformed. Please try again.", 502)
+        return ("parse", "Gemini's answer came back malformed. Try again.", 502)
     if isinstance(e, ValueError):
         return ("input", msg, 400)
-    return ("server", "Something went wrong on the server. Please try again in a moment.", 500)
+    return ("server", f"Server error ({type(e).__name__}). Try again in a moment.", 500)
 
 
 @app.route('/api/analyze-single', methods=['POST'])
@@ -836,6 +740,53 @@ def translate_result():
 
 from perspective import bp as perspective_bp  # noqa: E402
 app.register_blueprint(perspective_bp)
+
+
+# --- AI call gate: every endpoint that calls Gemini passes through here -------
+# Cost = Gemini calls the request will make. React makes one call per resident.
+AI_ENDPOINTS = {
+    "/api/p/understand": "understand", "/api/p/residents": "residents", "/api/p/react": "react",
+    "/api/p/interview": "interview", "/api/p/insight": "insight", "/api/p/compare": "compare",
+    "/api/p/mentor": "mentor", "/api/p/parse": "parse", "/api/p/redesign": "redesign",
+    "/api/analyze-single": "classic", "/api/analyze-ab": "classic", "/api/suggest-title": "classic",
+    "/api/suggest-goal": "classic", "/api/regenerate-section": "classic", "/api/translate": "classic",
+}
+
+
+def _visitor_id() -> str:
+    fwd = request.headers.get("x-forwarded-for", "") or request.headers.get("x-real-ip", "")
+    return (fwd.split(",")[0].strip() or request.remote_addr or "unknown")[:64]
+
+
+@app.before_request
+def _ai_gate():
+    label = AI_ENDPOINTS.get(request.path)
+    if not label or request.method != "POST":
+        return None
+    cost = 1
+    if label == "react":
+        body = request.get_json(silent=True) or {}
+        cost = max(1, len(body.get("residents") or []))
+    elif label == "classic" and request.path.startswith("/api/analyze"):
+        cost = 2  # may continue a cut-off answer once
+    AI.begin_request(label)
+    try:
+        AI.Limits.take(_visitor_id(), cost)
+    except AI.AIError as e:
+        return jsonify({"error": e.message, "code": e.code}), e.status
+    return None
+
+
+@app.after_request
+def _ai_usage(resp):
+    if AI_ENDPOINTS.get(request.path) and request.method == "POST":
+        u = AI.request_usage()
+        resp.headers["X-AI-Model"] = u["model"]
+        resp.headers["X-AI-Calls"] = str(u["calls"])
+        resp.headers["X-AI-Input-Tokens"] = str(u["input_tokens"])
+        resp.headers["X-AI-Output-Tokens"] = str(u["output_tokens"])
+        resp.headers["Access-Control-Expose-Headers"] = "X-AI-Model, X-AI-Calls, X-AI-Input-Tokens, X-AI-Output-Tokens"
+    return resp
 
 
 if __name__ == '__main__':

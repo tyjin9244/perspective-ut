@@ -9,12 +9,10 @@ if not exist ".env" (
     if exist ".env.example" copy .env.example .env >nul
 )
 
-REM Windows에는 macOS 키체인이 없어 Claude Code 구독을 쓸 수 없습니다.
-REM .env 또는 환경변수에 ANTHROPIC_API_KEY 를 설정하세요 (크레딧 과금).
-findstr /C:"ANTHROPIC_API_KEY=sk-" ".env" >nul 2>&1
+REM .env.local 에 GEMINI_API_KEY 를 설정하세요.
+findstr /C:"GEMINI_API_KEY=" ".env.local" >nul 2>&1
 if errorlevel 1 (
-    echo ⚠️  ANTHROPIC_API_KEY가 설정되지 않았습니다. Windows에서는 API 키가 필요합니다.
-    echo     .env 파일에 ANTHROPIC_API_KEY=sk-ant-... 형태로 입력하세요.
+    echo ⚠️  GEMINI_API_KEY가 설정되지 않았습니다. .env.local 에 GEMINI_API_KEY=... 를 입력하세요.
 )
 
 REM Python 확인

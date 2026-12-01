@@ -21,7 +21,7 @@ fi
 if [ ! -f "$PROJECT_DIR/.env" ]; then
     echo "❌ .env 파일이 없습니다"
     cp "$PROJECT_DIR/.env.example" "$PROJECT_DIR/.env"
-    echo "⚠️  .env 파일에서 ANTHROPIC_API_KEY를 설정해주세요!"
+    echo "⚠️  .env.local 에 GEMINI_API_KEY를 설정해주세요!"
     exit 1
 fi
 

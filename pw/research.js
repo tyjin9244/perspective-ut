@@ -2,6 +2,7 @@
 // interviews, insights, comparisons, mentor. UI-agnostic; talks to the UI via hooks.
 import { store, uid } from './store.js';
 import { post, prep, cropRegion, thumb, dropPrep } from './api.js';
+import * as SC from './scenario.js';
 
 export const hooks = { toast() {}, ask: async () => null, progress() {}, tip() {}, changed() {} };
 const S = () => store.state;
@@ -129,6 +130,7 @@ export function understand(d) {
   if (understanding.has(d.id)) return understanding.get(d.id);
   const p = (async () => {
     d.status = 'reading'; store.save('designs');
+    if (d.sample && await SC.load() && SC.understandingFor(d.sample)) { d.understanding = SC.understandingFor(d.sample); d.status = 'ready'; store.save('designs'); return d.understanding; }
     try {
       const im = await prep(d.id, store.image(d.id));
       const u = await post('understand', { image: im.image, w: im.w, h: im.h });
@@ -173,8 +175,10 @@ export function retrieve(query, k = 5) {
 
 // ------------------------------------------------------------------ residents
 export async function ensureProfiles(groupId, design) {
-  const g = store.group(groupId); const res = store.residentsOf(groupId).filter(r => !r.profile);
+  const g = store.group(groupId); let res = store.residentsOf(groupId).filter(r => !r.profile);
   if (!res.length) return;
+  // the village's default residents (and their clones) have recorded profiles: no API call
+  if (await SC.load()) { res.forEach(r => { const p = SC.profileFor(r); if (p) r.profile = JSON.parse(JSON.stringify(p)); }); store.save('residents'); res = res.filter(r => !r.profile); if (!res.length) return; }
   const u = design ? await understand(design) : { summary: S().project.goal || S().project.context || 'A digital product screen' };
   const q = [u.summary, u.domain, g.traits, g.purpose].join(' ');
   hooks.progress(groupId, 'profiles');
@@ -229,7 +233,14 @@ export async function runExperiment({ groupId, designIds, kind, residentIds }) {
   const imgs = [];
   for (const d of designs) imgs.push({ name: d.name, image: (await prep(d.id, store.image(d.id))).image });
   hooks.progress(groupId, 'reacting');
-  try {
+  // Sample designs replay the recorded scenario (no API). Uploaded designs go live.
+  const scripted = SC.allSamples(exp.designIds) && await SC.load() &&
+    SC.reactions(kind, exp.designIds, people, groupId, people.some(r => effective(groupId, r.id).all.length));
+  if (scripted) {
+    await SC.pause(st.settings.reducedMotion ? 200 : 1400);
+    exp.reactions = scripted.reactions; exp.retrieval = scripted.retrieval; exp.rag = true; exp.scripted = { key: scripted.key, variant: scripted.variant, recordedWith: SC.recordedWith() };
+    exp.model = 'sample scenario (recorded)'; exp.status = 'done';
+  } else try {
     const out = await post('react', { kind, designs: imgs, residents: people.map(r => ({ id: r.id, name: r.name, profile: r.profile, memory: r.memory })), contexts, understanding: u, evidence, useBuiltin: st.settings.useBuiltin, groupKind: g.kind, rag: st.settings.rag !== false });
     exp.reactions = out.reactions || []; exp.model = out.model; exp.status = 'done';
     exp.retrieval = out.retrieval || null; exp.rag = out.rag !== false; // which real-behaviour evidence this run used (Research Notebook)
@@ -251,13 +262,23 @@ export async function interview(expId, residentId, question, region) {
   const conv = exp.conversations[residentId] = exp.conversations[residentId] || [];
   conv.push({ role: 'designer', text: question, region: region ? { label: region.label, bbox: region.bbox, id: region.id || null } : null, ts: Date.now() });
   store.save('experiments');
-  const designs = []; for (const id of exp.designIds) { const d = store.design(id) || { id, name: exp.designNames[exp.designIds.indexOf(id)] }; const src = store.image(id); if (src) designs.push({ name: d.name, image: (await prep(id, src)).image }); }
   const main = store.design(exp.designIds[exp.designIds.length - 1]);
+  const sampleFile = exp.scripted && main?.sample;
+  if ((exp.scripted || exp.kind === 'chat') && await SC.load()) {
+    const ans = SC.interviewAnswer(sampleFile || SC.fileOf(S().selected[0]) || 'v2.png', r, question, region);
+    if (ans) {
+      await SC.pause(900);
+      const out = { reply: ans.reply, mood: ans.mood, followups: ans.followups, notable: ans.notable, grounding: ans.grounding, referenced_region_ids: ans.referenced_region_ids || [], scripted: true, matched: ans.matched };
+      conv.push({ role: 'resident', text: out.reply, mood: out.mood, regions: out.referenced_region_ids, notable: out.notable || null, grounding: out.grounding || null, scripted: true, ts: Date.now() });
+      store.save('experiments'); return out;
+    }
+  }
+  const designs = []; for (const id of exp.designIds) { const d = store.design(id) || { id, name: exp.designNames[exp.designIds.indexOf(id)] }; const src = store.image(id); if (src) designs.push({ name: d.name, image: (await prep(id, src)).image }); }
   let reg = null;
   if (region && main) reg = { label: region.label, bbox: region.bbox, crop: await cropRegion(store.image(main.id), region.bbox) };
   const rx = exp.reactions.find(x => x.residentId === residentId);
   const out = await post('interview', { resident: { name: r.name, profile: r.profile, memory: { sessions: r.memory.sessions.filter(s => s.experimentId !== exp.id) } }, designs, region: reg, question,
-    history: conv.slice(0, -1), context: ctxForApi(effective(exp.groupId, residentId)), understanding: main?.understanding, firstImpression: rx?.first_impression,
+    history: conv.slice(-7, -1), context: ctxForApi(effective(exp.groupId, residentId)), understanding: main?.understanding, firstImpression: rx?.first_impression,
     evidenceIds: rx?.evidence_given || [], rag: exp.rag !== false });
   conv.push({ role: 'resident', text: out.reply, mood: out.mood, regions: out.referenced_region_ids || [], notable: out.notable || null, grounding: out.grounding || null, ts: Date.now() });
   const mem = r.memory.sessions.find(s => s.experimentId === exp.id);
@@ -271,7 +292,8 @@ export async function makeInsight({ expId, residentId, focus, region }) {
   const material = { kind: exp.kind, group: exp.groupName, reactions: exp.reactions.map(x => ({ who: exp.residentNames[x.residentId], first: x.first_impression, interpretation: x.interpretation, mood: x.mood, focus: x.focus_region_id, influence: x.context_influence })),
     conversation: residentId ? (exp.conversations[residentId] || []).map(m => ({ [m.role === 'designer' ? 'designer' : exp.residentNames[residentId]]: m.text, region: m.region?.label })) : null,
     otherGroups: S().experiments.filter(e => e.id !== exp.id && e.status === 'done' && e.designIds.some(id => exp.designIds.includes(id))).slice(-3).map(e => ({ group: e.groupName, reactions: e.reactions.map(x => x.interpretation) })) };
-  const out = await post('insight', { image: main ? (await prep(main.id, store.image(main.id), 1000)).image : null, designName: main?.name, focus: focus || (region ? `The element: ${region.label}` : ''), context: ctxForApi(effective(exp.groupId, residentId)), material });
+  const recorded = exp.scripted && main?.sample && await SC.load() && SC.insightFor(main.sample, exp.groupId);
+  const out = recorded ? (await SC.pause(900), { ...recorded }) : await post('insight', { image: main ? (await prep(main.id, store.image(main.id), 1000)).image : null, designName: main?.name, focus: focus || (region ? `The element: ${region.label}` : ''), context: ctxForApi(effective(exp.groupId, residentId)), material });
   const ins = { id: uid('i'), ts: Date.now(), ...out, experimentIds: [exp.id], groupName: exp.groupName, designId: main?.id, designName: main?.name, residentId: residentId || null, residentName: residentId ? exp.residentNames[residentId] : null, region: region ? { label: region.label, bbox: region.bbox } : null, starred: false, validation_status: 'synthetic — unvalidated' };
   S().insights.unshift(ins); exp.insightIds.push(ins.id); store.save('insights');
   triggerMail('realtime');
@@ -305,6 +327,16 @@ const summarizeExp = e => ({ when: new Date(e.ts).toLocaleString(), group: e.gro
 export async function compareExperiments(aId, bId) {
   const a = S().experiments.find(e => e.id === aId), b = S().experiments.find(e => e.id === bId);
   const diff = diffExperiments(a, b);
+  if (a.scripted && b.scripted) { // both runs are recorded sample runs: compare locally, no API
+    const shifts = b.residentIds.map(id => { const ra = a.reactions.find(x => x.residentId === id) || a.reactions[b.residentIds.indexOf(id)]; const rb = b.reactions.find(x => x.residentId === id);
+      return rb && ra ? { who: b.residentNames[id], before: ra.first_impression, after: rb.first_impression, why: rb.context_influence || '' } : null; }).filter(Boolean);
+    const rec = { id: uid('cmp'), ts: Date.now(), a: aId, b: bId, diff, scripted: true,
+      headline: diff.length ? `What changed: ${diff[0]}` : 'Same setup, recorded twice',
+      variables_changed: diff, controlled: diff.length <= 1, shifts,
+      interpretation: 'Sample scenario: both runs replay recorded reactions, so this view lines them up side by side. Upload your own design to have the AI analyse why readings shift.',
+      design_implication: '', caution: diff.length > 1 ? 'More than one variable differs, so this comparison is not controlled.' : 'Recorded sample answers: conditions beyond the group presets are not re-simulated.', next_experiment: '' };
+    (S().comparisons = S().comparisons || []).unshift(rec); store.save('comparisons'); return rec;
+  }
   const und = store.design(b.designIds[b.designIds.length - 1])?.understanding;
   const out = await post('compare', { a: summarizeExp(a), b: summarizeExp(b), diff, understanding: und, rag: S().settings.rag !== false });
   const rec = { id: uid('cmp'), ts: Date.now(), a: aId, b: bId, diff, ...out };
@@ -317,8 +349,11 @@ export async function askMentor(question, designIds) {
   h.push({ role: 'designer', text: question || 'Here is where I am. What am I missing?', ts: Date.now() });
   const ds = []; for (const id of (designIds || []).slice(0, 2)) { const d = store.design(id); if (d) ds.push({ name: d.name, image: (await prep(id, store.image(id), 1000)).image }); }
   const main = store.design((designIds || [])[0]);
+  const done = st.experiments.filter(e => e.status === 'done');
+  const sampleOnly = (!designIds || !designIds.length || SC.allSamples(designIds)) && done.every(e => e.scripted || e.kind === 'chat');
+  if (sampleOnly && await SC.load()) { const m = SC.mentorAnswer(question); if (m) { await SC.pause(1000); h.push({ role: 'mentor', text: m.reply, data: m, ts: Date.now() }); store.save('mentor'); return m; } }
   const q = [question, main?.understanding?.summary].join(' ');
-  const out = await post('mentor', { question, designs: ds, understanding: main?.understanding, history: h.slice(0, -1),
+  const out = await post('mentor', { question, designs: ds, understanding: main?.understanding, history: h.slice(-7, -1),
     insights: st.insights.slice(0, 12).map(i => ({ title: i.title, observation: i.observation, interpretation: i.interpretation, group: i.groupName, design: i.designName })),
     experiments: st.experiments.filter(e => e.status === 'done').slice(-8).map(summarizeExp),
     constraints: st.constraints.filter(c => c.active).map(c => ({ title: c.title, description: c.description, status: c.status, scope: c.scope, source: c.source, hypothetical: c.hypothetical })),

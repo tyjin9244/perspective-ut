@@ -281,7 +281,7 @@ def retrieve(design=None, conditions=None, people=None, kind=None, k=8, ask=None
             return _CACHE[key]
     trace = {"query_facets": {"ui_types": sorted(f["ui"]), "domains": sorted(f["domains"]), "conditions": f["axes"],
                               "knowledge_levels": sorted(f["levels"]), "familiarity": sorted(f["familiarity"])},
-             "candidates": len(cands), "corpus_size": len(CORPUS), "method": "bm25+metadata → claude rerank"}
+             "candidates": len(cands), "corpus_size": len(CORPUS), "method": "bm25+metadata → gemini rerank (if enabled)"}
     selected, not_covered = [], None
     if ask and cands:
         design = design or {}

@@ -731,3 +731,4 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 .nb-ev .ev-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .nb-ev .ev-span summary { cursor: pointer; font-size: 12px; color: var(--accent-d); }
 .nb-ev .ev-span blockquote { margin: 4px 0; padding: 6px 10px; border-left: 3px solid var(--parch-line); background: #fffaf0; font-size: 12.5px; }
+.iv-sample { font: 500 11px/1 var(--pixel); color: #f2c98a; border: 1px solid #8a6a3a; border-radius: 3px; padding: 4px 7px; }

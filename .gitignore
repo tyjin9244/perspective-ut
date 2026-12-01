@@ -7,3 +7,4 @@ __pycache__/
 .server.pid
 server.log
 research/cache/
+scripts/.scenario.partial.json

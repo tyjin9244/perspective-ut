@@ -1,75 +1,156 @@
 """
-Which model answers PERSPECTIVE's AI calls.
+Every AI call in PERSPECTIVE goes through this module, to Google Gemini only.
 
-  GEMINI_API_KEY set           -> Google Gemini (Flash, multimodal)   [default when the key exists]
-  otherwise                    -> Claude (local Claude Code login or ANTHROPIC_API_KEY)
-  AI_PROVIDER=claude|gemini    -> force one
+  GEMINI_API_KEY   required. Read from the server environment only (.env.local locally,
+                   Vercel Environment Variables in production). Never sent to the browser.
+  GEMINI_MODEL     optional override of the model (default below).
 
-The key is read from the server environment only (.env.local locally, Vercel env vars in
-production). It is never sent to the browser and never written to a tracked file.
+Cost controls (all here, so no endpoint can bypass them):
+  - one model, no automatic switching to other models
+  - at most ONE retry, only for a transient 503/500, after a short pause; 429 is never retried
+  - per-visitor and service-wide call budgets (see Limits)
+  - every call's token usage is recorded (per request and totals at /api/p/usage)
 """
 from __future__ import annotations
 
 import base64
+import contextvars
 import os
-import re
 import threading
 import time
+from collections import defaultdict, deque
+
+# Stable, image-capable Flash model (checked against this key's model list, Nov 2026).
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+# Thinking tokens per effort level ("low" keeps live reactions fast and cheap).
+THINKING = {"low": 0, "medium": 1024, "high": 2048}
 
 _client = None
-_model = None
 _lock = threading.Lock()
+_NO_BUDGET: set = set()  # models that reject an explicit thinking budget (learned from a 400, which isn't billed)
 
-# Flash = fast and image-capable. Override with GEMINI_MODEL if Google renames/retires it.
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
-# Tried in order when the current model is overloaded (503), out of quota (429) or retired (404).
-# (Nov 2026: gemini-2.5-flash is closed to new keys; 3.7/3.8 were overloaded or quota-limited on a new key.)
-FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-flash-latest"]
-# Thinking tokens per effort level ("low" keeps live reactions fast).
-THINKING = {"low": 0, "medium": 1024, "high": 4096}
+
+class AIError(Exception):
+    """A failure with a clear cause the UI can show: code, message, HTTP status."""
+
+    def __init__(self, code: str, message: str, status: int):
+        super().__init__(message)
+        self.code, self.message, self.status = code, message, status
 
 
 def provider() -> str:
-    forced = (os.environ.get("AI_PROVIDER") or "").strip().lower()
-    if forced in ("claude", "gemini"):
-        return forced
-    return "gemini" if os.environ.get("GEMINI_API_KEY") else "claude"
+    return "gemini"
 
 
 def gemini_model() -> str:
-    return _model or os.environ.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL
+    return (os.environ.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
+
+
+def key_present() -> bool:
+    return bool((os.environ.get("GEMINI_API_KEY") or "").strip())
 
 
 def _gclient():
     global _client
     with _lock:
         if _client is None:
-            key = os.environ.get("GEMINI_API_KEY")
+            key = (os.environ.get("GEMINI_API_KEY") or "").strip()
             if not key:
-                raise RuntimeError("GEMINI_API_KEY is not set.")
+                raise AIError("no_key", "The server has no Gemini API key. Set GEMINI_API_KEY (locally in .env.local, "
+                                        "on Vercel under Settings > Environment Variables), then redeploy.", 503)
             from google import genai
             _client = genai.Client(api_key=key)
         return _client
 
 
-def _resolve_flash_model(client) -> str | None:
-    """If the configured model is gone, pick the newest stable Flash model this key can use."""
-    best = None
-    for m in client.models.list():
-        name = (m.name or "").split("/")[-1]
-        actions = getattr(m, "supported_actions", None) or []
-        if "flash" not in name or any(x in name for x in ("lite", "image", "tts", "live", "audio", "exp", "preview", "embedding")):
-            continue
-        if actions and "generateContent" not in actions:
-            continue
-        ver = [int(x) for x in re.findall(r"\d+", name)[:2]] or [0]
-        if best is None or ver > best[0]:
-            best = (ver, name)
-    return best[1] if best else None
+# ------------------------------------------------------------------ limits
+class Limits:
+    """Call budgets. In memory: on Vercel each running instance keeps its own counters,
+    so the service-wide numbers are per instance (Fluid Compute usually keeps one warm).
+    Pair them with a budget alert in Google AI Studio / Cloud billing as the hard cap."""
+    VISITOR_PER_HOUR = int(os.environ.get("AI_LIMIT_VISITOR_HOUR", "60"))
+    SERVICE_PER_MINUTE = int(os.environ.get("AI_LIMIT_SERVICE_MINUTE", "30"))
+    SERVICE_PER_DAY = int(os.environ.get("AI_LIMIT_SERVICE_DAY", "1000"))
+
+    _lock = threading.Lock()
+    _visitor: dict = defaultdict(deque)
+    _minute: deque = deque()
+    _day: deque = deque()
+
+    @classmethod
+    def take(cls, visitor: str, n: int = 1):
+        """Reserve n calls for this visitor or raise AIError (nothing is sent to Gemini)."""
+        now = time.time()
+        with cls._lock:
+            v = cls._visitor[visitor]
+            for q, span in ((v, 3600), (cls._minute, 60), (cls._day, 86400)):
+                while q and q[0] < now - span:
+                    q.popleft()
+            if len(v) + n > cls.VISITOR_PER_HOUR:
+                wait = int(v[0] + 3600 - now) // 60 + 1 if v else 60
+                raise AIError("visitor_limit", f"You've reached this demo's limit of {cls.VISITOR_PER_HOUR} AI calls per hour. "
+                                               f"Try again in about {wait} min. The sample designs still work without AI calls.", 429)
+            if len(cls._minute) + n > cls.SERVICE_PER_MINUTE:
+                raise AIError("service_busy", "Many people are using the AI right now. Wait a minute and try again.", 429)
+            if len(cls._day) + n > cls.SERVICE_PER_DAY:
+                raise AIError("service_limit", "The demo's daily AI budget is used up. It resets within 24 hours. "
+                                               "The sample designs still work without AI calls.", 429)
+            for _ in range(n):
+                v.append(now); cls._minute.append(now); cls._day.append(now)
+
+    @classmethod
+    def snapshot(cls):
+        now = time.time()
+        with cls._lock:
+            return {"visitor_per_hour": cls.VISITOR_PER_HOUR, "service_per_minute": cls.SERVICE_PER_MINUTE,
+                    "service_per_day": cls.SERVICE_PER_DAY,
+                    "service_last_minute": sum(1 for t in cls._minute if t > now - 60),
+                    "service_last_day": sum(1 for t in cls._day if t > now - 86400)}
 
 
+# ------------------------------------------------------------------ usage
+# Per request: the endpoint starts a list in this context var; every call appends its usage.
+# Worker threads must run inside contextvars.copy_context() to share it (see perspective.py).
+_request_usage: contextvars.ContextVar = contextvars.ContextVar("ai_usage", default=None)
+_label: contextvars.ContextVar = contextvars.ContextVar("ai_label", default="other")
+_totals_lock = threading.Lock()
+TOTALS: dict = defaultdict(lambda: {"calls": 0, "failed": 0, "input_tokens": 0, "output_tokens": 0, "thinking_tokens": 0})
+
+
+def begin_request(label: str):
+    _label.set(label)
+    _request_usage.set([])
+
+
+def request_usage():
+    calls = _request_usage.get() or []
+    return {"calls": len(calls), "input_tokens": sum(c["in"] for c in calls), "output_tokens": sum(c["out"] for c in calls),
+            "thinking_tokens": sum(c["think"] for c in calls), "model": gemini_model()}
+
+
+def totals():
+    with _totals_lock:
+        return {k: dict(v) for k, v in TOTALS.items()}
+
+
+def _record(resp=None, ok=True):
+    um = getattr(resp, "usage_metadata", None) if resp is not None else None
+    rec = {"in": getattr(um, "prompt_token_count", 0) or 0, "out": getattr(um, "candidates_token_count", 0) or 0,
+           "think": getattr(um, "thoughts_token_count", 0) or 0}
+    calls = _request_usage.get()
+    if calls is not None:
+        calls.append(rec)
+    with _totals_lock:
+        t = TOTALS[_label.get()]
+        t["calls"] += 1
+        t["failed"] += 0 if ok else 1
+        t["input_tokens"] += rec["in"]; t["output_tokens"] += rec["out"]; t["thinking_tokens"] += rec["think"]
+    print(f"[gemini] {_label.get()} model={gemini_model()} ok={ok} in={rec['in']} out={rec['out']} think={rec['think']}", flush=True)
+
+
+# ------------------------------------------------------------------ calls
 def _parts(content: list):
-    """Anthropic-style content blocks -> Gemini parts (same prompts work for both providers)."""
+    """Content blocks ({type: text|image}) -> Gemini parts."""
     from google.genai import types
     parts = []
     for b in content:
@@ -81,52 +162,86 @@ def _parts(content: list):
     return parts
 
 
-def gemini_text(system: str, content: list, effort: str = "low", max_tokens: int = 3000) -> str:
-    """One JSON-mode call. Retries briefly on rate limits / overload."""
-    global _model
+def _explain(e) -> AIError:
+    """Turn a Gemini SDK error into a cause a person can act on."""
+    code = getattr(e, "code", 0) or 0
+    low = str(e).lower()
+    m = gemini_model()
+    if code in (400, 401, 403) and ("api key" in low or "api_key" in low or "permission" in low or "unauthenticated" in low):
+        return AIError("bad_key", "Gemini rejected the API key. Check GEMINI_API_KEY on the server (Google AI Studio > API keys).", 401)
+    if code == 404:
+        return AIError("model", f"The Gemini model '{m}' isn't available to this key. Set GEMINI_MODEL to a current Flash model.", 502)
+    if code == 429:
+        import re
+        wait = re.search(r"retry in ([\d.]+)(m|s)", low)
+        when = ""
+        if wait:
+            mins = float(wait.group(1)) if wait.group(2) == "m" else float(wait.group(1)) / 60
+            when = f" It resets in about {max(1, round(mins))} min."
+        if "free_tier" in low or "free tier" in low:
+            per = "day" if "per day" in low or "perday" in low else "minute"
+            return AIError("quota_free", f"This Gemini API key is on Google's Free Tier and has used its requests per {per} "
+                                         f"for {m}.{when} To lift the limit, enable billing for the key's project in Google AI Studio.", 429)
+        return AIError("quota", f"Gemini's quota for this API key is used up for now (Google's limit, not the app's).{when}", 429)
+    if code in (500, 503) or "unavailable" in low or "overloaded" in low:
+        return AIError("overloaded", f"Gemini ({m}) is overloaded right now. Try again in a minute.", 503)
+    if code == 400 and ("image" in low or "inline_data" in low):
+        return AIError("image", "Gemini couldn't read that image. Try a PNG or JPG screenshot.", 400)
+    return AIError("gemini", f"Gemini returned an error ({code or type(e).__name__}): {str(e)[:160]}", 502)
+
+
+def _generate(system: str, contents, max_tokens: int, effort: str, json_mode: bool) -> str:
     from google.genai import types, errors
     client = _gclient()
     budget = THINKING.get(effort, 0)
+    model = gemini_model()
 
-    def config(with_thinking=True):
-        kw = dict(system_instruction=system, response_mime_type="application/json",
-                  max_output_tokens=max_tokens + (budget if with_thinking else 0) + 512, temperature=0.8)
-        if with_thinking:
+    def cfg():
+        kw = dict(system_instruction=system or None, max_output_tokens=max_tokens + budget + 512, temperature=0.8)
+        if model not in _NO_BUDGET:
             kw["thinking_config"] = types.ThinkingConfig(thinking_budget=budget)
+        if json_mode:
+            kw["response_mime_type"] = "application/json"
         return types.GenerateContentConfig(**kw)
-
-    parts = _parts(content)
-    with_thinking = True
-    chain = [gemini_model()] + [m for m in FALLBACK_MODELS if m != gemini_model()]
-    idx, tries = 0, 0
-    while True:
-        model = chain[idx]
+    for attempt in (1, 2):  # at most one retry: a transient server error, or a rejected thinking setting
         try:
-            resp = client.models.generate_content(model=model, contents=[types.Content(role="user", parts=parts)],
-                                                  config=config(with_thinking))
-            text = resp.text or ""
-            if not text.strip():
-                fb = getattr(resp, "prompt_feedback", None)
-                if fb and getattr(fb, "block_reason", None):
-                    raise ValueError("The model declined this request. Try rephrasing it.")
-                raise ValueError("Gemini returned an empty response.")
-            if idx:  # remember the model that worked for later calls
-                _model = model
-            return text
+            resp = client.models.generate_content(model=model, contents=contents, config=cfg())
         except errors.APIError as e:
-            code = getattr(e, "code", 0) or 0
-            msg = str(e).lower()
-            tries += 1
-            if code == 400 and "thinking" in msg and with_thinking:  # model doesn't take a budget
-                with_thinking = False
+            if getattr(e, "code", 0) == 400 and "invalid_argument" in str(e).lower() and model not in _NO_BUDGET and attempt == 1:
+                _NO_BUDGET.add(model)  # rejected before generation: not billed
                 continue
-            if code in (404, 429, 500, 503) and tries < 6:
-                if code == 503 and tries == 1:
-                    time.sleep(1.5)  # brief spike: one retry on the same model
-                    continue
-                if idx + 1 < len(chain):
-                    idx += 1
-                    continue
-                time.sleep(2 * tries)
+            _record(None, ok=False)
+            err = _explain(e)
+            if err.code == "overloaded" and attempt == 1:
+                time.sleep(2)
                 continue
-            raise
+            raise err from e
+        except Exception as e:  # network and similar
+            _record(None, ok=False)
+            raise AIError("network", f"Couldn't reach Gemini: {type(e).__name__}.", 502) from e
+        _record(resp)
+        text = resp.text or ""
+        if not text.strip():
+            fb = getattr(resp, "prompt_feedback", None)
+            if fb and getattr(fb, "block_reason", None):
+                raise AIError("blocked", "Gemini declined this request (safety filter). Try a different image or question.", 400)
+            raise AIError("empty", "Gemini returned an empty answer. Try again.", 502)
+        return text
+    raise AIError("overloaded", f"Gemini ({gemini_model()}) is overloaded right now. Try again in a minute.", 503)
+
+
+def gemini_text(system: str, content: list, effort: str = "low", max_tokens: int = 3000) -> str:
+    """One JSON-mode call with a single user turn."""
+    from google.genai import types
+    return _generate(system, [types.Content(role="user", parts=_parts(content))], max_tokens, effort, True)
+
+
+def gemini_chat(system: str, messages: list, max_tokens: int = 3000, json_mode: bool = False) -> str:
+    """Multi-turn call; messages use {role: user|assistant, content: str|blocks}."""
+    from google.genai import types
+    contents = []
+    for m in messages:
+        c = m["content"]
+        blocks = [{"type": "text", "text": c}] if isinstance(c, str) else c
+        contents.append(types.Content(role="model" if m["role"] == "assistant" else "user", parts=_parts(blocks)))
+    return _generate(system, contents, max_tokens, "low", json_mode)

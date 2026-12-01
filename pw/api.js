@@ -1,16 +1,12 @@
 // Thin client for the /api/p endpoints. Throws Error with .code on failure.
-const pause = ms => new Promise(r => setTimeout(r, ms));
 export async function post(path, body) {
+  // No automatic retries: every retry would be another paid Gemini call. The server retries
+  // a transient overload once; any other failure is shown to the person with its cause.
   let res;
-  for (let attempt = 0; ; attempt++) { // ride out a brief server restart instead of failing at once
-    try {
-      res = await fetch('/api/p/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if ([502, 503, 504].includes(res.status) && attempt < 2) { await pause(1500 * (attempt + 1)); continue; }
-      break;
-    } catch (e) {
-      if (attempt < 2) { await pause(1500 * (attempt + 1)); continue; }
-      const err = new Error('Can’t reach the server. Is it running?'); err.code = 'network'; throw err;
-    }
+  try {
+    res = await fetch('/api/p/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch (e) {
+    const err = new Error('Can’t reach the server. Check your connection and try again.'); err.code = 'network'; throw err;
   }
   let data = null;
   try { data = await res.json(); } catch (e) { /* non-JSON */ }

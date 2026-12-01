@@ -10,11 +10,15 @@
 ```
 
 - `/` — PERSPECTIVE (마을). 시작 모달 없이 마을에 서 있는 상태로 시작하고, 가만히 있으면 캐릭터가 갈 방향을 가리킵니다(키 안내 + 바닥 화살표).
-- 주의: 5000번 포트에는 원본 `ut agent` 서버가 떠 있을 수 있습니다. v3는 5001입니다. 시스템 `python3`에는 `anthropic`이 없어 직접 `python3 app.py`로 띄우면 AI 호출이 모두 실패합니다.
+- 주의: 5000번 포트에는 원본 `ut agent` 서버가 떠 있을 수 있습니다. v3는 5001입니다. `.venv/bin/python app.py`로 띄우세요(시스템 python에는 `google-genai`가 없습니다).
 - `/classic` — 기존 UT Agent 화면 그대로
-- 인증은 기존과 동일: 로컬 macOS는 Claude Code 로그인(키체인), 서버는 `ANTHROPIC_API_KEY`.
-  **Vercel 프로젝트(ut-mastery-v3)에는 아직 `ANTHROPIC_API_KEY`가 없어 배포본의 AI 호출은 실패합니다.**
-- 모델: `claude-opus-5-5` (환경변수 `PERSPECTIVE_MODEL`로 변경). 서버 측 fallback 사용.
+- AI: **Google Gemini만 사용** (`ai_provider.py`). 키는 서버 환경변수 `GEMINI_API_KEY`(로컬 `.env.local`, Vercel Environment Variables). 브라우저로는 보내지 않습니다.
+- 모델: `gemini-3.5-flash` (이미지 분석 가능, 정식 버전). `GEMINI_MODEL`로 변경. 다른 모델로 자동 전환하지 않습니다.
+- 재시도: 서버는 일시적 503/500에만 1회, 브라우저는 재시도 없음. 429(한도)는 재시도하지 않고 원인을 표시합니다.
+- 호출 제한: 방문자당 시간당 60회, 서비스 전체 분당 30회·일 1,000회(인스턴스별, 환경변수 `AI_LIMIT_VISITOR_HOUR`, `AI_LIMIT_SERVICE_MINUTE`, `AI_LIMIT_SERVICE_DAY`).
+- 사용량: 각 AI 응답 헤더 `X-AI-Calls`, `X-AI-Input-Tokens`, `X-AI-Output-Tokens`, 누적은 `/api/p/usage`.
+- 샘플 디자인은 `pw/samples/scenario.json`에 녹화된 답변을 재생하므로 **API 호출 0회**입니다. 직접 올린 디자인만 Gemini를 호출합니다.
+- 연구 검색의 AI 재정렬(검색 1회당 Gemini 1회 추가)은 기본 꺼짐(`PERSPECTIVE_RERANK=1`로 켬).
 
 ## 마을 구조 (공간 = 기능)
 
@@ -105,8 +109,7 @@
 
 ## 인증 (중요)
 
-- **로컬(macOS)**: 별도 API 키 없이 **Claude Code 로그인(Max 구독)** 을 사용합니다. 터미널에서 `claude` 를 한 번 실행해 로그인하면 macOS 키체인의 OAuth 토큰으로 호출합니다. (크레딧 과금 아님)
-- **서버 / Windows 등 키체인이 없는 환경**: `ANTHROPIC_API_KEY` 환경변수를 설정합니다. (API 크레딧 과금)
+- Classic 화면을 포함한 모든 AI 호출은 Google Gemini(`GEMINI_API_KEY`)를 사용합니다. Claude 키나 로그인은 필요 없습니다.
 
 ## 설치 & 실행
 
@@ -164,4 +167,4 @@ pip install -r requirements.txt
 
 - 결과는 **AI 예측**이며 실제 사용자 데이터가 아닙니다. 함께 나오는 UT 플랜으로 검증하세요.
 - 기록은 브라우저 `localStorage`에 저장됩니다(용량이 차면 오래된 항목부터 자동 정리).
-- 배포 시: 키체인 구독을 못 쓰므로 `ANTHROPIC_API_KEY` 필요, 서버리스 요청 본문 한도(약 4.5MB)·함수 타임아웃에 유의, 리서치 `.md`가 함께 업로드됩니다.
+- 배포 시: Vercel에 `GEMINI_API_KEY` 필요, 서버리스 요청 본문 한도(약 4.5MB)·함수 타임아웃에 유의, 리서치 `.md`가 함께 업로드됩니다.

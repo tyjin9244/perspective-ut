@@ -17,6 +17,7 @@ import json
 import math
 import os
 import re
+import contextvars
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
@@ -33,7 +34,6 @@ def _json_error(e):  # never hand the browser an HTML error page
     code = getattr(e, "code", 500) if isinstance(getattr(e, "code", None), int) else 500
     return jsonify({"error": f"Server error: {type(e).__name__}: {str(e)[:200]}", "code": "server"}), code
 
-P_MODEL = os.environ.get("PERSPECTIVE_MODEL", "claude-opus-5-5")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -58,27 +58,14 @@ def _data_url_to_block(data_url: str) -> dict:
 
 
 def _ask(system: str, content: list, effort: str = "low", max_tokens: int = 3000) -> dict:
-    """One structured call. Returns parsed JSON. Raises ValueError on refusal.
-    Routed to Gemini when GEMINI_API_KEY is set (see ai_provider.py), otherwise Claude."""
-    core = _core()
-    if AI.provider() == "gemini":
-        return core.parse_claude_response(AI.gemini_text(system, content, effort, max_tokens))
-    client = core.get_client()
-    resp = client.beta.messages.create(
-        model=P_MODEL,
-        max_tokens=max_tokens,
-        system=core.build_system(system),
-        output_config={"effort": effort},
-        betas=["server-side-fallback-2026-07-01"],
-        extra_body={"fallbacks": "default"},
-        messages=[{"role": "user", "content": content}],
-    )
-    if resp.stop_reason == "refusal":
-        raise ValueError("The model declined this request. Try rephrasing it.")
-    text = "".join(getattr(b, "text", "") for b in resp.content if getattr(b, "type", "") == "text")
-    if resp.stop_reason == "max_tokens":
-        text = text  # parser below tries to recover what it can
-    return core.parse_claude_response(text)
+    """One structured Gemini call (ai_provider.py). Returns parsed JSON."""
+    return _core().parse_claude_response(AI.gemini_text(system, content, effort, max_tokens))
+
+
+# Research retrieval can ask the model to rerank candidates: one extra Gemini call per
+# retrieval. Off by default to save calls; the hybrid BM25+metadata score is used instead.
+_RERANK = os.environ.get("PERSPECTIVE_RERANK", "").strip().lower() in ("1", "true", "on")
+_rerank_ask = _ask if _RERANK else None
 
 
 def _err(e):
@@ -293,7 +280,8 @@ def _kinds(p: dict, base=("behavior", "principle")) -> tuple:
 
 @bp.route("/health", methods=["GET"])
 def p_health():
-    return jsonify({"ok": True, "provider": AI.provider(), "model": AI.gemini_model() if AI.provider() == "gemini" else P_MODEL, "kb": len(KB), "builtin_chunks": len(BUILTIN), "corpus": KBR.stats()})
+    return jsonify({"ok": True, "provider": "gemini", "model": AI.gemini_model(), "key_configured": AI.key_present(),
+                    "rerank": _RERANK, "limits": AI.Limits.snapshot(), "kb": len(KB), "builtin_chunks": len(BUILTIN), "corpus": KBR.stats()})
 
 
 UNDERSTAND_SYS = """You are a meticulous UI analyst. Map a screenshot of an interface into meaningful
@@ -316,6 +304,12 @@ Return JSON:
 bbox uses a 0-1000 coordinate space relative to the full image (x,y = top-left).
 Give 8-18 regions covering numbers, labels, charts, buttons, navigation, information
 groups and key layout blocks. Be as precise as you can with boxes; they are approximate."""
+
+
+@bp.route("/usage", methods=["GET"])
+def p_usage():
+    """Gemini calls and tokens per feature since this server instance started."""
+    return jsonify({"model": AI.gemini_model(), "by_feature": AI.totals(), "limits": AI.Limits.snapshot()})
 
 
 @bp.route("/understand", methods=["POST"])
@@ -383,7 +377,7 @@ def p_residents():
         if _rag_on(p):
             lvl = LEVEL_OF_KIND.get(g.get("kind") or "", "unknown")
             rr = KBR.retrieve(und, [], [{"knowledge": lvl, "familiarity": "returning" if g.get("kind") == "returning" else "new", "summary": g.get("traits", "")}],
-                              None, k=6, ask=_ask, kinds=_kinds(p, ("behavior",)), purpose="build realistic participant profiles for this group")
+                              None, k=6, ask=_rerank_ask, kinds=_kinds(p, ("behavior",)), purpose="build realistic participant profiles for this group")
             ev = ev + [{"id": e["id"], "source": (e.get("source") or {}).get("publisher") or (e.get("source") or {}).get("title", ""),
                         "text": f"{e.get('behavior','')} Mechanism: {e.get('mechanism','')}"} for e in rr["entries"]]
         n = max(1, min(4, int(p.get("count", 3))))
@@ -471,6 +465,8 @@ React to the screen."""
     try:
         out = _ask(REACT_SYS, img_blocks + [{"type": "text", "text": text}], effort="low", max_tokens=1500)
         out["residentId"] = resident.get("id")
+        if not out.get("first_impression"):  # lighter models sometimes skip the headline field
+            out["first_impression"] = out.get("interpretation") or out.get("would_do_next") or ""
         return out
     except Exception as e:  # one failure shouldn't sink the group
         code, msg, _ = _core().classify_error(e)
@@ -517,7 +513,7 @@ def p_react():
                 for c in _ctx_conditions(ctxs.get(r.get("id")) or p.get("context")):
                     if c.get("label") not in [x.get("label") for x in shared]:
                         shared.append(c)
-            retrieval = KBR.retrieve(und, shared, list(hints.values()), kind, k=8, ask=_ask, kinds=_kinds(p))
+            retrieval = KBR.retrieve(und, shared, list(hints.values()), kind, k=8, ask=_rerank_ask, kinds=_kinds(p))
             for r in residents:
                 axes = {c.get("axis") for c in _ctx_conditions(ctxs.get(r.get("id")) or p.get("context"))}
                 mine = KBR.for_person(retrieval["entries"], hints[r.get("id")], axes)
@@ -528,7 +524,7 @@ def p_react():
                 return designer_ev
             return KBR.evidence_block(per.get(rid) or []) + ("\n\n" + designer_ev if designer_ev else "")
         with ThreadPoolExecutor(max_workers=min(6, max(1, len(residents)))) as pool:
-            futs = [pool.submit(_react_one, blocks, design_ctx_text, r, ctxs.get(r.get("id")) or p.get("context"), kind, regions_text, ev_text(r.get("id")))
+            futs = [pool.submit(contextvars.copy_context().run, _react_one, blocks, design_ctx_text, r, ctxs.get(r.get("id")) or p.get("context"), kind, regions_text, ev_text(r.get("id")))
                     for r in residents]
             reactions = [f.result() for f in futs]
         for rx in reactions:  # keep only citations of evidence the person was actually given
@@ -539,7 +535,7 @@ def p_react():
             first = reactions[0]
             return jsonify({"error": first["error"], "code": first.get("code", "server")}), 502
         return jsonify({"reactions": reactions, "retrieval": retrieval, "rag": _rag_on(p),
-                        "generated_at": datetime.now().astimezone().isoformat(), "model": AI.gemini_model() if AI.provider() == "gemini" else P_MODEL})
+                        "generated_at": datetime.now().astimezone().isoformat(), "model": AI.gemini_model()})
     except Exception as e:
         return _err(e)
 
@@ -580,7 +576,7 @@ def p_interview():
         if region and region.get("crop"):
             content += [{"type": "text", "text": f"[Close-up of the area the interviewer is pointing at: {region.get('label','selected area')}]"},
                         _data_url_to_block(region["crop"])]
-        hist = "\n".join(f"{'Interviewer' if h.get('role') == 'designer' else 'You'}: {h.get('text','')}" for h in (p.get("history") or [])[-12:])
+        hist = "\n".join(f"{'Interviewer' if h.get('role') == 'designer' else 'You'}: {h.get('text','')}" for h in (p.get("history") or [])[-6:])
         und = p.get("understanding") or {}
         regions_text = ", ".join(f"{x['id']}={x.get('label','')}" for x in (und.get("regions") or [])[:20])
         ids = [i for i in (p.get("evidenceIds") or []) if i in KBR.BY_ID][:6] if _rag_on(p) else []
@@ -696,8 +692,8 @@ Variables the app detected as different: {_j(p.get('diff'))}"""
                 c = (run or {}).get("conditions") or {}
                 return [{"label": l, "axis": None} for l in (c.get("global") or []) + (c.get("local") or [])]
             und = p.get("understanding") or {}
-            ra = KBR.retrieve(und, (p.get("a") or {}).get("conditionObjs") or conds(p.get("a")), None, (p.get("a") or {}).get("kind"), k=6, ask=_ask, kinds=_kinds(p), purpose="explain run A")
-            rb = KBR.retrieve(und, (p.get("b") or {}).get("conditionObjs") or conds(p.get("b")), None, (p.get("b") or {}).get("kind"), k=6, ask=_ask, kinds=_kinds(p), purpose="explain run B")
+            ra = KBR.retrieve(und, (p.get("a") or {}).get("conditionObjs") or conds(p.get("a")), None, (p.get("a") or {}).get("kind"), k=6, ask=_rerank_ask, kinds=_kinds(p), purpose="explain run A")
+            rb = KBR.retrieve(und, (p.get("b") or {}).get("conditionObjs") or conds(p.get("b")), None, (p.get("b") or {}).get("kind"), k=6, ask=_rerank_ask, kinds=_kinds(p), purpose="explain run B")
             ida, idb = {e["id"] for e in ra["entries"]}, {e["id"] for e in rb["entries"]}
             text += "\n\nRESEARCH FOR EACH RUN (re-retrieved for each run's conditions):\n"
             text += "Only in A:\n" + (KBR.evidence_block([e for e in ra["entries"] if e["id"] not in idb], "A") if ida - idb else "(none)") + "\n"
@@ -770,13 +766,13 @@ def p_mentor():
             if isinstance(c, dict) and c.get("label") not in [x.get("label") for x in conds]:
                 conds.append(c)
         und_q = dict(und); und_q["summary"] = (und.get("summary", "") + " " + q)[:1500]
-        rr = KBR.retrieve(und_q, conds, p.get("people") or None, None, k=8, ask=_ask, kinds=_kinds(p), purpose="senior designer critique: mechanisms, design-change outcomes, and where synthetic reactions may be wrong")
+        rr = KBR.retrieve(und_q, conds, p.get("people") or None, None, k=8, ask=_rerank_ask, kinds=_kinds(p), purpose="senior designer critique: mechanisms, design-change outcomes, and where synthetic reactions may be wrong")
         kb_text = KBR.evidence_block(rr["entries"], "RESEARCH LIST (cite by id; OBSERVED = real behaviour, PRINCIPLE = summarised finding, PROJECT = designer's own UT)")
         ev = _gather_evidence(p, q)
         content = []
         for d in (p.get("designs") or [])[:2]:
             content += [{"type": "text", "text": f"[Design: {d.get('name','')}]"}, _data_url_to_block(d["image"])]
-        hist = "\n".join(f"{'Designer' if h.get('role') == 'designer' else 'Wren'}: {h.get('text','')}" for h in (p.get("history") or [])[-10:])
+        hist = "\n".join(f"{'Designer' if h.get('role') == 'designer' else 'Wren'}: {h.get('text','')}" for h in (p.get("history") or [])[-6:])
         content.append({"type": "text", "text": f"""Research entries you may cite (ids):
 {kb_text}
 

@@ -2,7 +2,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 120,
-      "includeFiles": "{prompts.py,deus_client.py,perspective.py,research_kb.py,index.html,classic.html,pension-*.md,knowledge/**,pw/**}"
+      "includeFiles": "{prompts.py,deus_client.py,perspective.py,research_kb.py,ai_provider.py,index.html,classic.html,pension-*.md,knowledge/**,pw/**}"
     }
   }
 }

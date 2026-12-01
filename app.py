@@ -22,6 +22,7 @@ from prompts import (
 )
 
 # Load environment variables
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env.local'))  # local secrets (git-ignored)
 load_dotenv()
 
 # NOTE: We intentionally do NOT pop ANTHROPIC_API_KEY here. On hosted/serverless
@@ -477,10 +478,18 @@ def classify_error(e):
     """Map an exception to (code, user-facing message, http status)."""
     msg = str(e)
     low = msg.lower()
+    if "gemini_api_key is not set" in low:
+        return ("auth", "No Gemini API key on the server. Set GEMINI_API_KEY (locally in .env.local, on Vercel in Environment Variables).", 401)
     if isinstance(e, RuntimeError) and ("token" in low or "토큰" in msg or "credential" in low or "자격증명" in msg):
         return ("auth",
                 "No Claude credentials. Locally: run `claude` to log in. On a server: set ANTHROPIC_API_KEY.",
                 401)
+    if "api key not valid" in low or "api_key_invalid" in low or ("permission_denied" in low and "key" in low):
+        return ("auth", "The Gemini API key was rejected. Check GEMINI_API_KEY.", 401)
+    if "resource_exhausted" in low or "quota" in low:
+        return ("rate_limit", "The AI quota is used up for the moment. Wait a minute and try again.", 429)
+    if "unavailable" in low and "503" in low:
+        return ("overloaded", "The model is busy right now. Please try again in a moment.", 503)
     if "credit balance" in low:
         return ("credit",
                 "This request was billed to an API account with no credits. Sign in to Claude Code (run `claude`) so it uses your subscription.",

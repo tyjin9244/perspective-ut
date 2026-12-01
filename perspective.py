@@ -22,6 +22,7 @@ from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 
+import ai_provider as AI
 import research_kb as KBR
 
 bp = Blueprint("perspective", __name__, url_prefix="/api/p")
@@ -57,8 +58,11 @@ def _data_url_to_block(data_url: str) -> dict:
 
 
 def _ask(system: str, content: list, effort: str = "low", max_tokens: int = 3000) -> dict:
-    """One structured call. Returns parsed JSON. Raises ValueError on refusal."""
+    """One structured call. Returns parsed JSON. Raises ValueError on refusal.
+    Routed to Gemini when GEMINI_API_KEY is set (see ai_provider.py), otherwise Claude."""
     core = _core()
+    if AI.provider() == "gemini":
+        return core.parse_claude_response(AI.gemini_text(system, content, effort, max_tokens))
     client = core.get_client()
     resp = client.beta.messages.create(
         model=P_MODEL,
@@ -289,7 +293,7 @@ def _kinds(p: dict, base=("behavior", "principle")) -> tuple:
 
 @bp.route("/health", methods=["GET"])
 def p_health():
-    return jsonify({"ok": True, "model": P_MODEL, "kb": len(KB), "builtin_chunks": len(BUILTIN), "corpus": KBR.stats()})
+    return jsonify({"ok": True, "provider": AI.provider(), "model": AI.gemini_model() if AI.provider() == "gemini" else P_MODEL, "kb": len(KB), "builtin_chunks": len(BUILTIN), "corpus": KBR.stats()})
 
 
 UNDERSTAND_SYS = """You are a meticulous UI analyst. Map a screenshot of an interface into meaningful
@@ -535,7 +539,7 @@ def p_react():
             first = reactions[0]
             return jsonify({"error": first["error"], "code": first.get("code", "server")}), 502
         return jsonify({"reactions": reactions, "retrieval": retrieval, "rag": _rag_on(p),
-                        "generated_at": datetime.now().astimezone().isoformat(), "model": P_MODEL})
+                        "generated_at": datetime.now().astimezone().isoformat(), "model": AI.gemini_model() if AI.provider() == "gemini" else P_MODEL})
     except Exception as e:
         return _err(e)
 

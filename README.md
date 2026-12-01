@@ -43,7 +43,7 @@
 | Place | Key | What it does |
 |---|---|---|
 | Design Studio | 1 | Design version tree; rename, duplicate, delete, prototype URL; overlay edits (replace, delete, move, recolor, resize or highlight text); AI edit suggestions; save as a new version; side-by-side view |
-| Novice Café (sign: NOVICE) | 2 | Domain novices (defaults: first-time, low trust) |
+| Novice Café (sign: NOVICE) | 2 | Domain novices (default: first-time experience) |
 | Expert Library (sign: EXPERT) | 3 | Domain experts |
 | Returning Users' Plaza (sign: INTERMEDIATE) | 4 | People used to the current version. "Show as an update" tests the friction of a change |
 | Senior's Office (sign: SENIOR DESIGNER) | 5 | Mentor Wren challenges you using your experiments, insights and requirements, and cites public research (real knowledge-base entries only) |
@@ -65,6 +65,7 @@ Controls: WASD, arrow keys or click to move. `E` interact, `G` show to one perso
 
 ## Condition model
 
+- Low trust is the outermost environment: one switch in the village HUD (it rains while it is on). It applies to every place and is not a board condition.
 - Global (World Station) → group → individual. A lower-level condition on the same axis overrides the higher one automatically, and a group can switch off a global condition.
 - If two conditions on the same axis clash at the same level, a dialog asks which to apply.
 - Type a condition in plain language → the AI classifies it as a condition, a trait (lasting characteristic) or a constraint (requirement) and suggests it.

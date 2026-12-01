@@ -25,7 +25,6 @@ export function defaultState() {
       purpose: 'Find what a first-time, low-knowledge user misreads or misses.',
       conditions: [
         { id: uid('c'), label: 'First-time experience', detail: 'Has never used this product before', axis: 'familiarity', value: 'new', source: 'preset' },
-        { id: uid('c'), label: 'Low trust', detail: 'Wary of being misled; checks for catches before committing', axis: 'trust', value: 'low', source: 'preset' },
       ], overrides: [], residents: ['r_mina', 'r_theo', 'r_ana'] },
     { id: 'g_library', location: 'library', kind: 'expert', name: 'Expert Library', color: 'slate',
       traits: 'People with advanced domain knowledge and established expectations from comparable tools. They notice imprecise numbers and missing detail.',

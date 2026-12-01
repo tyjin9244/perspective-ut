@@ -78,9 +78,10 @@ export class Panels {
 
       if (tab === 1) {
         body.append(h('p', { class: 'ws-hint lead' }, 'What’s true for these people during this run. Change one, run again, compare.'));
-        if (S().global.length) {
+        const fromWorld = S().global.filter(c => c.axis !== 'trust'); // Low trust is the village-wide switch, not a board item
+        if (fromWorld.length) {
           const row = h('div', { class: 'ws-inline' }, h('span', { class: 'ws-l sm' }, 'From the World Station'));
-          S().global.forEach(c => { const off = eff.overridden.includes(c); const auto = off && !(g.overrides || []).includes(c.id);
+          fromWorld.forEach(c => { const off = eff.overridden.includes(c); const auto = off && !(g.overrides || []).includes(c.id);
             row.append(h('button', { class: 'chip world' + (off ? ' off' : ''), title: auto ? 'Overridden by a condition here on the same dimension' : (off ? 'Switched off here. Click to apply again' : 'Applies here. Click to switch off for this group only'), onclick: () => { if (!auto) { R.toggleOverride(gid, c.id); rerender(); } } }, c.label, off ? h('em', {}, auto ? ' · overridden' : ' · off') : null)); });
           body.append(row);
         }
@@ -218,7 +219,7 @@ export class Panels {
             if (active) { const c = st.global.find(c => c.label === pr.label); R.removeCondition('global', null, c.id); } else await R.addCondition('global', null, { ...pr });
             this.ui.renderPlace(); render(); } },
             h('span', { class: 'ic' }, pix(ICON[pr.axis] || 'star')), h('b', {}, pr.label), h('span', { class: 'd' }, pr.detail), h('span', { class: 'ck' }, active ? '✓' : '')); })));
-        st.global.filter(c => !R.PRESETS.some(p => p.label === c.label)).forEach(c => body.append(h('div', { class: 'ws-custom' }, h('b', {}, c.label), h('span', {}, c.detail || ''), h('button', { class: 'x', onclick: () => { R.removeCondition('global', null, c.id); this.ui.renderPlace(); render(); } }, '×'))));
+        st.global.filter(c => c.axis !== 'trust' && !R.PRESETS.some(p => p.label === c.label)).forEach(c => body.append(h('div', { class: 'ws-custom' }, h('b', {}, c.label), h('span', {}, c.detail || ''), h('button', { class: 'x', onclick: () => { R.removeCondition('global', null, c.id); this.ui.renderPlace(); render(); } }, '×'))));
         body.append(h('details', { class: 'ws-more' }, h('summary', {}, 'Describe your own'), this.customAdder('e.g. “It’s the end of the tax year”', async p => { if (p.kind === 'constraint') { this.ui.toast('That sounds like a requirement. Post it at the mailbox instead.'); return; } await R.addCondition('global', null, { label: p.label, detail: p.detail, axis: p.axis || 'other', value: p.value || 'other', source: 'custom' }); this.ui.renderPlace(); render(); }, 'condition')));
         const overrides = st.groups.map(g => { const e = R.effective(g.id); return e.overridden.length ? `${g.name} keeps its own ${e.overridden.map(c => c.label).join(', ')}` : null; }).filter(Boolean);
         if (overrides.length) body.append(h('p', { class: 'ws-hint' }, overrides.join(' · ')));

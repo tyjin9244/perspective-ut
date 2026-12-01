@@ -8,9 +8,15 @@ export const hooks = { toast() {}, ask: async () => null, progress() {}, tip() {
 const S = () => store.state;
 
 // ------------------------------------------------------------------ conditions
+// Trust is the outermost environment: one switch for the whole village, not a board condition.
+export const LOW_TRUST = { label: 'Low trust', detail: 'Wary of being misled; looks for catches before committing', axis: 'trust', value: 'low' };
+export const lowTrustOn = () => S().global.some(c => c.axis === 'trust' && c.value === 'low');
+export function setLowTrust(on) {
+  S().global = S().global.filter(c => c.axis !== 'trust');
+  if (on) S().global.push({ id: uid('c'), source: 'world', ...LOW_TRUST });
+  store.save('conditions'); afterConditionChange('global', null);
+}
 export const PRESETS = [
-  { label: 'Low trust', detail: 'Wary of being misled; looks for catches before committing', axis: 'trust', value: 'low' },
-  { label: 'High trust', detail: 'Trusts the brand and assumes it acts in their interest', axis: 'trust', value: 'high' },
   { label: 'Time pressure', detail: 'Has about a minute and wants to get the task done', axis: 'time', value: 'pressure' },
   { label: 'Relaxed', detail: 'Browsing with plenty of time', axis: 'time', value: 'relaxed' },
   { label: 'Limited prior knowledge', detail: 'Doesn’t know the domain terms or how products like this usually work', axis: 'knowledge', value: 'low' },
@@ -49,6 +55,7 @@ function conflictIn(list, cond) {
 
 // level: 'global' | 'group' | 'individual'; target: groupId or residentId
 export async function addCondition(level, target, cond) {
+  if (cond.axis === 'trust') { if (cond.value === 'low') setLowTrust(true); hooks.toast('Trust is set for the whole village with the Low trust switch.'); return cond.value === 'low'; }
   const c = { id: uid('c'), source: cond.source || 'preset', ...cond };
   const list = level === 'global' ? S().global : level === 'group' ? store.group(target).conditions : store.resident(target).conditions;
   if (list.some(x => x.label.toLowerCase() === c.label.toLowerCase())) { hooks.toast('That condition is already here.'); return false; }

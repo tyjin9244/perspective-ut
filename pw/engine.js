@@ -276,14 +276,8 @@ export class Game {
     if (this.raining()) this.drawRain(x);
     this.syncBubbles(); this.syncLabels(); this.ui.syncPrompt();
   }
-  // Low trust shows as rain over the whole screen: in a house whose group has it,
-  // and in the village when it's set for the whole world or for the plaza.
-  raining() {
-    if (this.t - (this._rainAt || -9) < 0.5) return this._rain; this._rainAt = this.t;
-    const gid = this.sceneId === 'village' ? 'g_plaza' : this.scene?.group?.id;
-    let on = false; try { on = !!gid && (this.effFor(gid).all || []).some(c => c.axis === 'trust' && c.value === 'low'); } catch (e) {}
-    return (this._rain = on);
-  }
+  // Low trust is the village-wide climate: it rains outside while the switch is on.
+  raining() { return this.sceneId === 'village' && this.S.global.some(c => c.axis === 'trust' && c.value === 'low'); }
   drawRain(x) {
     const W = this.cv.width, H = this.cv.height, sc = this.scale; x.setTransform(1, 0, 0, 1, 0, 0);
     x.fillStyle = 'rgba(40,52,78,0.20)'; x.fillRect(0, 0, W, H);

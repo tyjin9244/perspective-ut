@@ -42,7 +42,9 @@ export class UI {
     this.hud.innerHTML = '';
     this.place = h('div', { class: 'place' }); this.hud.append(this.place);
     const btn = (id, label, key, icon, fn) => h('button', { class: 'hbtn', id, title: `${label} (${key})`, 'aria-label': label, onclick: fn }, h('span', { class: 'ico', html: icon }), h('span', { class: 'hl' }, label), h('kbd', {}, key));
-    this.right = h('div', { class: 'hud-right' },
+    this.trustBtn = h('button', { class: 'hbtn trust-sw', id: 'b-trust', role: 'switch', title: 'Low trust: the whole market is wary (it rains). Applies to every place.', onclick: () => { R.setLowTrust(!R.lowTrustOn()); this.renderTrust(); } },
+      h('span', { class: 'ico', html: ICONS.rain }), h('span', { class: 'hl' }, 'Low trust'), h('span', { class: 'sw' }, h('i')));
+    this.right = h('div', { class: 'hud-right' }, this.trustBtn,
       btn('b-map', 'Map', 'M', ICONS.map, () => this.panels.map()),
       btn('b-notebook', 'Notebook', 'N', ICONS.book, () => this.panels.notebook()),
       btn('b-help', 'Guide', '?', ICONS.help, () => this.panels.help()),
@@ -91,13 +93,14 @@ export class UI {
   locByKey(k) { const e = Object.entries(LOCATIONS).find(([, L]) => L.key === k); if (e) return e[0]; const i = +k - 8; const g = this.S.groups.find(g => g.location === 'lot' + i); return g ? g.location : null; }
   capturing(e, paste) { const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT')) return true; if (this.modalOpen > 0 && !paste) return true; return false; }
 
+  renderTrust() { const on = R.lowTrustOn(); this.trustBtn.classList.toggle('on', on); this.trustBtn.setAttribute('aria-checked', String(on)); this.trustBtn.hidden = this.game?.sceneId !== 'village'; }
   onScene(id, scene) {
-    this.session = null; this.renderStrip(); this.renderPlace();
+    this.session = null; this.renderStrip(); this.renderPlace(); this.renderTrust?.();
     if (id === 'village') this.place.classList.add('village'); else this.place.classList.remove('village');
   }
   onState(reason) {
     if (['designs', 'selected'].includes(reason)) this.renderInventory();
-    if (['conditions', 'groups', 'designs'].includes(reason)) this.renderPlace();
+    if (['conditions', 'groups', 'designs'].includes(reason)) { this.renderPlace(); this.renderTrust(); }
     this.nbCount.textContent = this.S.insights.length || '';
     if (['conditions', 'constraints', 'mail', 'groups', 'baseline'].includes(reason) && this.game) this.game.rebuild();
   }
@@ -404,6 +407,7 @@ export const ICONS = {
   map: '<svg viewBox="0 0 16 16"><path d="M1 3l4-1.5 6 2L15 2v11l-4 1.5-6-2L1 14z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 1.5v11M11 3.5v11" stroke="currentColor" stroke-width="1.5"/></svg>',
   book: '<svg viewBox="0 0 16 16"><path d="M3 1.5h9.5v13H3a1.5 1.5 0 0 1 0-3h9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 5h4" stroke="currentColor" stroke-width="1.5"/></svg>',
   help: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.6-.8 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>',
+  rain: '<svg viewBox="0 0 16 16"><path d="M4.5 9.5a3 3 0 0 1 .4-6 3.6 3.6 0 0 1 6.7 1.1A2.5 2.5 0 0 1 11.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 11.5l-1 2.5M8.5 11.5l-1 2.5M12 11.5l-1 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   gear: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
   plus: '<svg viewBox="0 0 16 16" width="18" height="18"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };

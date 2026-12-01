@@ -1073,3 +1073,12 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 .bubble.thinking { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bubble.thinking .who { width: 100%; margin: 0; }
 .bubble.thinking .txt { display: inline; color: var(--ink-2); }
+
+/* ---- Low trust: one village-wide switch in the HUD ---- */
+.trust-sw { gap: 8px; }
+.trust-sw .sw { position: relative; width: 26px; height: 14px; border-radius: 3px; background: var(--parch-line); flex: none; }
+.trust-sw .sw i { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 2px; background: #fffaf0; transition: left .15s; }
+.trust-sw.on { background: #3e4a63; color: #e6eef8; }
+.trust-sw.on .sw { background: #8fb2d8; }
+.trust-sw.on .sw i { left: 14px; }
+.trust-sw[hidden] { display: none; }

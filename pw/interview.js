@@ -3,16 +3,38 @@ import { store } from './store.js';
 import * as R from './research.js';
 import { h, esc, portraitEl, LOOK_OF, WREN_LOOK, KIND_LABEL } from './ui.js';
 import { typeText } from './engine.js';
+import * as SC from './scenario.js';
 
 // Right-hand conversation column shared by every interview console (residents and Wren).
+// It has two depths: the conversation, and a detail page (e.g. the research behind an answer).
+function splitLead(text) {
+  const t = (text || '').trim(); const m = t.match(/^(.{12,220}?[.!?])\s+(.+)$/s);
+  return m ? [m[1], m[2]] : [t, ''];
+}
 function chatPanel(name, role) {
   const thread = h('div', { class: 'chat-thread', 'aria-live': 'polite' });
   const tail = h('div', { class: 'chat-tail' });
-  const el = h('section', { class: 'iv-chat' }, h('header', { class: 'chat-head' }, h('span', { class: 't-title' }, name), role ? h('span', { class: 't-meta' }, role) : null), thread, tail);
-  const msg = (who, text, cls = '', extra = null) => h('div', { class: 'msg ' + cls }, h('div', { class: 'msg-who' }, who, extra), h('p', { class: 'msg-text' }, text));
-  const pending = () => h('div', { class: 'msg them pending' }, h('div', { class: 'msg-who' }, name), h('p', { class: 'msg-text' }, h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  const convo = h('div', { class: 'chat-view' }, thread, tail);
+  const detailBody = h('div', { class: 'chat-detail-body' });
+  const detailTitle = h('span', { class: 't-title' });
+  const detail = h('div', { class: 'chat-view chat-detail', hidden: true }, h('div', { class: 'chat-detail-head' }, h('button', { class: 'lnk back', onclick: () => api.back() }, '← Back to the conversation'), detailTitle), detailBody);
+  const el = h('section', { class: 'iv-chat' }, h('header', { class: 'chat-head' }, h('span', { class: 't-title' }, name), role ? h('span', { class: 't-meta' }, role) : null), convo, detail);
+  // An answer reads as a lead sentence, then the rest.
+  const msg = (who, text, cls = '', extra = null) => {
+    const them = /\bthem\b/.test(cls) && !/error/.test(cls);
+    const [lead, rest] = them ? splitLead(text) : [text, ''];
+    return h('div', { class: 'msg ' + cls }, h('div', { class: 'msg-who' }, who, extra),
+      h('div', { class: 'msg-text' }, them ? h('p', { class: 'msg-lead' }, lead) : h('p', {}, lead), rest ? h('p', { class: 'msg-rest' }, rest) : null));
+  };
+  const typeInto = (node, text, cps) => { const [lead, rest] = splitLead(text); const l = node.querySelector('.msg-lead'), r = node.querySelector('.msg-rest');
+    if (!l) return; l.textContent = ''; if (r) r.textContent = ''; typeText(l, lead, cps); if (r) setTimeout(() => typeText(r, rest, cps), Math.min(2500, lead.length / cps * 1000)); };
+  const pending = () => h('div', { class: 'msg them pending' }, h('div', { class: 'msg-who' }, name), h('div', { class: 'msg-text' }, h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
   const toEnd = () => requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
-  return { el, thread, tail, msg, pending, toEnd };
+  const api = { el, thread, tail, msg, pending, toEnd, typeInto,
+    open(title, nodes) { detailTitle.textContent = title; detailBody.innerHTML = ''; detailBody.append(...nodes); convo.hidden = true; detail.hidden = false; detailBody.scrollTop = 0; },
+    back() { detail.hidden = true; convo.hidden = false; },
+    get inDetail() { return !detail.hidden; } };
+  return api;
 }
 
 const OPENERS = ['What is this screen telling you?', 'What would you do first here?', 'Is anything here unclear to you?', 'What does this number mean to you?'];
@@ -53,7 +75,7 @@ export class Interview {
         condList('World', eff.global, 'world'), condList('Here', eff.group, ''), condList('Personal', eff.individual, 'ind'),
         !eff.all.length ? h('span', { class: 't-small' }, 'No special conditions') : null,
         eff.constraints.length ? h('div', { class: 'cond-line' }, h('span', { class: 't-label' }, 'Requirements'), eff.constraints.map(c => h('span', { class: 'chip req', title: c.description }, c.title))) : null),
-      h('p', { class: 't-fine' }, 'AI participant. Treat answers as hypotheses.'));
+      null);
 
     // design canvas — point at anything
     const stage = h('div', { class: 'iv-stage' });
@@ -105,32 +127,41 @@ export class Interview {
     const notable = h('div', { class: 'dl-notable' });
     const why = h('div', { class: 'dl-why' });
     const evById = Object.fromEntries(((exp.retrieval && exp.retrieval.entries) || []).map(e => [e.id, e]));
-    // Progressive disclosure: the research behind an answer stays folded until asked for.
+    // The research behind an answer is its own page in the conversation column.
     const renderWhy = g => {
       why.innerHTML = ''; if (!g) return;
       const ids = (g.ids || []).filter(id => evById[id]);
       if (!ids.length && !g.note) return;
-      why.append(h('details', {}, h('summary', {}, ids.length ? `Why might ${r.name} say this? · ${ids.length} source${ids.length > 1 ? 's' : ''}` : `Why might ${r.name} say this?`),
-        g.note ? h('p', { class: 't-small why-note' }, g.note) : null,
+      const title = `Why might ${r.name} say this?`;
+      why.append(h('button', { class: 'why-link', onclick: () => chat.open(title, [
+        g.note ? h('p', { class: 't-body why-note' }, g.note) : null,
         ...ids.map(id => { const e = evById[id]; const src = e.source || {};
-          return h('div', { class: 'why-ev' }, h('span', { class: 'chip ' + (e.kind === 'behavior' ? 'obs' : 'hyp') }, e.kind === 'behavior' ? 'Observed' : e.kind === 'principle' ? 'Principle' : 'Project UT'),
-            h('div', {}, h('p', { class: 't-small' }, e.behavior || e.title), e.quote ? h('p', { class: 'why-q' }, '“' + e.quote + '”') : null,
-              h('p', { class: 't-fine' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.publisher) : (src.title || ''), src.publisher && src.url ? ' · ' + src.publisher : ''))); })));
+          return h('article', { class: 'why-ev' }, h('span', { class: 't-label' }, e.kind === 'behavior' ? 'Observed behaviour' : e.kind === 'principle' ? 'Research principle' : 'Project UT'),
+            h('p', { class: 't-body' }, e.behavior || e.title), e.quote ? h('blockquote', { class: 'why-q' }, '“' + e.quote + '”') : null,
+            h('p', { class: 't-meta' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.publisher) : (src.title || ''), src.publisher && src.url ? ' · ' + src.publisher : '')); }),
+        h('p', { class: 't-fine' }, 'Research shapes how residents reason. It does not make their answers real data.')].filter(Boolean)) }, title, h('span', { class: 'arr' }, '→')));
     };
     const input = h('input', { type: 'text', class: 'dl-input', placeholder: `Ask ${r.name} a question`, 'aria-label': 'Your question' });
     const askBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Ask');
     const form = h('form', { class: 'dl-form', onsubmit: e => { e.preventDefault(); ask(input.value.trim()); } }, input, askBtn);
-    const saveBtn = h('button', { class: 'btn ghost sm', onclick: () => saveInsight() }, h('span', { class: 'dot' }), 'Save insight');
-    const anotherBtn = h('button', { class: 'btn ghost sm', onclick: () => showAnother() }, 'Show another design');
+    const saveBtn = h('button', { class: 'lnk', onclick: () => saveInsight() }, 'Save insight');
+    const anotherBtn = h('button', { class: 'lnk', onclick: () => showAnother() }, 'Show another design');
     chat.tail.append(notable, why, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn));
     const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
     w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, canvasCol, chat.el)));
     renderStage(); renderRegion();
 
+    // Suggested questions never repeat one already asked; sample designs suggest only questions with a recorded answer.
+    const asked = () => conv().filter(m => m.role === 'designer').map(m => m.text.trim().toLowerCase().replace(/[?.!\s]+$/, ''));
+    const fresh = list => { const done = new Set(asked()); const seen = new Set(); return (list || []).filter(q => { const k = q.trim().toLowerCase().replace(/[?.!\s]+$/, ''); if (done.has(k) || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3); };
+    const sampleFile = exp.scripted && store.design(exp.designIds[exp.designIds.length - 1])?.sample;
+    const suggest = (list, context) => sampleFile ? SC.questionsFor(sampleFile, r, conv().filter(m => m.role === 'designer').map(m => m.text), context) : fresh(list);
+
     // The thread is the whole conversation: first impression, then every question and answer.
+    const firstLook = rx && !rx.error ? rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : '') : '';
     const renderThread = () => {
       chat.thread.innerHTML = '';
-      if (rx && !rx.error) chat.thread.append(chat.msg(r.name, rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : ''), 'them', h('span', { class: 't-meta' }, 'First look')));
+      if (firstLook) chat.thread.append(chat.msg(r.name, firstLook, 'them', h('span', { class: 't-meta' }, 'First look')));
       conv().forEach(m => chat.thread.append(m.role === 'designer'
         ? chat.msg('You', m.text, 'you', m.region ? h('span', { class: 'chip sm' }, '↗ ' + m.region.label) : null)
         : chat.msg(r.name, m.text, 'them')));
@@ -139,33 +170,33 @@ export class Interview {
     };
     const setTail = (sugg, note, grounding) => {
       renderWhy(grounding);
-      follow.innerHTML = ''; (sugg || []).forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q)));
+      follow.innerHTML = ''; if (sugg && sugg.length) follow.append(h('span', { class: 't-label' }, 'Ask next'), h('div', { class: 'fq-row' }, sugg.map(q => h('button', { class: 'fq', onclick: () => ask(q) }, q))));
       notable.innerHTML = ''; note = (note || '').replace(/^\s*\(?out of character\)?\s*[:\-–]\s*/i, ''); if (note) notable.append(h('span', { class: 't-label' }, 'Worth noting'), h('p', { class: 't-small', title: 'Click to expand', onclick: e => e.currentTarget.classList.toggle('open') }, note), h('button', { class: 'lnk', onclick: () => saveInsight(note) }, 'Save as insight'));
     };
     const last = conv().filter(m => m.role === 'resident').slice(-1)[0];
     const firstGrounding = rx && rx.evidence_used && rx.evidence_used.length ? { ids: rx.evidence_used.map(u => u.id), note: rx.evidence_used.map(u => u.how).filter(Boolean).join(' ') } : null;
     renderThread();
-    if (last) setTail(OPENERS.slice(0, 3), last.notable, last.grounding);
-    else setTail(rx && !rx.error ? OPENERS.slice(0, 3) : ['Tell me about the last time you did something like this.', 'What matters most to you in a product like this?'], null, firstGrounding);
+    if (last) setTail(suggest(OPENERS, last.text), last.notable, last.grounding);
+    else setTail(suggest(rx && !rx.error ? OPENERS : ['Tell me about the last time you did something like this.', 'What matters most to you in a product like this?'], firstLook), null, firstGrounding);
 
     const ask = async q => {
-      if (!q || busy) return; busy = true; askBtn.disabled = true; input.value = '';
+      if (!q || busy) return; busy = true; askBtn.disabled = true; input.value = ''; chat.back();
       chat.thread.append(chat.msg('You', q, 'you', region ? h('span', { class: 'chip sm' }, '↗ ' + region.label) : null), chat.pending()); chat.toEnd();
       follow.innerHTML = ''; notable.innerHTML = ''; why.innerHTML = '';
       try {
         const out = await R.interview(exp.id, residentId, q, region);
         setMood(out.mood); renderThread();
-        const lastText = chat.thread.lastElementChild?.querySelector('.msg-text');
-        if (lastText && !this.S.settings.reducedMotion) { lastText.textContent = ''; typeText(lastText, out.reply, 70); }
-        setTail(out.followups, out.notable, out.grounding); flashRegions(out.referenced_region_ids);
+        const lastNode = chat.thread.lastElementChild;
+        if (lastNode && !this.S.settings.reducedMotion) chat.typeInto(lastNode, out.reply, 70);
+        setTail(sampleFile ? out.followups : suggest(out.followups, out.reply), out.notable, out.grounding); flashRegions(out.referenced_region_ids);
       } catch (e) { chat.thread.querySelector('.pending')?.remove(); chat.thread.append(chat.msg(r.name, e.message, 'them error')); setTail([q]); }
       chat.toEnd(); busy = false; askBtn.disabled = false; if (!multi) input.focus();
     };
     const saveInsight = async (focus) => {
-      saveBtn.disabled = true; saveBtn.lastChild.textContent = 'Synthesizing…';
+      saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
       try { const ins = await R.makeInsight({ expId: exp.id, residentId, focus, region }); this.ui.flyToNotebook(saveBtn.getBoundingClientRect(), ins.title); this.ui.toast('Saved to notebook: ' + ins.title); }
       catch (e) { this.ui.toast(e.message, 'error'); }
-      saveBtn.disabled = false; saveBtn.lastChild.textContent = 'Save insight';
+      saveBtn.disabled = false; saveBtn.textContent = 'Save insight';
     };
     const showAnother = async () => {
       const pick = await this.ui.panels.pickDesign('Show another design to ' + r.name, exp.designIds);
@@ -174,7 +205,7 @@ export class Interview {
       this.ui.show(exp.groupId, [residentId], [pick]).then(() => { const ne = this.ui.session?.exp; if (ne) this.open(ne.id, residentId); });
     };
     if (!multi) setTimeout(() => input.focus(), 50);
-    { const close0 = w._close; w._close = () => { offKeys(); close0(); }; }
+    { const close0 = w._close; w._close = () => { if (chat.inDetail) return chat.back(); offKeys(); close0(); }; }
   }
 
   // ------------------------------------------------------------------ mentor
@@ -208,7 +239,11 @@ export class Interview {
     const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge green' }, 'Design review'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
     w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, h('section', { class: 'iv-canvas mentor-col' }, desk, out), chat.el)));
     const QUICK = ['What am I missing?', 'Do my findings contradict each other?', 'How do the requirements change my options?', 'What should I test next?'];
-    const setFollow = () => { follow.innerHTML = ''; QUICK.forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q))); };
+    const setFollow = () => {
+      const done = new Set(st.mentor.history.filter(m => m.role === 'designer').map(m => m.text.trim().toLowerCase()));
+      const left = QUICK.filter(q => !done.has(q.toLowerCase())); follow.innerHTML = '';
+      if (left.length) follow.append(h('span', { class: 't-label' }, 'Ask next'), h('div', { class: 'fq-row' }, left.map(q => h('button', { class: 'fq', onclick: () => ask(q) }, q))));
+    };
     const opening = st.experiments.some(e => e.status === 'done') ? 'Sit down. Tell me what you think you learned, and I’ll tell you what I’d doubt.' : 'Before we talk, go and watch some people use your design. Come back with what surprised you.';
     const renderThread = () => {
       chat.thread.innerHTML = '';
@@ -244,8 +279,8 @@ export class Interview {
       setMood('curious');
       try {
         const d = await R.askMentor(q, sel); setMood(d.contradictions?.length ? 'skeptical' : 'confident');
-        renderThread(); const lastText = chat.thread.lastElementChild?.querySelector('.msg-text');
-        if (lastText && !st.settings.reducedMotion) { lastText.textContent = ''; typeText(lastText, d.reply, 90); }
+        renderThread(); const lastNode = chat.thread.lastElementChild;
+        if (lastNode && !st.settings.reducedMotion) chat.typeInto(lastNode, d.reply, 90);
         renderOut(d);
       } catch (e) { setMood('worried'); chat.thread.querySelector('.pending')?.remove(); chat.thread.append(chat.msg('Wren', e.message, 'them error')); }
       setFollow(); chat.toEnd(); busy = false; askBtn.disabled = false;

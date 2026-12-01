@@ -886,3 +886,78 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 .iv-canvas-top .tab { min-width: 0; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; }
 .iv-canvas-top:has(.iv-tabs .tab) .hint { display: none; }
 .iv-frame img { max-height: calc(100vh - 32px - 34px - 10px - 48px - 32px - 10px); }
+
+/* ---- interview console, round 3: narrower design column, fewer strokes, clear hierarchy ---- */
+.iv-main { grid-template-columns: 240px minmax(340px, 520px) minmax(420px, 1fr); }
+@media (max-width: 1100px) { .iv-main { grid-template-columns: 210px minmax(300px, 420px) minmax(360px, 1fr); } }
+@media (max-width: 900px) { .iv-main { grid-template-columns: 1fr; } }
+.iv-stage { padding: 14px; }
+/* messages: filled, no outlines; the answer leads with one sentence */
+.msg { max-width: 94%; gap: 6px; }
+.msg-text { padding: 0; border: 0 !important; background: none !important; }
+.msg-text p { margin: 0; }
+.msg.them .msg-text { padding: 12px 14px 13px; background: var(--parch-2) !important; border-left: 3px solid var(--wood-l) !important; border-radius: 0 3px 3px 0; display: flex; flex-direction: column; gap: 6px; }
+.msg-lead { font: 600 15px/1.45 var(--sans); color: var(--ink); }
+.msg-rest { font: var(--t-body); color: var(--ink-2); }
+.msg.you .msg-text { padding: 9px 13px; background: var(--ink) !important; color: var(--paper); border-radius: 3px; font: var(--t-body); }
+.msg.error .msg-text { background: var(--accent-soft) !important; border-left-color: var(--accent) !important; color: var(--accent-d); }
+.msg.pending .msg-text { padding: 12px 14px; background: var(--parch-2) !important; }
+/* tail: one strong element (the input), everything else quiet */
+.chat-tail { background: #fffaf0; gap: 12px; }
+.chat-tail .dl-follow { display: flex; flex-direction: column; gap: 6px; overflow: visible; flex-wrap: nowrap; padding: 0; }
+.fq-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chat-tail .fq { flex: none; white-space: nowrap; border: 0; background: var(--parch); padding: 7px 12px; border-radius: 3px; font: var(--t-small); color: var(--ink); }
+.chat-tail .fq::before { content: ''; }
+.chat-tail .fq:hover { background: var(--parch-line); }
+.chat-tail .dl-notable:not(:empty) { border: 0; background: var(--research-soft); padding: 10px 12px; }
+.chat-tail .dl-input { border: 2px solid var(--wood-d); background: #fff; }
+.chat-tail .dl-acts { gap: 16px; }
+.chat-tail .dl-acts .lnk { color: var(--ink-2); }
+.why-link { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; padding: 2px 0; font: var(--t-label); font-size: 12.5px; color: var(--accent-d); text-align: left; }
+.why-link .arr { font-family: var(--sans); }
+.why-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* detail page inside the conversation column */
+.chat-view { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.chat-view[hidden] { display: none; }
+.chat-detail-head { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-bottom: 2px solid var(--parch-line); }
+.chat-detail-head .back { align-self: flex-start; color: var(--ink-2); }
+.chat-detail-body { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.why-ev { display: flex; flex-direction: column; gap: 6px; background: var(--parch-2); border: 0; border-left: 3px solid var(--research); border-radius: 0 3px 3px 0; padding: 12px 14px; }
+.why-ev .t-label { color: var(--research); }
+.why-q { margin: 0; padding-left: 10px; border-left: 2px solid var(--parch-line); font: italic 400 13.5px/1.5 var(--sans); color: var(--ink-2); }
+.why-note { color: var(--ink-2); }
+
+/* ---- Research notebook: headline, source, implication; open for the reasoning ---- */
+.notebook .sh-body { background: var(--parch); }
+.nb { gap: 10px; }
+.nb-bar { background: var(--parch); top: -16px; padding: 4px 0 12px; gap: 12px; border-bottom: 2px solid var(--parch-line); margin-bottom: 4px; }
+.nb-tabs { display: flex; gap: 2px; background: var(--parch-2); padding: 3px; border-radius: 3px; }
+.nb-tab { border: 0; background: none; padding: 6px 12px; border-radius: 2px; font: var(--t-title); font-size: 13px; color: var(--ink-3); }
+.nb-tab.on { background: var(--wood-d); color: var(--parch-2); }
+.nb-export { display: flex; gap: 16px; }
+.nb-export .lnk { color: var(--ink-2); }
+.ins { background: var(--parch-2); border: 0; border-radius: 3px; transition: box-shadow .15s; }
+.ins:hover { box-shadow: inset 0 0 0 2px var(--parch-line); }
+.ins[open] { background: #fffaf0; box-shadow: inset 0 0 0 2px var(--wood-l); }
+.ins summary { align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.ins .star { margin-top: 1px; }
+.ins-h { gap: 4px; min-width: 0; }
+.ins-title { font: 600 15px/1.4 var(--sans); color: var(--ink); }
+.ins-impl { font: var(--t-small); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ins[open] .ins-impl { display: none; }
+.ins-tag { flex: none; font: var(--t-label); color: var(--assume); background: var(--assume-soft); padding: 4px 7px; border-radius: 3px; }
+.ins-body { display: flex; flex-direction: column; gap: 16px; padding: 0 16px 16px 46px; }
+.nb-key { display: flex; flex-direction: column; gap: 6px; background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 12px 14px; border-radius: 0 3px 3px 0; }
+.nb-key .t-label { color: var(--accent-d); }
+.ins-key { margin: 0; font: 600 15px/1.5 var(--sans); color: var(--ink); outline: none; }
+.nb-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.nb-group { display: flex; flex-direction: column; gap: 10px; }
+.nb-group h4 { margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--parch-line); }
+.nb-fld { display: flex; flex-direction: column; gap: 3px; }
+.nb-fld p { outline: none; border-radius: 2px; }
+.nb-fld p:focus, .ins-key:focus { background: #fff; box-shadow: 0 0 0 2px var(--parch-line); }
+.ins-acts { gap: 16px; padding-top: 4px; border-top: 2px solid var(--parch-line); padding-top: 12px; }
+@media (max-width: 760px) { .nb-groups { grid-template-columns: 1fr; } .ins-body { padding-left: 16px; } }
+.ins-key { font: 500 14.5px/1.6 var(--sans); }
+.nb-fld .t-label { font-size: 12px; color: var(--ink-2); }
+.nb-fld .t-body { color: var(--ink); }

@@ -364,15 +364,29 @@ export class Panels {
     const FIELDS = [['observation', 'Observation'], ['evidence', 'Evidence'], ['interpretation', 'Interpretation'], ['assumption', 'Assumption challenged'], ['alternative', 'Alternative explanation'], ['implication', 'Design implication'], ['conditions', 'Applies when'], ['constraints', 'Constraints'], ['next_experiment', 'Next experiment'], ['validation', 'Still unverified']];
     const render = () => { body.innerHTML = '';
       const list = st.insights.filter(i => filter === 'all' || (filter === 'starred' ? i.starred : i.designId === filter));
-      body.append(h('div', { class: 'nb-bar' }, h('div', { class: 'seg' }, [['all', 'All'], ['starred', '★ Starred'], ['evidence', 'Research behind it']].map(([k, l]) => h('button', { class: filter === k ? 'on' : '', onclick: () => { filter = k; render(); } }, l))),
-        (() => { const s = h('select', { class: 'mini' }, h('option', { value: '' }, 'By design…'), [...new Set(st.insights.map(i => i.designId))].map(id => h('option', { value: id, selected: filter === id }, st.insights.find(i => i.designId === id)?.designName))); s.onchange = () => { filter = s.value || 'all'; render(); }; return s; })(),
-        h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => copyMd() }, 'Copy as Markdown'), h('button', { class: 'btn ghost sm', onclick: () => downloadMd() }, 'Download .md'), h('button', { class: 'btn ghost sm', onclick: () => this.archive('reports') }, 'Full UT report')));
+      body.append(h('div', { class: 'nb-bar' },
+        h('div', { class: 'nb-tabs' }, [['all', 'All'], ['starred', 'Starred'], ['evidence', 'Research behind it']].map(([k, l]) => h('button', { class: 'nb-tab' + (filter === k ? ' on' : ''), onclick: () => { filter = k; render(); } }, l))),
+        (() => { const s = h('select', { class: 'mini' }, h('option', { value: '' }, 'All designs'), [...new Set(st.insights.map(i => i.designId))].map(id => h('option', { value: id, selected: filter === id }, st.insights.find(i => i.designId === id)?.designName))); s.onchange = () => { filter = s.value || 'all'; render(); }; return s; })(),
+        h('span', { class: 'grow' }),
+        h('div', { class: 'nb-export' }, h('button', { class: 'lnk', onclick: () => copyMd() }, 'Copy Markdown'), h('button', { class: 'lnk', onclick: () => downloadMd() }, 'Download .md'), h('button', { class: 'lnk', onclick: () => this.archive('reports') }, 'Full UT report'))));
       if (filter === 'evidence') return this.nbEvidence(body);
-      if (!list.length) { body.append(h('div', { class: 'empty big' }, h('p', {}, st.insights.length ? 'Nothing matches this filter.' : 'No insights yet. Interview a resident and save what changes your judgment.'))); return; }
+      if (!list.length) { body.append(h('div', { class: 'empty big' }, h('p', { class: 't-body' }, st.insights.length ? 'Nothing matches this filter.' : 'No insights yet. Interview a resident and save what changes your judgment.'))); return; }
+      // one insight = headline, where it came from, the implication; open it for the reasoning
+      const GROUPS = [['What we saw', ['observation', 'evidence']], ['Why', ['interpretation', 'assumption', 'alternative']], ['Scope', ['conditions', 'constraints']], ['Next', ['next_experiment', 'validation']]];
+      const LABEL = Object.fromEntries(FIELDS);
+      const field = (i, k) => { const p = h('p', { class: 't-body', contenteditable: 'true', spellcheck: 'false' }, i[k] || ''); p.onblur = () => { i[k] = p.textContent; store.save('insights'); }; return h('div', { class: 'nb-fld' }, h('span', { class: 't-label' }, LABEL[k]), p); };
       list.forEach(i => {
-        const card = h('details', { class: 'ins' }, h('summary', {}, h('button', { class: 'star' + (i.starred ? ' on' : ''), title: 'Star', onclick: e => { e.preventDefault(); i.starred = !i.starred; store.save('insights'); render(); } }, i.starred ? '★' : '☆'),
-          h('div', { class: 'ins-h' }, h('b', {}, i.title), h('span', { class: 'muted' }, [i.designName, i.groupName, i.residentName].filter(Boolean).join(' · '), ' · ', fmt(i.ts))), h('span', { class: 'chip hyp' }, 'synthetic · unvalidated')),
-          h('div', { class: 'ins-body' }, i.region ? h('p', { class: 'muted' }, '↗ About: ' + i.region.label) : null, ...FIELDS.map(([k, l]) => { const p = h('p', { contenteditable: 'true', spellcheck: 'false' }, i[k] || ''); p.onblur = () => { i[k] = p.textContent; store.save('insights'); }; return h('div', { class: 'fld' + (k === 'implication' ? ' key' : '') }, h('span', {}, l), p); }),
+        const groups = GROUPS.map(([g, keys]) => { const ks = keys.filter(k => (i[k] || '').trim()); return ks.length ? h('section', { class: 'nb-group' }, h('h4', { class: 't-title' }, g), ...ks.map(k => field(i, k))) : null; }).filter(Boolean);
+        const card = h('details', { class: 'ins' }, h('summary', {},
+            h('button', { class: 'star' + (i.starred ? ' on' : ''), title: i.starred ? 'Unstar' : 'Star', 'aria-label': 'Star', onclick: e => { e.preventDefault(); i.starred = !i.starred; store.save('insights'); render(); } }, i.starred ? '★' : '☆'),
+            h('div', { class: 'ins-h' }, h('span', { class: 'ins-title' }, i.title),
+              h('span', { class: 't-meta' }, [i.designName, i.groupName, i.residentName, fmt(i.ts)].filter(Boolean).join(' · ')),
+              i.implication ? h('span', { class: 'ins-impl' }, i.implication) : null),
+            h('span', { class: 'ins-tag' }, 'Unvalidated')),
+          h('div', { class: 'ins-body' },
+            i.region ? h('p', { class: 't-meta' }, '↗ About: ' + i.region.label) : null,
+            i.implication ? h('div', { class: 'nb-key' }, h('span', { class: 't-label' }, 'Design implication'), (() => { const p = h('p', { class: 'ins-key', contenteditable: 'true', spellcheck: 'false' }, i.implication); p.onblur = () => { i.implication = p.textContent; store.save('insights'); }; return p; })()) : null,
+            h('div', { class: 'nb-groups' }, ...groups),
             h('div', { class: 'ins-acts' }, h('button', { class: 'lnk', onclick: () => this.archive('timeline', { exp: i.experimentIds[0] }) }, 'Open the experiment'), h('button', { class: 'lnk danger', onclick: () => { st.insights = st.insights.filter(x => x !== i); store.save('insights'); render(); } }, 'Delete'))));
         body.append(card);
       });

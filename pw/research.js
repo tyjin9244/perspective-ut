@@ -265,7 +265,7 @@ export async function interview(expId, residentId, question, region) {
   const main = store.design(exp.designIds[exp.designIds.length - 1]);
   const sampleFile = exp.scripted && main?.sample;
   if ((exp.scripted || exp.kind === 'chat') && await SC.load()) {
-    const ans = SC.interviewAnswer(sampleFile || SC.fileOf(S().selected[0]) || 'v2.png', r, question, region);
+    const ans = SC.interviewAnswer(sampleFile || SC.fileOf(S().selected[0]) || 'v2.png', r, question, region, conv.filter(m => m.role === 'designer').map(m => m.text));
     if (ans) {
       await SC.pause(900);
       const out = { reply: ans.reply, mood: ans.mood, followups: ans.followups, notable: ans.notable, grounding: ans.grounding, referenced_region_ids: ans.referenced_region_ids || [], scripted: true, matched: ans.matched };

@@ -293,10 +293,10 @@ export class UI {
       return;
     }
     const exp = s.exp;
-    const head = h('div', { class: 'st-head' }, h('b', {}, `${KIND_LABEL[exp.kind]} · ${exp.designNames.join(' vs ')}`), h('span', { class: 'muted' }, 'Click someone to interview them'),
-      h('span', { class: 'grow' }),
-      h('button', { class: 'lnk', onclick: () => this.panels.archive('perspectives', { design: exp.designIds[exp.designIds.length - 1] }) }, 'Compare realities'),
-      h('button', { class: 'lnk', onclick: () => this.panels.archive('timeline', { exp: exp.id }) }, 'Record'),
+    const head = h('div', { class: 'st-head' }, h('b', {}, `${KIND_LABEL[exp.kind]} · ${exp.designNames.join(' vs ')}`), h('span', { class: 'grow' }),
+      // one way into the results: side by side once the design has been shown in 2+ places, otherwise this run's record
+      h('button', { class: 'lnk', onclick: () => { const dId = exp.designIds[exp.designIds.length - 1]; const places = new Set(this.S.experiments.filter(e => e.status === 'done' && e.designIds.includes(dId)).map(e => e.groupId));
+        if (places.size >= 2) this.panels.archive('perspectives', { design: dId }); else this.panels.archive('timeline', { exp: exp.id }); } }, 'See results'),
       h('button', { class: 'x', 'aria-label': 'Close', onclick: () => { this.session = null; this.renderStrip(); this.game.clearBubbles(); this.game.release(s.gid); } }, '×'));
     el.append(head);
     const row = h('div', { class: 'st-row' });
@@ -354,7 +354,8 @@ export class UI {
     if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records · Enter' } : null; }
     const res = near(g.residentEnts()); if (!res) return null;
     const ran = done.some(e => e.groupId === res.gid);
-    const label = !st.designs.length ? 'Add a design with +' : !st.selected.length ? 'Pick a design below' : ran ? `Click ${res.name} to interview` : `Stand by ${res.name} · H to show everyone`;
+    if (ran) return null;
+    const label = !st.designs.length ? 'Add a design with +' : !st.selected.length ? 'Pick a design below' : `Stand by ${res.name} · H to show everyone`;
     return { x: res.x, y: res.y + 12, label };
   }
   tip(text) {

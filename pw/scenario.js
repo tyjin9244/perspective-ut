@@ -47,13 +47,20 @@ function score(a, b) {
   const A = [...toks(a)].filter(w => !STOP.has(w)), B = toks(b);
   if (!A.length) return 0; return A.filter(w => B.has(w)).length / A.length;
 }
-export function interviewAnswer(file, r, question, region) {
+const norm = q => (q || '').trim().toLowerCase().replace(/[?.!\s]+$/, '');
+// Recorded questions this person can still answer, minus the ones already asked, best fit to `context` first.
+export function questionsFor(file, r, asked = [], context = '', n = 3) {
+  const list = data?.interviews?.[file]?.[baseId(r)] || []; const done = new Set(asked.map(norm));
+  return list.filter(x => !done.has(norm(x.q))).map(x => ({ q: x.q, s: score(context || x.q, x.q + ' ' + x.reply) })).sort((a, b) => b.s - a.s).slice(0, n).map(x => x.q);
+}
+export function interviewAnswer(file, r, question, region, asked = []) {
   const list = data?.interviews?.[file]?.[baseId(r)]; if (!list || !list.length) return null;
   const q = question + ' ' + (region?.label || '');
-  const exact = list.find(x => x.q.toLowerCase() === question.trim().toLowerCase());
+  const exact = list.find(x => norm(x.q) === norm(question));
   const best = exact || list.map(x => ({ x, s: score(q, x.q + ' ' + x.reply) })).sort((a, b) => b.s - a.s)[0].x;
-  const asked = list.map(x => x.q).filter(x => x !== best.q);
-  return { ...best, followups: asked.slice(0, 3), scripted: true, matched: best.q };
+  // next questions follow from this answer and never repeat what was asked
+  const followups = questionsFor(file, r, [...asked, question, best.q], best.reply);
+  return { ...best, followups, scripted: true, matched: best.q };
 }
 export const insightFor = (file, gid) => data?.insights?.[file]?.[gid] || null;
 export function mentorAnswer(question) {

@@ -505,3 +505,120 @@ export function furniture(kind, opt = {}) {
   }
   return outline(c);
 }
+
+// ------------------------------------------------------- painted terrain
+// The village ground is painted per pixel rather than tile by tile: value noise
+// picks the shade, a 4x4 Bayer matrix dithers between shades (classic pixel-art
+// texture), and the borders between grass and paths are jittered so they read
+// as worn edges instead of grid lines.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+function makeNoise(seed) {
+  const r = rng(seed); const N = 256; const perm = new Uint8Array(N * 2); const vals = new Float32Array(N);
+  for (let i = 0; i < N; i++) { perm[i] = i; vals[i] = r(); }
+  for (let i = N - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  for (let i = 0; i < N; i++) perm[N + i] = perm[i];
+  const lat = (x, y) => vals[perm[(perm[x & 255] + y) & 511]];
+  const sm = t => t * t * (3 - 2 * t);
+  const n = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
+    const a = lat(xi, yi), b = lat(xi + 1, yi), c = lat(xi, yi + 1), d = lat(xi + 1, yi + 1);
+    return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf; };
+  return (x, y, s) => n(x / s, y / s);
+}
+const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const ramp = cols => cols.map(rgb);
+// pick a colour from a ramp at position v (0..1) with ordered dithering
+function dith(rmp, v, X, Y) { const f = Math.max(0, Math.min(0.999, v)) * (rmp.length - 1); const i = Math.floor(f); return rmp[Math.min(rmp.length - 1, i + (f - i > BAYER[(Y & 3) * 4 + (X & 3)] ? 1 : 0))]; }
+
+export const TERRAIN = {
+  grass: ramp(['#3f6a35', '#4d7c3b', '#5b8c42', '#6c9c4a', '#82b056']),
+  path: ramp(['#b4946a', '#c6a87c', '#d5bb8f', '#e1cba3']),
+  stone: ramp(['#9a949a', '#b0a9a8', '#c4bdb4', '#d6cfc4']),
+  water: ramp(['#2f6688', '#3a7a9c', '#4b90ad', '#64a9c0']),
+  dirt: ramp(['#8a6844', '#a07b52', '#b48d61', '#c49f72']),
+};
+
+// Painting is ~200 ms, so the base is cached per layout; callers get a fresh copy to draw on.
+const _groundCache = new Map();
+export function paintGround(kind, W, H, seed = 42, opts = {}) {
+  const key = [W, H, seed, JSON.stringify(opts.ponds || []), kind.join('')].join('|');
+  let base = _groundCache.get(key);
+  if (!base) { base = _paintGround(kind, W, H, seed, opts); if (_groundCache.size > 6) _groundCache.clear(); _groundCache.set(key, base); }
+  const c = canvas(base.width, base.height); c.getContext('2d').drawImage(base, 0, 0); return c;
+}
+function _paintGround(kind, W, H, seed, opts) {
+  const c = canvas(W * T, H * T); const x = c.getContext('2d'); const PW = W * T, PH = H * T;
+  const img = x.createImageData(PW, PH); const d = img.data; const noise = makeNoise(seed); const n2 = makeNoise(seed + 9);
+  const CODES = ['grass', 'path', 'stone', 'water', 'dirt']; const CI = Object.fromEntries(CODES.map((k, i) => [k, i]));
+  const tileAt = (px, py) => { const tx = Math.floor(px / T), ty = Math.floor(py / T); if (tx < 0 || ty < 0 || tx >= W || ty >= H) return 'grass'; return kind[ty * W + tx]; };
+  const soft = k => k === 'grass' || k === 'path' || k === 'dirt';
+  const ponds = opts.ponds || [];
+  // 1) per-pixel kind: worn, jittered borders between soft ground; ponds as noisy ovals
+  const km = new Uint8Array(PW * PH);
+  for (let Y = 0; Y < PH; Y++) for (let X = 0; X < PW; X++) {
+    let k = tileAt(X, Y);
+    if (soft(k)) { const jx = (noise(X, Y, 3) - 0.5) * 5, jy = (n2(X, Y, 3) - 0.5) * 5; const kJ = tileAt(X + jx, Y + jy); if (soft(kJ)) k = kJ; }
+    for (const p of ponds) { const dx = (X - p.cx) / p.rx, dy = (Y - p.cy) / p.ry; const r = Math.sqrt(dx * dx + dy * dy) + (noise(X, Y, 9) - 0.5) * 0.12;
+      if (r < 1) k = 'water'; else if (k === 'water') k = 'grass'; }
+    km[Y * PW + X] = CI[k];
+  }
+  const kAt = (px, py) => (px < 0 || py < 0 || px >= PW || py >= PH) ? 0 : km[py * PW + px];
+  const near = (px, py, k, maxd) => { const ci = CI[k]; for (let r = 1; r <= maxd; r++) { if (kAt(px + r, py) === ci || kAt(px - r, py) === ci || kAt(px, py + r) === ci || kAt(px, py - r) === ci) return r; } return 99; };
+  const stoneOf = (px, py) => { const row = Math.floor(py / 7); const off = (row * 5) % 11; const w = 9 + ((row * 3) % 4); const col = Math.floor((px + off) / w);
+    const lx = (px + off) - col * w, ly = py - row * 7; return { id: row * 131 + col, edgeR: lx === w - 1, edgeB: ly === 6, top: ly === 0, left: lx === 0 }; };
+  // 2) colour
+  for (let Y = 0; Y < PH; Y++) for (let X = 0; X < PW; X++) {
+    const k = CODES[km[Y * PW + X]];
+    const big = noise(X, Y, 46), mid = n2(X, Y, 14), fine = noise(X + 999, Y, 3);
+    let col;
+    if (k === 'grass') {
+      let v = 0.22 + big * 0.42 + mid * 0.2 + (fine - 0.5) * 0.05;
+      const dp = Math.min(near(X, Y, 'path', 3), near(X, Y, 'stone', 3)), dw = near(X, Y, 'water', 3);
+      if (dp < 4) v -= 0.18 / dp;
+      if (dw < 4) { col = dw === 1 ? rgb('#5a6b3c') : dith(TERRAIN.grass, v - 0.25 / dw, X, Y); } // damp bank
+      else col = dith(TERRAIN.grass, v, X, Y);
+    } else if (k === 'path') {
+      let v = 0.42 + big * 0.3 + (mid - 0.5) * 0.12 + (fine - 0.5) * 0.06; const dg = near(X, Y, 'grass', 4); if (dg < 5) v -= 0.26 / dg;
+      col = dith(TERRAIN.path, v, X, Y);
+    } else if (k === 'dirt') {
+      const furrow = Y % 4; let v = furrow === 0 ? 0.15 : furrow === 1 ? 0.75 : 0.45; v += (fine - 0.5) * 0.25;
+      col = dith(TERRAIN.dirt, v, X, Y);
+    } else if (k === 'stone') {
+      const s = stoneOf(X, Y); const sv = ((s.id * 2654435761) >>> 0) / 4294967296;
+      let v = 0.35 + sv * 0.45 + (fine - 0.5) * 0.12;
+      if (s.top || s.left) v += 0.22; if (s.edgeR || s.edgeB) v = -1;
+      if (v < 0) col = (fine > 0.82 && big > 0.45) ? rgb('#6f8a4a') : rgb('#8a8288');
+      else col = dith(TERRAIN.stone, v, X, Y);
+      if (near(X, Y, 'grass', 2) < 3 || near(X, Y, 'path', 2) < 3) col = rgb('#7d757c');
+    } else { // water: light at the edge, deep in the middle, with slow ripples
+      const ds = Math.min(near(X, Y, 'grass', 10), near(X, Y, 'path', 10));
+      if (ds === 1) col = rgb('#cfe9ea');
+      else { const v = Math.min(1, 0.95 - Math.min(ds, 12) / 12 * 0.8) + (mid - 0.5) * 0.18 + (Math.sin((X + Y * 0.6) / 5 + big * 6) > 0.92 ? 0.25 : 0); col = dith(TERRAIN.water, v, X, Y); }
+    }
+    const i = (Y * PW + X) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  // 3) surface details
+  const r = rng(seed + 3);
+  for (let i = 0; i < W * H * 0.55; i++) { const X = (r() * PW) | 0, Y = (r() * PH) | 0; const k = CODES[kAt(X, Y)];
+    if (k === 'grass' && near(X, Y, 'path', 3) > 3 && near(X, Y, 'water', 4) > 4) {
+      const hi = r() < 0.5 ? '#7aa94f' : '#6e9c48'; P(x, X, Y, 1, 2, hi); P(x, X + 2, Y, 1, 2, hi); P(x, X + 1, Y - 1, 1, 3, '#8dba5b'); P(x, X, Y + 2, 3, 1, '#4b7a3c');
+    } else if (k === 'path' && r() < 0.25) { P(x, X, Y, 2, 1, '#9c7e58'); P(x, X, Y - 1, 2, 1, '#eadbb9'); }
+  }
+  return c;
+}
+// Soft drop shadow for a sprite, baked into the ground (sun from the upper left).
+export function castShadow(gx, img, X, Y, dx = 6, dy = 4, a = 0.24) {
+  const c = canvas(img.width, img.height); const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = `rgba(24,32,20,${a})`; x.fillRect(0, 0, c.width, c.height);
+  gx.drawImage(c, Math.round(X + dx), Math.round(Y + dy));
+}
+// lily pads and reeds for a pond, painted onto the ground
+export function pondDetails(x, rect, seed = 5) {
+  const r = rng(seed);
+  for (let i = 0; i < 6; i++) { const X = rect.x + 10 + r() * (rect.w - 20), Y = rect.y + 10 + r() * (rect.h - 20);
+    circle(x, X | 0, Y | 0, 3, '#4f8a4a'); P(x, X | 0, (Y | 0) - 3, 1, 3, '#3a7a9c'); P(x, (X | 0) - 2, (Y | 0) - 1, 2, 1, '#6aa85a'); if (i % 3 === 0) { P(x, (X | 0) + 1, (Y | 0) - 1, 2, 2, PAL.f5); P(x, (X | 0) + 1, (Y | 0) - 1, 1, 1, '#fff0f4'); } }
+}
+export function reeds(seed = 1) {
+  const r = rng(seed); const c = canvas(14, 20); const x = c.getContext('2d');
+  for (let i = 0; i < 6; i++) { const X = 1 + (r() * 11) | 0, h = 8 + (r() * 10) | 0; P(x, X, 20 - h, 1, h, i % 2 ? '#5d8a3f' : '#4a7334'); if (i % 3 === 0) P(x, X, 20 - h - 3, 1, 4, '#7a4f32'); }
+  return c;
+}

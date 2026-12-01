@@ -57,28 +57,9 @@ export function buildVillage(S, effectiveFor) {
   // lots ground
   LOTS.forEach((l, i) => { const g = S.groups.find(g => g.location === 'lot' + i); rect(l.x + 3, l.y + 5, 1, 0, 'path'); if (!g) rect(l.x + 1, l.y + 1, 5, 3, 'dirt'); });
 
-  const r = A.rng(42);
-  const ground = A.canvas(W * T, H * T); const gx = ground.getContext('2d');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const k = kind[y * W + x], X = x * T, Y = y * T;
-    if (k === 'path') A.pathTile(gx, X, Y, r); else if (k === 'stone') A.stoneTile(gx, X, Y, r);
-    else if (k === 'water') { A.waterTile(gx, X, Y, r); solid[y * W + x] = 1; } else if (k === 'dirt') A.dirtTile(gx, X, Y, r);
-    else A.grassTile(gx, X, Y, r);
-  }
-  // soft edges where path meets grass
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const k = kind[y * W + x]; if (k !== 'grass') continue; const X = x * T, Y = y * T;
-    const nb = (dx, dy) => { const kk = kind[(y + dy) * W + x + dx]; return kk === 'path' || kk === 'stone'; };
-    if (y > 0 && nb(0, -1)) { A.px(gx, X, Y, T, 1, PAL.p0); for (let i = 0; i < T; i += 3) A.px(gx, X + i, Y + 1, 1, 1, PAL.g0); }
-    if (y < H - 1 && nb(0, 1)) { A.px(gx, X, Y + T - 1, T, 1, PAL.g0); for (let i = 1; i < T; i += 4) A.px(gx, X + i, Y + T - 2, 2, 1, PAL.g3); }
-    if (x > 0 && nb(-1, 0)) A.px(gx, X, Y, 1, T, PAL.p0);
-    if (x < W - 1 && nb(1, 0)) A.px(gx, X + T - 1, Y, 1, T, PAL.g0);
-    const kw = (dx, dy) => kind[(y + dy) * W + x + dx] === 'water';
-    if (y < H - 1 && kw(0, 1)) A.px(gx, X, Y + T - 3, T, 3, PAL.s2);
-    if (y > 0 && kw(0, -1)) A.px(gx, X, Y, T, 2, PAL.s2);
-    if (x < W - 1 && kw(1, 0)) A.px(gx, X + T - 2, Y, 2, T, PAL.s2);
-    if (x > 0 && kw(-1, 0)) A.px(gx, X, Y, 2, T, PAL.s2);
-  }
+  for (let i = 0; i < W * H; i++) if (kind[i] === 'water') solid[i] = 1;
+  const ground = A.paintGround(kind, W, H, 42, { ponds: [{ cx: 46.5 * T, cy: 28.5 * T, rx: 3.7 * T, ry: 2.75 * T }] }); const gx = ground.getContext('2d');
+  A.pondDetails(gx, { x: 44 * T, y: 26.6 * T, w: 5 * T, h: 3.8 * T });
   const props = []; const interact = [];
   const prop = (img, x, y, baseY, extra = {}) => props.push({ img, x, y, baseY: baseY ?? y + img.height, ...extra });
 
@@ -119,7 +100,7 @@ export function buildVillage(S, effectiveFor) {
   interact.push({ id: 'notice', type: 'notice', label: 'Notice board · requirements', x: 20.4 * T, y: 16.8 * T, r: 24 });
   prop(A.signpost(), 32.2 * T, 19 * T, 20.6 * T); block(32, 19, 1, 2);
   interact.push({ id: 'plazaBoard', type: 'conditions', groupId: 'g_plaza', label: 'Plaza conditions', x: 32.8 * T, y: 21.2 * T, r: 22 });
-  [[23, 14], [28, 14], [23, 22], [28, 22], [8, 14], [40, 14], [16, 25], [36, 25]].forEach(([x, y]) => { const l = A.lamp(); prop(l, x * T + 3, y * T - 18, y * T + 15); block(x, y, 1, 1); });
+  [[23, 14], [28, 14], [23, 22], [28, 22], [8, 14], [40, 14], [16, 25], [36, 25]].forEach(([x, y]) => { const l = A.lamp(); prop(l, x * T + 3, y * T - 18, y * T + 15, { lamp: true }); block(x, y, 1, 1); });
   [[20, 20.4], [29.2, 20.4]].forEach(([x, y]) => prop(A.bench(), x * T, y * T, (y + 1) * T));
   // café terrace, studio easel, archive crates
   prop(A.furniture('roundTable', { col: PAL.k3 }), 10.6 * T, 21.4 * T, 22.7 * T); block(11, 21, 1, 1);
@@ -143,6 +124,9 @@ export function buildVillage(S, effectiveFor) {
   for (let i = 0; i < 70; i++) { const x = 2 + (fr() * (W - 4)) | 0, y = 2 + (fr() * (H - 4)) | 0; if (kind[y * W + x] === 'grass' && !solid[y * W + x]) A.flowerPatch(gx, x * T, y * T, fr); }
   [[5.2, 10.4], [12, 10.6], [20, 9.6], [27.6, 9.6], [34, 10.2], [44.2, 10.6], [4.6, 21.4], [13.4, 21.2], [5.6, 31.4], [13.2, 31.4], [39, 21.4], [46.4, 21.2], [33.6, 13.9], [18, 13.9]].forEach(([x, y], i) => prop(A.bush(i * 11, true), x * T, y * T, (y + 0.9) * T));
   [[45, 25.2], [49.6, 30], [43, 31]].forEach(([x, y], i) => prop(A.rock(i), x * T, y * T, (y + 0.7) * T));
+  [[42.6, 25.6], [48.8, 25.4], [49.4, 28.4], [42.4, 29.6], [46.6, 30.6]].forEach(([x, y], i) => prop(A.reeds(i + 2), x * T, y * T, (y + 1.2) * T));
+  // sun from the upper left: every building casts a soft shadow down and to the right
+  for (const p of props) if (p.building) A.castShadow(gx, p.img, p.x, p.y, 7, 5);
 
   return { id: 'village', name: 'Village', w: W, h: H, ground, solid, props, interact, outdoor: true, specs: bspec,
     residentSpots: { g_plaza: [[21.5, 17.6], [29.8, 17.2], [22.4, 20.4]] },

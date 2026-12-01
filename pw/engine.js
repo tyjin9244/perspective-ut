@@ -272,8 +272,31 @@ export class Game {
     if (this.dropHover) { x.strokeStyle = '#ffd98a'; x.lineWidth = 2; x.beginPath(); x.ellipse(this.dropHover.x, this.dropHover.y, 12, 5, 0, 0, Math.PI * 2); x.stroke(); }
     // gentle light for interiors
     if (this.sceneId !== 'village') { x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createRadialGradient(this.cv.width / 2, this.cv.height * 0.45, this.cv.height * 0.2, this.cv.width / 2, this.cv.height / 2, this.cv.width * 0.75); g.addColorStop(0, 'rgba(255,220,160,0)'); g.addColorStop(1, 'rgba(20,10,20,0.45)'); x.fillStyle = g; x.fillRect(0, 0, this.cv.width, this.cv.height); }
-    else { x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(255,200,120,0.06)'; x.fillRect(0, 0, this.cv.width, this.cv.height); }
+    else this.drawAtmosphere(x, cx, cy, sc);
     this.syncBubbles(); this.syncLabels(); this.ui.syncPrompt();
+  }
+  // Village light: warm lamp pools, drifting petals, a golden-hour grade and a soft vignette.
+  drawAtmosphere(x, cx, cy, sc) {
+    const s = this.scene, W = this.cv.width, H = this.cv.height;
+    x.setTransform(sc, 0, 0, sc, -cx * sc, -cy * sc);
+    x.globalCompositeOperation = 'lighter';
+    for (const p of s.props) if (p.lamp) { const lx = p.x + 5, ly = p.y + 5, a = 0.13 + (this.rm ? 0 : Math.sin(this.t * 2 + p.x) * 0.02);
+      const g = x.createRadialGradient(lx, ly, 1, lx, ly + 10, 30); g.addColorStop(0, `rgba(255,200,110,${a})`); g.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = g; x.fillRect(lx - 32, ly - 24, 64, 66); }
+    x.globalCompositeOperation = 'source-over';
+    if (!this.rm) { // petals drift across the view
+      if (!this.petals) this.petals = Array.from({ length: 14 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.8, ph: i * 1.7, c: i % 3 ? '#f2b8c6' : '#fbe3a6' }));
+      const vw = W / sc, vh = H / sc;
+      for (const q of this.petals) { const X = cx + ((q.x * vw + this.t * 9 * q.v) % (vw + 20)) - 10, Y = cy + ((q.y * vh + this.t * 5 * q.v + Math.sin(this.t * 1.3 + q.ph) * 6) % (vh + 20)) - 10;
+        x.fillStyle = q.c; x.fillRect(Math.round(X), Math.round(Y), Math.sin(this.t * 3 + q.ph) > 0 ? 2 : 1, 1); }
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (!this._grade || this._grade.w !== W || this._grade.h !== H) { // cache the screen-space grade
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+      const lin = g.createLinearGradient(0, 0, W, H); lin.addColorStop(0, 'rgba(255,214,150,0.10)'); lin.addColorStop(0.55, 'rgba(255,214,150,0.02)'); lin.addColorStop(1, 'rgba(60,40,90,0.10)'); g.fillStyle = lin; g.fillRect(0, 0, W, H);
+      const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78); v.addColorStop(0, 'rgba(25,18,30,0)'); v.addColorStop(1, 'rgba(25,18,30,0.34)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+      this._grade = { w: W, h: H, c };
+    }
+    x.drawImage(this._grade.c, 0, 0);
   }
   drawWater(x) {
     const t = this.t; x.fillStyle = PAL.w3;

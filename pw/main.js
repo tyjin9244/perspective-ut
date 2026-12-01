@@ -11,6 +11,7 @@ async function boot() {
   try { await store.init(); }
   catch (e) { document.body.append(h('div', { class: 'fatal' }, 'Your browser blocked local storage (IndexedDB), so Perspective can’t save your work. Try a normal (non-private) window.')); throw e; }
   R.rememberBaselines();
+  if (store.state.settings.rag === undefined) { store.state.settings.rag = true; store.save('settings'); }
 
   const ui = new UI();
   ui.panels = new Panels(ui);

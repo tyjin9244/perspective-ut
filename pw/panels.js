@@ -4,7 +4,7 @@ import * as R from './research.js';
 import * as A from './art.js';
 import { h, esc, portraitEl, LOOK_OF, KIND_LABEL } from './ui.js';
 import { LOCATIONS, LOTS, buildVillage } from './world.js';
-import { get, loadImg } from './api.js';
+import { get, post, loadImg } from './api.js';
 
 const S = () => store.state;
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -54,6 +54,7 @@ export class Panels {
     const tog = (label, desc, key, after) => { const i = h('input', { type: 'checkbox' }); i.checked = !!st.settings[key]; i.onchange = () => { st.settings[key] = i.checked; store.save('settings'); after && after(); }; return h('label', { class: 'toggle' }, i, h('div', {}, h('b', {}, label), h('span', {}, desc))); };
     this.sheet({ title: 'Settings', body: h('div', { class: 'form' },
       tog('Reduce motion', 'Skip walking-to-gather, typing and transitions.', 'reducedMotion'),
+      tog('Ground residents in real research', 'Residents and Wren draw on observed user behaviour from public studies (GOV.UK research blogs, open-access HCI papers). Turn off to compare with ungrounded reactions.', 'rag'),
       tog('Use the existing project research', 'Ground residents and Wren in the pension UT and user-insight files that came with this project.', 'useBuiltin'),
       h('p', { class: 'fine' }, 'Your designs, research and results stay in this browser (IndexedDB). Images and relevant research snippets are sent to the server only to generate responses.')) });
   }
@@ -314,14 +315,44 @@ export class Panels {
   }
 
   // ------------------------------------------------------------------ notebook
+  // Research behind the residents' reactions: which real observations each run drew on.
+  async nbEvidence(body) {
+    const st = S(); const runs = st.experiments.filter(e => e.status === 'done' && e.retrieval && e.retrieval.entries).slice().reverse();
+    const wrap = h('div', { class: 'nb-ev' }); body.append(wrap);
+    if (!runs.length) { wrap.append(h('div', { class: 'empty big' }, h('p', {}, 'No grounded runs yet. Show a design to someone; the research their reactions drew on will appear here.'))); return; }
+    const ids = [...new Set(runs.flatMap(e => e.retrieval.entries.map(x => x.id)))];
+    let full = {}; try { const r = await post('kb/entries', { ids }); full = Object.fromEntries(r.entries.map(e => [e.id, e])); } catch (e) { /* fall back to what the run stored */ }
+    runs.forEach((exp, n) => {
+      const used = new Set(exp.reactions.flatMap(x => (x.evidence_used || []).map(u => u.id)));
+      const t = exp.retrieval.trace || {};
+      wrap.append(h('details', { class: 'ins', open: n === 0 }, h('summary', {}, h('div', { class: 'ins-h' }, h('b', {}, `${exp.designNames.join(' + ')} · ${exp.groupName}`),
+          h('span', { class: 'muted' }, `${exp.retrieval.entries.length} relevant of ${t.candidates || '?'} candidates (${t.corpus_size || '?'} in the knowledge base) · ${fmt(exp.ts)}`))),
+        h('div', { class: 'ins-body' },
+          t.not_covered ? h('p', { class: 'muted' }, 'Not covered by the evidence: ' + t.not_covered) : null,
+          ...exp.retrieval.entries.map(e => { const f = full[e.id] || {}; const src = f.source || e.source || {};
+            const who = exp.reactions.filter(x => (x.evidence_used || []).some(u => u.id === e.id)).map(x => exp.residentNames[x.residentId]);
+            return h('div', { class: 'ev-card' + (used.has(e.id) ? ' used' : '') },
+              h('div', { class: 'ev-top' }, h('span', { class: 'chip ' + (e.kind === 'behavior' ? 'obs' : 'hyp') }, e.kind === 'behavior' ? 'Observed behaviour' : e.kind === 'principle' ? 'Research principle' : 'Project UT'),
+                f.evidence_type ? h('span', { class: 'muted small' }, f.evidence_type + (f.sample ? ' · ' + f.sample : '')) : null, h('span', { class: 'grow' }),
+                who.length ? h('span', { class: 'small' }, 'Used by ' + who.join(', ')) : h('span', { class: 'muted small' }, 'Retrieved, not used')),
+              h('p', {}, h('b', {}, 'Observed: '), f.observed_behavior || e.behavior || e.title),
+              f.user_quote ? h('p', { class: 'why-q' }, '“' + f.user_quote + '”' + (f.quote_speaker ? ' — ' + f.quote_speaker : '')) : null,
+              f.mechanism ? h('p', {}, h('b', {}, 'Mechanism: '), f.mechanism) : null,
+              h('p', {}, h('b', {}, 'Why it applies here: '), e.applies_because || ''), e.caution ? h('p', { class: 'muted' }, 'Difference: ' + e.caution) : null,
+              f.source_span ? h('details', { class: 'ev-span' }, h('summary', {}, 'Source passage (checked word-for-word)'), h('blockquote', {}, f.source_span)) : null,
+              h('p', { class: 'muted small' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.url) : (src.title || ''), [src.publisher, src.published, src.license].filter(Boolean).map(x => ' · ' + x).join(''))); }))));
+    });
+  }
+
   notebook() {
     const st = S(); const body = h('div', { class: 'nb' }); let filter = 'all';
     const FIELDS = [['observation', 'Observation'], ['evidence', 'Evidence'], ['interpretation', 'Interpretation'], ['assumption', 'Assumption challenged'], ['alternative', 'Alternative explanation'], ['implication', 'Design implication'], ['conditions', 'Applies when'], ['constraints', 'Constraints'], ['next_experiment', 'Next experiment'], ['validation', 'Still unverified']];
     const render = () => { body.innerHTML = '';
       const list = st.insights.filter(i => filter === 'all' || (filter === 'starred' ? i.starred : i.designId === filter));
-      body.append(h('div', { class: 'nb-bar' }, h('div', { class: 'seg' }, [['all', 'All'], ['starred', '★ Starred']].map(([k, l]) => h('button', { class: filter === k ? 'on' : '', onclick: () => { filter = k; render(); } }, l))),
+      body.append(h('div', { class: 'nb-bar' }, h('div', { class: 'seg' }, [['all', 'All'], ['starred', '★ Starred'], ['evidence', 'Research behind it']].map(([k, l]) => h('button', { class: filter === k ? 'on' : '', onclick: () => { filter = k; render(); } }, l))),
         (() => { const s = h('select', { class: 'mini' }, h('option', { value: '' }, 'By design…'), [...new Set(st.insights.map(i => i.designId))].map(id => h('option', { value: id, selected: filter === id }, st.insights.find(i => i.designId === id)?.designName))); s.onchange = () => { filter = s.value || 'all'; render(); }; return s; })(),
         h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => copyMd() }, 'Copy as Markdown'), h('button', { class: 'btn ghost sm', onclick: () => downloadMd() }, 'Download .md'), h('button', { class: 'btn ghost sm', onclick: () => this.archive('reports') }, 'Full UT report')));
+      if (filter === 'evidence') return this.nbEvidence(body);
       if (!list.length) { body.append(h('div', { class: 'empty big' }, h('p', {}, st.insights.length ? 'Nothing matches this filter.' : 'No insights yet. Interview a resident and save what changes your judgment.'))); return; }
       list.forEach(i => {
         const card = h('details', { class: 'ins' }, h('summary', {}, h('button', { class: 'star' + (i.starred ? ' on' : ''), title: 'Star', onclick: e => { e.preventDefault(); i.starred = !i.starred; store.save('insights'); render(); } }, i.starred ? '★' : '☆'),

@@ -22,6 +22,8 @@ from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 
+import research_kb as KBR
+
 bp = Blueprint("perspective", __name__, url_prefix="/api/p")
 
 
@@ -254,11 +256,40 @@ def _gather_evidence(payload: dict, query: str) -> list:
     return ev[:8]
 
 
+LEVEL_OF_KIND = {"novice": "novice", "expert": "expert", "returning": "intermediate"}
+
+
+def _person_hint(r: dict, group_kind: str | None = None) -> dict:
+    """Knowledge level / familiarity / summary of a resident, for retrieval."""
+    p = r.get("profile") or {}
+    attrs = {a.get("key"): a.get("value", "") for a in p.get("attributes", []) if isinstance(a, dict)}
+    know = LEVEL_OF_KIND.get(group_kind or "", "")
+    dk = (attrs.get("domain_knowledge") or "").lower()
+    if not know:
+        know = "novice" if re.search(r"little|no |limited|unfamiliar|new to|basic", dk) else "expert" if re.search(r"deep|expert|professional|advanced|years", dk) else "unknown"
+    fam = "returning" if group_kind == "returning" or re.search(r"uses? (the )?(current|existing)|regular|daily|for years", (attrs.get("familiarity") or "").lower()) else "new"
+    return {"name": r.get("name", ""), "knowledge": know, "familiarity": fam, "summary": p.get("summary", "")}
+
+
+def _ctx_conditions(ctx: dict | None) -> list:
+    ctx = ctx or {}
+    return [c for k in ("global", "group", "individual") for c in (ctx.get(k) or []) if isinstance(c, dict)]
+
+
+def _rag_on(p: dict) -> bool:
+    return p.get("rag", True) is not False
+
+
+def _kinds(p: dict, base=("behavior", "principle")) -> tuple:
+    """The project's own UT notes are used only when the designer opted in (Settings)."""
+    return tuple(base) + (("internal",) if p.get("useBuiltin") else ())
+
+
 # ------------------------------------------------------------------- routes
 
 @bp.route("/health", methods=["GET"])
 def p_health():
-    return jsonify({"ok": True, "model": P_MODEL, "kb": len(KB), "builtin_chunks": len(BUILTIN)})
+    return jsonify({"ok": True, "model": P_MODEL, "kb": len(KB), "builtin_chunks": len(BUILTIN), "corpus": KBR.stats()})
 
 
 UNDERSTAND_SYS = """You are a meticulous UI analyst. Map a screenshot of an interface into meaningful
@@ -345,6 +376,12 @@ def p_residents():
         und = p.get("understanding") or {}
         q = " ".join([und.get("summary", ""), und.get("domain", ""), g.get("name", ""), g.get("traits", ""), g.get("purpose", "")])
         ev = _gather_evidence(p, q)
+        if _rag_on(p):
+            lvl = LEVEL_OF_KIND.get(g.get("kind") or "", "unknown")
+            rr = KBR.retrieve(und, [], [{"knowledge": lvl, "familiarity": "returning" if g.get("kind") == "returning" else "new", "summary": g.get("traits", "")}],
+                              None, k=6, ask=_ask, kinds=_kinds(p, ("behavior",)), purpose="build realistic participant profiles for this group")
+            ev = ev + [{"id": e["id"], "source": (e.get("source") or {}).get("publisher") or (e.get("source") or {}).get("title", ""),
+                        "text": f"{e.get('behavior','')} Mechanism: {e.get('mechanism','')}"} for e in rr["entries"]]
         n = max(1, min(4, int(p.get("count", 3))))
         text = f"""Design being studied: {_j({k: und.get(k) for k in ('title','screen_type','domain','summary','primary_goal')})}
 
@@ -377,6 +414,18 @@ Speak as yourself in the first person, casually, like thinking aloud. Do not sou
 a UX expert unless your profile says you are one. It is fine to misunderstand
 something if your profile and circumstances make that plausible; confusion is data.
 
+How to use RESEARCH EVIDENCE (when given):
+- It describes what real people were observed doing in comparable situations. Use the
+  MECHANISM (why they behaved that way) to decide what YOU would plausibly notice, misread,
+  expect or do on THIS screen. Never copy their words, never mention studies or
+  "research" in character, and never claim you are those people.
+- Only use an entry if it fits your profile and the visible design. If none fits, ignore it.
+- Conditions act through specific mechanisms, not through a general mood. e.g. low trust
+  makes people look for catches, verify fees and small print or hesitate at commitment
+  points; it does not make every element look bad. Time pressure makes people skim and
+  satisfice; it does not make them hate the screen. Let a condition change only the parts
+  of your reading its mechanism actually touches, and keep the rest as your profile dictates.
+
 Return JSON:
 {"first_impression": "max 28 words, first person, what you think right now",
  "mood": "curious|confused|confident|skeptical|worried|delighted|indifferent|frustrated",
@@ -385,10 +434,12 @@ Return JSON:
  "focus_reason": "why that caught your attention, short",
  "would_do_next": "what you'd actually do next, short",
  "confidence": "low|medium|high (how sure you are about your reading)",
- "context_influence": "1 sentence, out of character: which of your traits or current conditions most shaped this reaction"}"""
+ "context_influence": "1 sentence, out of character: which of your traits or current conditions most shaped this reaction",
+ "evidence_used": [{"id": "evidence id you relied on", "how": "out of character, 1 short sentence: which mechanism shaped which part of your reaction"}],
+ "grounding": "evidence|profile (out of character: did real-behaviour evidence shape this reaction, or only your profile assumptions?)"}"""
 
 
-def _react_one(img_blocks, design_ctx_text, resident, ctx, kind, regions_text):
+def _react_one(img_blocks, design_ctx_text, resident, ctx, kind, regions_text, evidence_text=""):
     text = f"""YOUR PROFILE
 {_profile_text(resident)}
 
@@ -402,9 +453,11 @@ SESSION TYPE: {kind}
 
 Regions you can refer to (ids): {regions_text}
 
+{evidence_text}
+
 React to the screen."""
     try:
-        out = _ask(REACT_SYS, img_blocks + [{"type": "text", "text": text}], effort="low", max_tokens=1200)
+        out = _ask(REACT_SYS, img_blocks + [{"type": "text", "text": text}], effort="low", max_tokens=1500)
         out["residentId"] = resident.get("id")
         return out
     except Exception as e:  # one failure shouldn't sink the group
@@ -442,14 +495,39 @@ def p_react():
         design_ctx_text = "\n".join(desc)
         residents = p.get("residents") or []
         ctxs = p.get("contexts") or {}
+        gk = p.get("groupKind")
+        hints = {r.get("id"): _person_hint(r, gk) for r in residents}
+        retrieval, per = None, {}
+        if _rag_on(p):
+            # one retrieval for the group (design + shared conditions + people), then a per-person subset
+            shared = []
+            for r in residents:
+                for c in _ctx_conditions(ctxs.get(r.get("id")) or p.get("context")):
+                    if c.get("label") not in [x.get("label") for x in shared]:
+                        shared.append(c)
+            retrieval = KBR.retrieve(und, shared, list(hints.values()), kind, k=8, ask=_ask, kinds=_kinds(p))
+            for r in residents:
+                axes = {c.get("axis") for c in _ctx_conditions(ctxs.get(r.get("id")) or p.get("context"))}
+                mine = KBR.for_person(retrieval["entries"], hints[r.get("id")], axes)
+                per[r.get("id")] = mine
+        designer_ev = _evidence_text(p.get("evidence")) if p.get("evidence") else ""
+        def ev_text(rid):
+            if not _rag_on(p):
+                return designer_ev
+            return KBR.evidence_block(per.get(rid) or []) + ("\n\n" + designer_ev if designer_ev else "")
         with ThreadPoolExecutor(max_workers=min(6, max(1, len(residents)))) as pool:
-            futs = [pool.submit(_react_one, blocks, design_ctx_text, r, ctxs.get(r.get("id")) or p.get("context"), kind, regions_text)
+            futs = [pool.submit(_react_one, blocks, design_ctx_text, r, ctxs.get(r.get("id")) or p.get("context"), kind, regions_text, ev_text(r.get("id")))
                     for r in residents]
             reactions = [f.result() for f in futs]
+        for rx in reactions:  # keep only citations of evidence the person was actually given
+            given = {e["id"] for e in per.get(rx.get("residentId"), [])}
+            rx["evidence_used"] = [u for u in (rx.get("evidence_used") or []) if isinstance(u, dict) and u.get("id") in given]
+            rx["evidence_given"] = sorted(given)
         if residents and all("error" in r for r in reactions):
             first = reactions[0]
             return jsonify({"error": first["error"], "code": first.get("code", "server")}), 502
-        return jsonify({"reactions": reactions, "generated_at": datetime.now().astimezone().isoformat(), "model": P_MODEL})
+        return jsonify({"reactions": reactions, "retrieval": retrieval, "rag": _rag_on(p),
+                        "generated_at": datetime.now().astimezone().isoformat(), "model": P_MODEL})
     except Exception as e:
         return _err(e)
 
@@ -470,7 +548,11 @@ Return JSON:
  "mood": "curious|confused|confident|skeptical|worried|delighted|indifferent|frustrated",
  "referenced_region_ids": ["ids of regions your answer is about"],
  "followups": ["q1", "q2", "q3"],
- "notable": "(written out of character, do not prefix it with a label) one sentence naming the most research-relevant thing in this answer, or null if nothing new"}"""
+ "notable": "(written out of character, do not prefix it with a label) one sentence naming the most research-relevant thing in this answer, or null if nothing new",
+ "grounding": {"ids": ["evidence ids that shaped this answer, or empty"], "note": "out of character, 1 sentence: which observed mechanism this answer reflects, or 'profile assumption only'"}}
+
+When RESEARCH EVIDENCE is given, use its mechanisms (not its words) to keep your answers
+realistic for someone like you. Never mention studies in character."""
 
 
 @bp.route("/interview", methods=["POST"])
@@ -489,6 +571,8 @@ def p_interview():
         hist = "\n".join(f"{'Interviewer' if h.get('role') == 'designer' else 'You'}: {h.get('text','')}" for h in (p.get("history") or [])[-12:])
         und = p.get("understanding") or {}
         regions_text = ", ".join(f"{x['id']}={x.get('label','')}" for x in (und.get("regions") or [])[:20])
+        ids = [i for i in (p.get("evidenceIds") or []) if i in KBR.BY_ID][:6] if _rag_on(p) else []
+        ev_block = KBR.evidence_block([{"id": i} for i in ids]) if ids else ""
         point = ""
         if region:
             point = f"\nThe interviewer is pointing at: {region.get('label','an area')} (bbox {region.get('bbox')}, 0-1000 space)."
@@ -500,6 +584,8 @@ YOUR CURRENT SITUATION
 
 {_memory_text(r)}
 
+{ev_block}
+
 Your first impression earlier in this session: {p.get('firstImpression','(none)')}
 Mapped regions: {regions_text}
 
@@ -507,7 +593,10 @@ Conversation so far:
 {hist or '(just started)'}
 {point}
 Interviewer: {p.get('question','')}"""})
-        out = _ask(INTERVIEW_SYS, content, effort="low", max_tokens=1500)
+        out = _ask(INTERVIEW_SYS, content, effort="low", max_tokens=1700)
+        g = out.get("grounding") or {}
+        g["ids"] = [i for i in (g.get("ids") or []) if i in ids]
+        out["grounding"] = g
         return jsonify(out)
     except Exception as e:
         return _err(e)
@@ -561,9 +650,15 @@ difference could explain what. Do not declare a winner unless the material suppo
 the most valuable outcome may be why a recommendation stops holding under different
 circumstances.
 """ + GROUND_RULES + """
+If RESEARCH FOR EACH RUN is given, use it to explain WHY a changed condition shifts readings:
+name the behavioural mechanism the evidence ties to that condition, and say which shifts the
+evidence does NOT explain (they may be model artefacts). Cite entry ids only from that list.
+
 Return JSON:
 {"headline": "max 16 words",
  "variables_changed": ["..."],
+ "evidence_shift": [{"id": "entry id", "run": "A|B|both", "mechanism": "how it explains a shift, 1 sentence"}],
+ "unexplained": "shifts no evidence accounts for, or null",
  "controlled": true,
  "shifts": [{"who": "resident name or group", "before": "short", "after": "short", "why": "likely mechanism"}],
  "interpretation": "2-4 sentences",
@@ -583,7 +678,24 @@ Run B:
 {_j(p.get('b'))[:9000]}
 
 Variables the app detected as different: {_j(p.get('diff'))}"""
-        return jsonify(_ask(COMPARE_SYS, [{"type": "text", "text": text}], effort="medium", max_tokens=2500))
+        ra = rb = None
+        if _rag_on(p):
+            def conds(run):
+                c = (run or {}).get("conditions") or {}
+                return [{"label": l, "axis": None} for l in (c.get("global") or []) + (c.get("local") or [])]
+            und = p.get("understanding") or {}
+            ra = KBR.retrieve(und, (p.get("a") or {}).get("conditionObjs") or conds(p.get("a")), None, (p.get("a") or {}).get("kind"), k=6, ask=_ask, kinds=_kinds(p), purpose="explain run A")
+            rb = KBR.retrieve(und, (p.get("b") or {}).get("conditionObjs") or conds(p.get("b")), None, (p.get("b") or {}).get("kind"), k=6, ask=_ask, kinds=_kinds(p), purpose="explain run B")
+            ida, idb = {e["id"] for e in ra["entries"]}, {e["id"] for e in rb["entries"]}
+            text += "\n\nRESEARCH FOR EACH RUN (re-retrieved for each run's conditions):\n"
+            text += "Only in A:\n" + (KBR.evidence_block([e for e in ra["entries"] if e["id"] not in idb], "A") if ida - idb else "(none)") + "\n"
+            text += "Only in B:\n" + (KBR.evidence_block([e for e in rb["entries"] if e["id"] not in ida], "B") if idb - ida else "(none)") + "\n"
+            text += "In both:\n" + (KBR.evidence_block([e for e in ra["entries"] if e["id"] in idb], "both") if ida & idb else "(none)")
+        out = _ask(COMPARE_SYS, [{"type": "text", "text": text}], effort="medium", max_tokens=3000)
+        valid = {e["id"] for e in ((ra or {}).get("entries") or []) + ((rb or {}).get("entries") or [])}
+        out["evidence_shift"] = [x for x in (out.get("evidence_shift") or []) if isinstance(x, dict) and x.get("id") in valid]
+        out["retrieval"] = {"a": ra, "b": rb}
+        return jsonify(out)
     except Exception as e:
         return _err(e)
 
@@ -603,6 +715,13 @@ You must:
   when the designer over-interprets.
 - Suggest meaningful next experiments that can be run in the village
   (which group, which condition to change, fresh vs returning participants).
+- Reason from the OBSERVED BEHAVIOUR and DESIGN CASES in your research list: what did real
+  people do in comparable situations, and what happened when teams changed similar designs?
+  Use it to test the synthetic reactions: where do they agree with observed behaviour, and
+  where might the AI participants be wrong or too neat?
+- Never repeat generic advice ("simplify", "make it clearer", "add a tooltip", "reduce
+  cognitive load", "improve hierarchy") unless you name the specific mechanism, the element,
+  and the evidence. Prefer the root cause over the surface symptom.
 """ + GROUND_RULES + """
 Return JSON:
 {"reply": "your spoken answer, 3-7 sentences, first person, conversational",
@@ -611,6 +730,15 @@ Return JSON:
  "constraint_conflicts": ["need vs requirement conflicts, or empty"],
  "next_experiments": [{"what": "...", "why": "..."}],
  "citations": [{"id": "kb id", "relevance": "why it applies here, 1 sentence"}],
+ "analysis": {
+   "observation": "what actually happened in the sessions, factual",
+   "evidence": "which observed behaviour / design cases (by id) bear on it, and whether they agree with the synthetic reactions",
+   "interpretation": "the most likely underlying mechanism",
+   "assumption": "which designer assumption this challenges",
+   "trade_off": "which values or goals conflict here",
+   "implication": "what it means for the design decision, specific to this screen",
+   "alternative_explanation": "another plausible cause, including that the AI participants may be wrong",
+   "next_experiment": "the most useful thing to validate next, in the village and with real people"},
  "limitations": "what this advice can't know"}"""
 
 
@@ -622,8 +750,16 @@ def p_mentor():
         q = " ".join([p.get("question", ""), " ".join(i.get("title", "") for i in ins),
                       " ".join(c.get("title", "") for c in (p.get("constraints") or [])),
                       (p.get("understanding") or {}).get("summary", ""), (p.get("understanding") or {}).get("domain", "")])
-        kb = _kb_search(q, 7)
-        kb_text = "\n".join(f"[{e['id']}] {e['title']} — {e['source']} ({e['year']}). {e['summary']} Mechanism: {e.get('mechanism','')} Limits: {e.get('limitations','')}" for e in kb)
+        # The senior designer has its own retrieval: design-level, across all groups' conditions,
+        # weighted toward observed behaviour and design-change cases.
+        und = p.get("understanding") or {}
+        conds = []
+        for c in (p.get("conditions") or []):
+            if isinstance(c, dict) and c.get("label") not in [x.get("label") for x in conds]:
+                conds.append(c)
+        und_q = dict(und); und_q["summary"] = (und.get("summary", "") + " " + q)[:1500]
+        rr = KBR.retrieve(und_q, conds, p.get("people") or None, None, k=8, ask=_ask, kinds=_kinds(p), purpose="senior designer critique: mechanisms, design-change outcomes, and where synthetic reactions may be wrong")
+        kb_text = KBR.evidence_block(rr["entries"], "RESEARCH LIST (cite by id; OBSERVED = real behaviour, PRINCIPLE = summarised finding, PROJECT = designer's own UT)")
         ev = _gather_evidence(p, q)
         content = []
         for d in (p.get("designs") or [])[:2]:
@@ -648,14 +784,18 @@ Conversation:
 
 Designer: {p.get('question') or 'Here is where I am. What am I missing?'}"""})
         out = _ask(MENTOR_SYS, content, effort="medium", max_tokens=3000)
-        by = {e["id"]: e for e in KB}
+        allowed = {e["id"] for e in rr["entries"]}
         cites = []
         for c in out.get("citations") or []:
-            e = by.get(c.get("id"))
-            if e:  # drop anything the model invented
-                cites.append({"id": e["id"], "title": e["title"], "source": e["source"], "year": e["year"],
-                              "url": e.get("url"), "relevance": c.get("relevance", ""), "limitations": e.get("limitations", "")})
+            e = KBR.BY_ID.get(c.get("id"))
+            if e and e["id"] in allowed:  # drop anything the model invented or wasn't given
+                src = e.get("source") or {}
+                cites.append({"id": e["id"], "kind": e["kind"], "title": e.get("title") or (e.get("observed_behavior") or "")[:100],
+                              "source": src.get("publisher") or src.get("title", ""), "year": (src.get("published") or "")[:4],
+                              "url": src.get("url"), "relevance": c.get("relevance", ""), "quote": e.get("user_quote"),
+                              "limitations": e.get("limitations") or ("Verified quote from the source" if (e.get("provenance") or {}).get("span_verified") else "")})
         out["citations"] = cites
+        out["retrieval"] = rr
         return jsonify(out)
     except Exception as e:
         return _err(e)
@@ -740,3 +880,18 @@ Max 6 edits."""}]
 def p_kb():
     """Public knowledge-base listing (titles, sources, links) for the Senior's bookshelf."""
     return jsonify([{k: e.get(k) for k in ("id", "title", "source", "year", "url", "summary", "limitations", "tags")} for e in KB])
+
+
+@bp.route("/kb/entries", methods=["POST"])
+def p_kb_entries():
+    """Full records for evidence ids (Research Notebook)."""
+    ids = (request.get_json(force=True) or {}).get("ids") or []
+    out = []
+    for i in ids[:60]:
+        e = KBR.BY_ID.get(i)
+        if e:
+            out.append({k: e.get(k) for k in ("id", "kind", "title", "domain", "product", "user", "context", "conditions", "ui_element",
+                                              "observed_behavior", "user_quote", "quote_speaker", "interpretation", "interpretation_by",
+                                              "mechanism", "design_implication", "design_change", "evidence_type", "sample", "confidence",
+                                              "source_span", "source", "provenance", "limitations")})
+    return jsonify({"entries": out, "corpus": KBR.stats()})

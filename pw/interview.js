@@ -86,6 +86,22 @@ export class Interview {
     const nameTab = h('div', { class: 'dl-name' }, r.name);
     const follow = h('div', { class: 'dl-follow' });
     const notable = h('div', { class: 'dl-notable' });
+    const why = h('div', { class: 'dl-why' });
+    const evById = Object.fromEntries(((exp.retrieval && exp.retrieval.entries) || []).map(e => [e.id, e]));
+    // Progressive disclosure: the research behind an answer stays folded until asked for.
+    const renderWhy = g => {
+      why.innerHTML = ''; if (!g) return;
+      const ids = (g.ids || []).filter(id => evById[id]);
+      if (!ids.length && !g.note) return;
+      const d = h('details', {}, h('summary', {}, ids.length ? `Why might ${r.name} react like this? · ${ids.length} research source${ids.length > 1 ? 's' : ''}` : `Why might ${r.name} react like this?`),
+        g.note ? h('p', { class: 'why-note' }, g.note) : null,
+        ...ids.map(id => { const e = evById[id]; const src = e.source || {};
+          return h('div', { class: 'why-ev' }, h('span', { class: 'chip ' + (e.kind === 'behavior' ? 'obs' : 'hyp') }, e.kind === 'behavior' ? 'Observed' : e.kind === 'principle' ? 'Principle' : 'Project UT'),
+            h('div', {}, h('p', {}, e.behavior || e.title), e.quote ? h('p', { class: 'why-q' }, '“' + e.quote + '”') : null,
+              h('p', { class: 'muted small' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.publisher) : (src.title || ''), src.publisher && src.url ? ' · ' + src.publisher : ''))); }),
+        h('p', { class: 'fine' }, 'Residents are AI participants. Research shapes how they reason; it does not make their answers real data.'));
+      why.append(d);
+    };
     const input = h('input', { type: 'text', class: 'dl-input', placeholder: `Ask ${r.name} something… (they answer in character)`, 'aria-label': 'Your question' });
     const askBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Ask');
     const form = h('form', { class: 'dl-form', onsubmit: e => { e.preventDefault(); ask(input.value.trim()); } }, input, askBtn);
@@ -93,12 +109,13 @@ export class Interview {
     const transcriptBtn = h('button', { class: 'btn ghost', onclick: () => toggleTranscript() }, 'Transcript');
     const anotherBtn = h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show another design');
     const transcript = h('div', { class: 'transcript' });
-    const dialog = h('footer', { class: 'iv-dialog' }, nameTab, h('div', { class: 'dl-inner' }, line, notable, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn, transcriptBtn, h('span', { class: 'grow' }), h('span', { class: 'muted small' }, KIND_LABEL[exp.kind] + ' · ' + new Date(exp.ts).toLocaleString()))), transcript);
+    const dialog = h('footer', { class: 'iv-dialog' }, nameTab, h('div', { class: 'dl-inner' }, line, notable, why, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn, transcriptBtn, h('span', { class: 'grow' }), h('span', { class: 'muted small' }, KIND_LABEL[exp.kind] + ' · ' + new Date(exp.ts).toLocaleString()))), transcript);
     const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('b', {}, g?.name), h('span', { class: 'muted' }, designs.map(d => d.name).join(' vs ') || 'Conversation'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
     w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, canvasCol), dialog));
     renderStage(); renderRegion();
 
-    const speak = (text, sugg, note) => {
+    const speak = (text, sugg, note, grounding) => {
+      renderWhy(grounding);
       line.innerHTML = ''; const span = h('span'); line.append(span);
       if (this.S.settings.reducedMotion) span.textContent = text; else typeText(span, text, 55);
       line.onclick = () => span._skip && span._skip();
@@ -106,17 +123,18 @@ export class Interview {
       notable.innerHTML = ''; note = (note || '').replace(/^\s*\(?out of character\)?\s*[:\-–]\s*/i, ''); if (note) notable.append(h('span', { class: 'nt-l' }, 'Worth noting'), h('span', {}, note), h('button', { class: 'lnk', onclick: () => saveInsight(note) }, 'Save as insight'));
     };
     const last = conv().filter(m => m.role === 'resident').slice(-1)[0];
-    if (last) speak(last.text, OPENERS.slice(0, 3), last.notable);
-    else if (rx && !rx.error) speak(rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : ''), OPENERS.slice(0, 3));
+    const firstGrounding = rx && rx.evidence_used && rx.evidence_used.length ? { ids: rx.evidence_used.map(u => u.id), note: rx.evidence_used.map(u => u.how).filter(Boolean).join(' ') } : null;
+    if (last) speak(last.text, OPENERS.slice(0, 3), last.notable, last.grounding);
+    else if (rx && !rx.error) speak(rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : ''), OPENERS.slice(0, 3), null, firstGrounding);
     else speak(`Hi, I’m ${r.name}. What would you like to know?`, ['Tell me about the last time you did something like this.', 'What matters most to you in a product like this?']);
 
     const ask = async q => {
       if (!q || busy) return; busy = true; askBtn.disabled = true; input.value = '';
       line.innerHTML = ''; line.append(h('span', { class: 'you' }, 'You: '), h('span', {}, q), h('span', { class: 'dots' }, h('i'), h('i'), h('i')));
-      follow.innerHTML = ''; notable.innerHTML = '';
+      follow.innerHTML = ''; notable.innerHTML = ''; why.innerHTML = '';
       try {
         const out = await R.interview(exp.id, residentId, q, region);
-        setMood(out.mood); speak(out.reply, out.followups, out.notable); flashRegions(out.referenced_region_ids);
+        setMood(out.mood); speak(out.reply, out.followups, out.notable, out.grounding); flashRegions(out.referenced_region_ids);
         if (!transcript.hidden) renderTranscript();
       } catch (e) { speak(`(${e.message})`, [q]); }
       busy = false; askBtn.disabled = false; input.focus();
@@ -181,7 +199,10 @@ export class Interview {
         sec('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-t' }, t)) || '',
         sec('Needs vs requirements', d.constraint_conflicts, t => h('p', { class: 'm-t req' }, t)) || '',
         sec('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-x' }, h('b', {}, t.what), h('span', {}, t.why))) || '',
-        sec('Research on the shelf', d.citations, c => h('div', { class: 'cite' }, h('div', { class: 'c-t' }, c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.title) : c.title), h('div', { class: 'c-s' }, `${c.source}, ${c.year}`), h('p', {}, c.relevance), h('p', { class: 'c-lim' }, 'Limits: ' + c.limitations))) || '',
+        d.analysis ? h('details', { class: 'm-sec m-analysis' }, h('summary', { class: 'sec-h' }, 'Wren’s full analysis'),
+          ...[['observation', 'Observation'], ['evidence', 'Evidence'], ['interpretation', 'Interpretation'], ['assumption', 'Assumption it challenges'], ['trade_off', 'Trade-off'], ['implication', 'Implication'], ['alternative_explanation', 'Alternative explanation'], ['next_experiment', 'Next experiment']]
+            .filter(([k]) => d.analysis[k]).map(([k, l]) => h('div', { class: 'fld' }, h('span', {}, l), h('p', {}, d.analysis[k])))) : '',
+        sec('Research on the shelf', d.citations, c => h('div', { class: 'cite' }, h('div', { class: 'c-t' }, c.kind ? h('span', { class: 'chip ' + (c.kind === 'behavior' ? 'obs' : 'hyp') }, c.kind === 'behavior' ? 'Observed' : c.kind === 'principle' ? 'Principle' : 'Project UT') : null, ' ', c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.title) : c.title), h('div', { class: 'c-s' }, [c.source, c.year].filter(Boolean).join(', ')), c.quote ? h('p', { class: 'why-q' }, '“' + c.quote + '”') : null, h('p', {}, c.relevance), c.limitations ? h('p', { class: 'c-lim' }, c.limitations) : null)) || '',
         d.limitations ? h('p', { class: 'fine' }, 'What this can’t know: ' + d.limitations) : '');
       out.scrollTop = 0;
     };

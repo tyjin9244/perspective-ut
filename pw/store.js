@@ -50,7 +50,7 @@ export function defaultState() {
   return {
     version: 1,
     project: { name: 'Untitled project', goal: '', context: '' },
-    settings: { reducedMotion: PREFERS_REDUCED, useBuiltin: false, introDone: false },
+    settings: { reducedMotion: PREFERS_REDUCED, useBuiltin: false, rag: true, introDone: false },
     designs: [], selected: [], baselineDesignId: null,
     global: [], groups, residents,
     constraints: [], mail: [], mailTriggers: {},

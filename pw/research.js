@@ -230,8 +230,9 @@ export async function runExperiment({ groupId, designIds, kind, residentIds }) {
   for (const d of designs) imgs.push({ name: d.name, image: (await prep(d.id, store.image(d.id))).image });
   hooks.progress(groupId, 'reacting');
   try {
-    const out = await post('react', { kind, designs: imgs, residents: people.map(r => ({ id: r.id, name: r.name, profile: r.profile, memory: r.memory })), contexts, understanding: u, evidence, useBuiltin: st.settings.useBuiltin });
+    const out = await post('react', { kind, designs: imgs, residents: people.map(r => ({ id: r.id, name: r.name, profile: r.profile, memory: r.memory })), contexts, understanding: u, evidence, useBuiltin: st.settings.useBuiltin, groupKind: g.kind, rag: st.settings.rag !== false });
     exp.reactions = out.reactions || []; exp.model = out.model; exp.status = 'done';
+    exp.retrieval = out.retrieval || null; exp.rag = out.rag !== false; // which real-behaviour evidence this run used (Research Notebook)
   } catch (e) { exp.status = 'error'; exp.error = e.message; store.save('experiments'); throw e; }
   // memory: each resident remembers only their own session
   for (const rx of exp.reactions) { const r = store.resident(rx.residentId); if (!r || rx.error) continue;
@@ -256,8 +257,9 @@ export async function interview(expId, residentId, question, region) {
   if (region && main) reg = { label: region.label, bbox: region.bbox, crop: await cropRegion(store.image(main.id), region.bbox) };
   const rx = exp.reactions.find(x => x.residentId === residentId);
   const out = await post('interview', { resident: { name: r.name, profile: r.profile, memory: { sessions: r.memory.sessions.filter(s => s.experimentId !== exp.id) } }, designs, region: reg, question,
-    history: conv.slice(0, -1), context: ctxForApi(effective(exp.groupId, residentId)), understanding: main?.understanding, firstImpression: rx?.first_impression });
-  conv.push({ role: 'resident', text: out.reply, mood: out.mood, regions: out.referenced_region_ids || [], notable: out.notable || null, ts: Date.now() });
+    history: conv.slice(0, -1), context: ctxForApi(effective(exp.groupId, residentId)), understanding: main?.understanding, firstImpression: rx?.first_impression,
+    evidenceIds: rx?.evidence_given || [], rag: exp.rag !== false });
+  conv.push({ role: 'resident', text: out.reply, mood: out.mood, regions: out.referenced_region_ids || [], notable: out.notable || null, grounding: out.grounding || null, ts: Date.now() });
   const mem = r.memory.sessions.find(s => s.experimentId === exp.id);
   if (mem) mem.summary = (mem.summary + ` | Asked: ${question.slice(0, 80)} → ${out.reply.slice(0, 140)}`).slice(-900);
   store.save('experiments');
@@ -298,11 +300,13 @@ export function diffExperiments(a, b) {
 }
 const summarizeExp = e => ({ when: new Date(e.ts).toLocaleString(), group: e.groupName, design: e.designNames.join(' + '), kind: e.kind,
   conditions: { global: e.snapshot.global.map(c => c.label), local: e.snapshot.group.map(c => c.label) }, constraints: e.snapshot.constraints.map(c => c.title),
+  conditionObjs: [...e.snapshot.global, ...e.snapshot.group].map(c => ({ label: c.label, detail: c.detail, axis: c.axis, value: c.value })),
   reactions: e.reactions.filter(x => !x.error).map(x => ({ who: e.residentNames[x.residentId], first: x.first_impression, interpretation: x.interpretation, mood: x.mood, influence: x.context_influence })) });
 export async function compareExperiments(aId, bId) {
   const a = S().experiments.find(e => e.id === aId), b = S().experiments.find(e => e.id === bId);
   const diff = diffExperiments(a, b);
-  const out = await post('compare', { a: summarizeExp(a), b: summarizeExp(b), diff });
+  const und = store.design(b.designIds[b.designIds.length - 1])?.understanding;
+  const out = await post('compare', { a: summarizeExp(a), b: summarizeExp(b), diff, understanding: und, rag: S().settings.rag !== false });
   const rec = { id: uid('cmp'), ts: Date.now(), a: aId, b: bId, diff, ...out };
   (S().comparisons = S().comparisons || []).unshift(rec); store.save('comparisons'); return rec;
 }
@@ -318,7 +322,8 @@ export async function askMentor(question, designIds) {
     insights: st.insights.slice(0, 12).map(i => ({ title: i.title, observation: i.observation, interpretation: i.interpretation, group: i.groupName, design: i.designName })),
     experiments: st.experiments.filter(e => e.status === 'done').slice(-8).map(summarizeExp),
     constraints: st.constraints.filter(c => c.active).map(c => ({ title: c.title, description: c.description, status: c.status, scope: c.scope, source: c.source, hypothetical: c.hypothetical })),
-    evidence: retrieve(q), useBuiltin: st.settings.useBuiltin });
+    evidence: retrieve(q), useBuiltin: st.settings.useBuiltin, rag: st.settings.rag !== false,
+    conditions: [...st.global, ...st.groups.flatMap(g => g.conditions)].map(c => ({ label: c.label, detail: c.detail, axis: c.axis, value: c.value })) });
   h.push({ role: 'mentor', text: out.reply, data: out, ts: Date.now() }); store.save('mentor');
   return out;
 }

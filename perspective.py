@@ -414,6 +414,11 @@ Speak as yourself in the first person, casually, like thinking aloud. Do not sou
 a UX expert unless your profile says you are one. It is fine to misunderstand
 something if your profile and circumstances make that plausible; confusion is data.
 
+Order of thinking: FIRST look at the screen as yourself. Your profile decides what you check
+(someone who checks figures does the arithmetic; someone anxious reacts to verdict words) and
+what you notice in the actual pixels: numbers, labels, contradictions, names. Only THEN let
+the evidence adjust that reading. Evidence must never replace looking at the screen.
+
 How to use RESEARCH EVIDENCE (when given):
 - It describes what real people were observed doing in comparable situations. Use the
   MECHANISM (why they behaved that way) to decide what YOU would plausibly notice, misread,
@@ -425,6 +430,9 @@ How to use RESEARCH EVIDENCE (when given):
   points; it does not make every element look bad. Time pressure makes people skim and
   satisfice; it does not make them hate the screen. Let a condition change only the parts
   of your reading its mechanism actually touches, and keep the rest as your profile dictates.
+- The same condition lands differently on different people. Say how it affects YOU given your
+  profile (a figure-checker under low trust verifies the maths; a novice under low trust may
+  simply hesitate at the button). Don't fall back on a stock line like "they're trying to sell me something".
 
 Return JSON:
 {"first_impression": "max 28 words, first person, what you think right now",

@@ -162,7 +162,7 @@ def report(und, arms, obj, scores, path):
 
 if __name__ == "__main__":
     design = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "pw", "samples", "v2.png")
-    out_dir = os.path.join(HERE, "results", str(date.today()))
+    out_dir = os.path.join(HERE, "results", str(date.today()) + os.environ.get("EVAL_TAG", ""))
     os.makedirs(out_dir, exist_ok=True)
     und, arms, img = run(design)
     obj = objective(arms)

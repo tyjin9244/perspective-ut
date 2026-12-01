@@ -324,20 +324,23 @@ def retrieve(design=None, conditions=None, people=None, kind=None, k=8, ask=None
     return res
 
 
-def for_person(entries, person, axes=None):
-    """Subset of the group's retrieved entries that applies to one resident:
-    entries meant for everyone, for their knowledge level / familiarity, or for a
-    condition that is actually active for them."""
+def for_person(entries, person, axes=None, cap=3):
+    """Subset of the group's retrieved entries for one resident. Person-specific entries
+    (their knowledge level, returning status, or a condition active for them) come first and
+    at most ONE shared "everyone" entry is added, so evidence doesn't make everyone alike.
+    (v2 eval: when all three residents got the same shared case, diversity dropped.)"""
     lvl = _norm_level((person or {}).get("knowledge"))
     fam = (person or {}).get("familiarity") or ""
     axes = set(axes or [])
-    out = []
+    specific, shared = [], []
     for e in entries:
         tgt = (e.get("for") or "everyone").lower().strip()
-        if tgt in ("everyone", "all", lvl) or (tgt == "returning" and fam == "returning") or \
+        if tgt == lvl or (tgt == "returning" and fam == "returning") or \
            (tgt.startswith("condition:") and tgt.split(":", 1)[1].strip() in axes):
-            out.append(e)
-    return out[:5]
+            specific.append(e)
+        elif tgt in ("everyone", "all"):
+            shared.append(e)
+    return (specific[:cap - 1] + shared[:1]) if shared else specific[:cap]
 
 
 def evidence_block(entries, header="RESEARCH EVIDENCE (real observed behaviour unless marked PRINCIPLE / PROJECT)"):

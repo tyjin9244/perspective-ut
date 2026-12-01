@@ -46,7 +46,7 @@ exists in a stored source file (see step 4).
 
 1. **Discover** (`research/pipeline/collect.py discover`). Searched 11 GOV.UK-family blogs with 10 queries each
    ("usability testing", "users told us", "participants struggled", "dashboard users"…) and arXiv with 18 queries
-   aimed at the brief's domains. Result: 1,213 blog posts and 155 papers as candidates.
+   aimed at the brief's domains. Result: 1,213 blog posts and 155 papers as candidates (plus 120 more papers in the gap round; 1,488 in total).
 2. **Fetch.** Stored each page's article text (HTML stripped) with URL, publisher, date and licence. For arXiv,
    kept findings/results sections and dropped related work, method boilerplate and references.
 3. **First selection attempt: keyword score. Rejected.** We ranked by how often "participants", "users told us",
@@ -157,3 +157,20 @@ See `research/eval/` and the latest `results/<date>/report.md`. Same image, same
 same conditions. Only `rag` changes. A blind Claude judge scores shuffled, unlabeled sets. Objective measures:
 negative-mood share with and without conditions (does "Low trust" just turn everything negative?), evidence
 cited per person, and retrieval counts.
+
+### What the evaluation changed
+
+- **Iteration 1 showed RAG making reactions worse.** All three residents leaned on the same time-pressure case, and
+  evidence displaced looking at the screen (nobody caught a visible arithmetic error).
+- **Three fixes:**
+  1. Thinking order: screen first, evidence second.
+  2. "The same condition lands differently on different people."
+  3. Person-specific evidence first, at most one shared entry.
+- **Iteration 2:** the RAG set without conditions was rated the most profile-driven of the four. With conditions, it
+  used them slightly better than the baseline.
+- **Still open:** condition use is weak (2–3/5) in every arm. Details and caveats: `research/eval/EVAL.md`.
+
+### Final dataset
+
+759 verified cases from 134 sources. 302 have verified participant quotes. Full funnel and licences:
+`DATA_SOURCES.md`.

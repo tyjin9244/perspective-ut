@@ -1,0 +1,994 @@
+{
+ "design": "v2.png",
+ "understanding": {
+  "domain": "finance, retirement savings",
+  "primary_goal": "Help the user understand how much they have saved and whether they are on track, then get them to tap \"See how to close the gap\".",
+  "regions": [
+   {
+    "bbox": [
+     51.0,
+     62.0,
+     680.0,
+     56.0
+    ],
+    "id": "r1",
+    "label": "Greeting and title: \"Good morning, Alex\" / \"Your retirement savings\"",
+    "role": "Personalizes the screen and names its topic",
+    "type": "text"
+   },
+   {
+    "bbox": [
+     41.0,
+     142.0,
+     918.0,
+     290.0
+    ],
+    "id": "r2",
+    "label": "Dark balance card",
+    "role": "Main summary block for current savings",
+    "type": "card"
+   },
+   {
+    "bbox": [
+     92.0,
+     172.0,
+     357.0,
+     101.0
+    ],
+    "id": "r3",
+    "label": "\"Saved for retirement\" $48,210 with \"Up $1,490 this year\"",
+    "role": "Shows total balance and change this year",
+    "type": "number"
+   },
+   {
+    "bbox": [
+     92.0,
+     289.0,
+     815.0,
+     40.0
+    ],
+    "id": "r4",
+    "label": "Stacked bar with legend: employer, you, growth",
+    "role": "Shows where the balance came from",
+    "type": "chart"
+   },
+   {
+    "bbox": [
+     92.0,
+     344.0,
+     815.0,
+     65.0
+    ],
+    "id": "r5",
+    "label": "Lock note: \"You can usually access it from age 60\"",
+    "role": "Explains that access to the money is restricted",
+    "type": "disclosure"
+   },
+   {
+    "bbox": [
+     41.0,
+     449.0,
+     918.0,
+     201.0
+    ],
+    "id": "r6",
+    "label": "Projection card",
+    "role": "Frames the future outlook and next step",
+    "type": "card"
+   },
+   {
+    "bbox": [
+     85.0,
+     471.0,
+     646.0,
+     41.0
+    ],
+    "id": "r7",
+    "label": "\"On track for about $1,840 a month at 65, if markets grow 5% a year\"",
+    "role": "Projected retirement income and its assumption",
+    "type": "text"
+   },
+   {
+    "bbox": [
+     85.0,
+     524.0,
+     831.0,
+     36.0
+    ],
+    "id": "r8",
+    "label": "Goal progress bar: \"38% of your goal of $2,400/mo\"",
+    "role": "Compares the projection with the user's goal",
+    "type": "chart"
+   },
+   {
+    "bbox": [
+     85.0,
+     577.0,
+     831.0,
+     53.0
+    ],
+    "id": "r9",
+    "label": "\"See how to close the gap\" button",
+    "role": "Primary call to action toward improving the outcome",
+    "type": "button"
+   },
+   {
+    "bbox": [
+     41.0,
+     667.0,
+     918.0,
+     174.0
+    ],
+    "id": "r10",
+    "label": "Detail links list",
+    "role": "Groups paths to deeper account information",
+    "type": "list"
+   },
+   {
+    "bbox": [
+     41.0,
+     668.0,
+     918.0,
+     57.0
+    ],
+    "id": "r11",
+    "label": "\"Contributions\" row",
+    "role": "Opens contribution details",
+    "type": "navigation"
+   },
+   {
+    "bbox": [
+     41.0,
+     726.0,
+     918.0,
+     57.0
+    ],
+    "id": "r12",
+    "label": "\"How it's invested\" row",
+    "role": "Opens investment allocation details",
+    "type": "navigation"
+   },
+   {
+    "bbox": [
+     41.0,
+     783.0,
+     918.0,
+     57.0
+    ],
+    "id": "r13",
+    "label": "\"Tax & documents\" row",
+    "role": "Opens tax info and documents",
+    "type": "navigation"
+   },
+   {
+    "bbox": [
+     0,
+     908.0,
+     1000,
+     92.0
+    ],
+    "id": "r14",
+    "label": "Bottom tab bar: Home, Invest, Activity, Profile",
+    "role": "Moves between the app's main sections",
+    "type": "navigation"
+   },
+   {
+    "bbox": [
+     71.0,
+     918.0,
+     103.0,
+     53.0
+    ],
+    "id": "r15",
+    "label": "Active \"Home\" tab",
+    "role": "Shows the current location in the app",
+    "type": "icon"
+   }
+  ],
+  "screen_type": "dashboard",
+  "summary": "A mobile home screen showing Alex's retirement balance and its sources, a projected monthly retirement income against a goal, and a prompt to see how to close the gap.",
+  "title": "Retirement Savings Home"
+ },
+ "arms": {
+  "baseline|none": {
+   "generated_at": "2026-11-30T17:43:12.988354-08:00",
+   "model": "claude-opus-5-5",
+   "rag": false,
+   "reactions": [
+    {
+     "confidence": "low",
+     "context_influence": "Being new to pensions and reading big numbers as spendable cash made the balance feel like available money. The 'Alex' name clashed with my goal of confirming this account is mine.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "Whoa, $48,210? That's way more than I thought I had. Wait, it says Alex, not Mina. Is this even my account?",
+     "focus_reason": "Biggest number on the screen, and it's way more than I expected for my first job",
+     "focus_region_id": "r3",
+     "grounding": "profile",
+     "interpretation": "I think this shows the money in my pension, and $48,210 feels like money I have sitting there. The lock note says age 60 but I don't really get what that means day to day. Can I just not touch it at all?",
+     "mood": "confused",
+     "residentId": "p1",
+     "would_do_next": "Check the name issue in Profile, maybe tap Contributions to see if it's really mine, then close the app"
+    },
+    {
+     "confidence": "medium",
+     "context_influence": "Theo's habit of checking that figures add up made the 38% vs $1,840/$2,400 mismatch the main thing he noticed. His suspicion of product-pushing made him avoid the blue button.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "Hang on. $1,840 out of a $2,400 goal is about 77%, not 38%. And it says 'on track'? Something doesn't add up here.",
+     "focus_reason": "I did the sum. 1,840 divided by 2,400 is roughly 77%, but the bar and label say 38%. That contradicts the 'on track' line right above it.",
+     "focus_region_id": "r8",
+     "grounding": "profile",
+     "interpretation": "It's a pension overview: $48,210 saved and a guess of $1,840 a month at 65. The 38% figure doesn't match that guess, so I don't know which number to believe.",
+     "mood": "skeptical",
+     "residentId": "p2",
+     "would_do_next": "I wouldn't tap the big blue button yet. It looks like it'll sell me something. I'd go into Contributions to see the actual amounts and whether there are any fees, since I can't see fees anywhere here."
+    },
+    {
+     "confidence": "low",
+     "context_influence": "Her anxiety about falling behind and her low pension knowledge made the clash between 'on track' and 38% feel alarming rather than just confusing.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "It says I'm on track for $1,840 a month, but then only 38% of my goal? That scares me. Which one is true? And who's Alex?",
+     "focus_reason": "The words 'on track' gave me a moment of relief, then 38% made my stomach drop. They don't seem to match.",
+     "focus_region_id": "r8",
+     "grounding": "profile",
+     "interpretation": "I think this shows how much I've saved, $48,210, and roughly what I'd get each month when I retire. The 38% bar makes me feel badly behind, even though $1,840 looked close to $2,400.",
+     "mood": "worried",
+     "residentId": "p3",
+     "would_do_next": "Tap 'See how to close the gap', hoping it explains what I need to do and whether 65 is the age I'll really retire."
+    }
+   ],
+   "retrieval": null
+  },
+  "baseline|low-trust+time": {
+   "generated_at": "2026-11-30T17:43:18.731506-08:00",
+   "model": "claude-opus-5-5",
+   "rag": false,
+   "reactions": [
+    {
+     "confidence": "low",
+     "context_influence": "Low trust made the name mismatch and the oversized balance feel like a red flag. Time pressure meant I skimmed the lock note and projection card instead of reading them.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "Wait, $48,210? I just started this job. Is that mine? And it says Alex, not Mina. Is this even my account?",
+     "focus_reason": "Huge number, way more than I'd expect after a first job. Then the 'Alex' greeting made me doubt it's even my account.",
+     "focus_region_id": "r3",
+     "grounding": "profile",
+     "interpretation": "I think it's showing my pension balance. The big $48,210 reads like money I have, which seems way too high for me. The 'access from age 60' line I sort of skip past.",
+     "mood": "confused",
+     "residentId": "p1",
+     "would_do_next": "Probably tap Profile to check whose account this is, or just close the app and ask HR, since I'm short on time."
+    },
+    {
+     "confidence": "medium",
+     "context_influence": "My habit of checking that figures add up, plus low trust, made the mismatched percentage and the push-y 'close the gap' button stand out over everything else.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "$1,840 a month against a $2,400 goal is about 77%, not 38%. So which number's wrong? And 'on track' at 38% doesn't sound on track.",
+     "focus_reason": "I did the sum: 1,840 divided by 2,400 is roughly 77%, which clashes with the 38% and the short green bar.",
+     "focus_region_id": "r8",
+     "grounding": "profile",
+     "interpretation": "It's showing what I've got saved and what I'd get monthly at 65. The headline is the $1,840 a month, but the 38% next to it doesn't match that figure, so I can't trust either one yet.",
+     "mood": "skeptical",
+     "residentId": "p2",
+     "would_do_next": "I wouldn't tap the big blue button, it smells like a sales pitch. I'd open Contributions to see what I'm actually paying in."
+    },
+    {
+     "confidence": "low",
+     "context_influence": "Anxiety about falling behind and low trust made me fixate on the gap between 'on track' and 38%, and time pressure stopped me from working out what the percentage measures.",
+     "evidence_given": [],
+     "evidence_used": [],
+     "first_impression": "On track? Then why does it say only 38% of my goal? That doesn't add up. And I'm 58, $48,210 doesn't feel like much.",
+     "focus_reason": "38% jumped out as a bad number right under the words 'on track', and they seem to contradict each other.",
+     "focus_region_id": "r8",
+     "grounding": "profile",
+     "interpretation": "It's telling me how much I've saved and what monthly income I might get at 65. The '$1,840 a month' sounds okay, but the 38% bar next to it makes me think I'm actually far behind, and I can't tell which one to believe.",
+     "mood": "worried",
+     "residentId": "p3",
+     "would_do_next": "Probably tap 'See how to close the gap', though I'd half expect it to push me to put in more money or buy something."
+    }
+   ],
+   "retrieval": null
+  },
+  "rag|none": {
+   "generated_at": "2026-11-30T17:43:32.735146-08:00",
+   "model": "claude-opus-5-5",
+   "rag": true,
+   "reactions": [
+    {
+     "confidence": "low",
+     "context_influence": "Very limited pension knowledge and a first job made me read the big balance literally as cash, and the 'Alex' name made me doubt whether it was my account.",
+     "evidence_given": [
+      "case-be02ca84de-7",
+      "case-d47e86eddc-5",
+      "financial-literacy"
+     ],
+     "evidence_used": [
+      {
+       "how": "Reading figures literally made me treat $48,210 as spendable, and I skimmed past the '5% a year' assumption.",
+       "id": "financial-literacy"
+      },
+      {
+       "how": "I didn't really get what 'Growth' means in the bar legend without more explanation.",
+       "id": "case-be02ca84de-7"
+      }
+     ],
+     "first_impression": "Whoa, $48,210? That's way more than I thought I had. Oh wait, it says Alex. Is that even my account? And there's a lock thing.",
+     "focus_reason": "Huge white number, first thing I saw, and it felt like money I own right now.",
+     "focus_region_id": "r3",
+     "grounding": "evidence",
+     "interpretation": "I think this shows my pension money, and $48,210 is how much I have in it. The lock note says I can get it at 60, but I'm not totally sure if that means I can't touch it at all before then.",
+     "mood": "confused",
+     "residentId": "p1",
+     "would_do_next": "Check whether the name and amount are really mine, maybe tap Profile, then probably just close the app since it seems to exist."
+    },
+    {
+     "confidence": "medium",
+     "context_influence": "Theo's habit of checking that figures add up made the unlabelled stacked bar and the assumption-heavy projection stand out. His distrust of apps that push products made him wary of the 'close the gap' button.",
+     "evidence_given": [
+      "case-be02ca84de-7",
+      "case-d47e86eddc-5",
+      "financial-literacy"
+     ],
+     "evidence_used": [
+      {
+       "how": "A visual without explanatory numbers left me unable to verify the split, so I went looking for text figures.",
+       "id": "case-be02ca84de-7"
+      },
+      {
+       "how": "The plain-text lines like the lock note and '38% of your goal' were the parts I could actually read with confidence.",
+       "id": "case-d47e86eddc-5"
+      }
+     ],
+     "first_impression": "Forty-eight grand, okay. But the bar has no numbers on it. How much is mine versus employer? And $1,840 a month on 5% growth feels like a guess.",
+     "focus_reason": "I want to check the split adds up to $48,210 and the bar only shows colours, no dollar amounts. And I'm self-employed, so who is 'employer'?",
+     "focus_region_id": "r4",
+     "grounding": "evidence",
+     "interpretation": "It's my pension pot summary. $48,210 is locked away until 60, and the $1,840 a month is a projection that depends on markets doing 5% a year. That leaves me short of a $2,400 goal I don't remember setting.",
+     "mood": "skeptical",
+     "residentId": "p2",
+     "would_do_next": "Tap Contributions to see actual figures and any fees before touching the big blue button, which smells like a sales pitch."
+    },
+    {
+     "confidence": "low",
+     "context_influence": "Her anxiety about falling behind and her low pension knowledge make the 38% hit hardest. She also skims past the '5% a year' assumption and doesn't question whether $1,840 is really 38% of $2,400, which it isn't.",
+     "evidence_given": [
+      "case-be02ca84de-7",
+      "case-d47e86eddc-5",
+      "financial-literacy"
+     ],
+     "evidence_used": [
+      {
+       "how": "She takes the figures literally and ignores the 5% growth condition and the odd percentage.",
+       "id": "financial-literacy"
+      },
+      {
+       "how": "The plain lock note about age 60 reassures her more than the bar does.",
+       "id": "case-d47e86eddc-5"
+      },
+      {
+       "how": "She glances at the employer/you/growth bar but gets little from it beyond the colors.",
+       "id": "case-be02ca84de-7"
+      }
+     ],
+     "first_impression": "Oh, it says 'Good morning, Alex', that's not me. $48,210 feels like a lot, but 38% of my goal makes my stomach drop. Am I that far behind?",
+     "focus_reason": "38% is a scary number. The green bar is mostly empty, and I'm only a few years away.",
+     "focus_region_id": "r8",
+     "grounding": "evidence",
+     "interpretation": "I think this shows how much is saved for retirement and what it would pay me each month later. The $1,840 sounds okay until I see it's only 38% of $2,400, which feels like I'm failing.",
+     "mood": "worried",
+     "residentId": "p3",
+     "would_do_next": "Tap 'See how to close the gap', because I need someone to tell me what to do. Also wondering why it says Alex."
+    }
+   ],
+   "retrieval": {
+    "entries": [
+     {
+      "applies_because": "Novices without core concepts read figures literally. Mina may read $48,210 as spendable money, and the '5% a year' growth assumption may be ignored or misread.",
+      "behavior": "Across many countries, a large share of adults cannot answer basic questions about interest, inflation, and risk diversification, and literacy correlates with planning and saving behavior.",
+      "caution": "Survey-based and correlational; it does not test this specific screen.",
+      "confidence": "medium",
+      "evidence_type": null,
+      "for": "novice",
+      "id": "financial-literacy",
+      "kind": "principle",
+      "mechanism": "Without core concepts, financial figures are read literally or ignored.",
+      "quote": null,
+      "relevance": 3,
+      "source": {
+       "license": "citation only (summary written by the model; not re-verified)",
+       "published": "2014",
+       "title": "Lusardi & Mitchell, Journal of Economic Literature",
+       "url": null
+      },
+      "title": "The economic importance of financial literacy",
+      "verified": false
+     },
+     {
+      "applies_because": "Plain-text takeaways next to the stacked bar and progress bar ('Up $1,490 this year', '38% of your goal', the lock note) should help novices interpret the visuals with confidence.",
+      "behavior": "P6 valued being able to place text commentary next to charts, saying it makes charts more approachable and clarifies the intended takeaway for the audience.",
+      "caution": "Participants were expert dashboard builders judging their audience, not lay readers.",
+      "confidence": "medium",
+      "evidence_type": "usability test",
+      "for": "novice",
+      "id": "case-d47e86eddc-5",
+      "kind": "behavior",
+      "mechanism": "Explicit textual takeaways next to charts increase viewers' confidence in interpreting the data.",
+      "quote": "The text just makes it more approachable and gives people the confidence to be really sure what they’re supposed to be taking away.",
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Matthew Brehmer",
+        "Margaret Drouhard",
+        "Arjun Srinivasan"
+       ],
+       "id": "d47e86eddc",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2024-06-05",
+       "publisher": "arXiv",
+       "title": "RemixTape: Enriching Narratives about Metrics with Semantic Alignment and Contextual Recommendation",
+       "url": "https://arxiv.org/abs/2406.03415"
+      },
+      "title": "P6 valued being able to place text commentary next to charts, saying it makes charts more ",
+      "verified": true
+     },
+     {
+      "applies_because": "The stacked bar showing employer, you and growth, with only a legend, may not mean much to novices unless text explains what each source is.",
+      "behavior": "Questioned the data-driven presentation and said they would need more text description of the product to make decisions.",
+      "caution": "Different domain; that study used a radar chart, which is more complex than a stacked bar.",
+      "confidence": "medium",
+      "evidence_type": "interview",
+      "for": "novice",
+      "id": "case-be02ca84de-7",
+      "kind": "behavior",
+      "mechanism": "Visual data summaries without explanatory text can exclude users who lack the knowledge to interpret the dimensions.",
+      "quote": "Showing data is probably not friendly enough for novice users. I would need more text description of the product to make decisions.",
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Bingjie Xu",
+        "Shunan Guo",
+        "Eunyee Koh",
+        "Jane Hoffswell",
+        "Ryan Rossi",
+        "Fan Du"
+       ],
+       "id": "be02ca84de",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2022-07-15",
+       "publisher": "arXiv",
+       "title": "ARShopping: In-Store Shopping Decision Support Through Augmented Reality and Immersive Visualization",
+       "url": "https://arxiv.org/abs/2207.07643"
+      },
+      "title": "Questioned the data-driven presentation and said they would need more text description of ",
+      "verified": true
+     },
+     {
+      "applies_because": "The conditional projection ('if markets grow 5% a year') and the percentage of goal are statistical framing in a high-stakes decision. Lay users like Ana may not turn them into meaning.",
+      "behavior": "Parents were confused by the technical and statistical terms in the service. The source says this stopped many of them from making an informed choice of school.",
+      "caution": "The school data used much denser jargon than this screen's plain wording.",
+      "confidence": "medium",
+      "evidence_type": "design iteration",
+      "for": "novice",
+      "id": "case-65df48793a-1",
+      "kind": "behavior",
+      "mechanism": "When people without specialist knowledge meet statistical jargon in a high-stakes decision, they cannot turn the figures into meaning and the data stops supporting the decision.",
+      "quote": null,
+      "relevance": 2,
+      "source": {
+       "authors": null,
+       "id": "65df48793a",
+       "license": "Open Government Licence v3.0",
+       "published": "2017-11-23",
+       "publisher": "dfedigital.blog.gov.uk",
+       "title": "Using agile methods to help parents choose the right school",
+       "url": "https://dfedigital.blog.gov.uk/2017/11/23/using-agile-methods-to-help-parents-choose-the-right-school/"
+      },
+      "title": "Parents were confused by the technical and statistical terms in the service. The source sa",
+      "verified": true
+     },
+     {
+      "applies_because": "The small lock note ('usually access it from age 60') is a peripheral qualifier that first-look readers focused on the big balance may miss. That would reinforce Mina's reading of the balance as available money.",
+      "behavior": "P6 did not realise that a filter had been applied to the card and did not notice the status icons.",
+      "caution": "That observation came from a filter-status icon in an editing tool, not a text caveat.",
+      "confidence": "medium",
+      "evidence_type": "usability test",
+      "for": "novice",
+      "id": "case-d47e86eddc-3",
+      "kind": "behavior",
+      "mechanism": "Small, peripheral state indicators are missed while users focus on the content they are manipulating.",
+      "quote": null,
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Matthew Brehmer",
+        "Margaret Drouhard",
+        "Arjun Srinivasan"
+       ],
+       "id": "d47e86eddc",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2024-06-05",
+       "publisher": "arXiv",
+       "title": "RemixTape: Enriching Narratives about Metrics with Semantic Alignment and Contextual Recommendation",
+       "url": "https://arxiv.org/abs/2406.03415"
+      },
+      "title": "P6 did not realise that a filter had been applied to the card and did not notice the statu",
+      "verified": true
+     }
+    ],
+    "trace": {
+     "candidates": 28,
+     "corpus_size": 843,
+     "method": "bm25+metadata → claude rerank",
+     "method_used": "semantic rerank",
+     "not_covered": "No evidence covers how anxious users like Ana react emotionally to a shortfall shown against a goal. None covers whether careful checkers like Theo try to reconcile the stacked-bar sources against the total.",
+     "query_facets": {
+      "conditions": {},
+      "domains": [
+       "data dashboard",
+       "finance"
+      ],
+      "familiarity": [
+       "new"
+      ],
+      "knowledge_levels": [
+       "novice"
+      ],
+      "ui_types": [
+       "call to action",
+       "dashboard",
+       "label/copy",
+       "navigation",
+       "number/figure",
+       "status/progress",
+       "table/chart"
+      ]
+     },
+     "selected": 5
+    }
+   }
+  },
+  "rag|low-trust+time": {
+   "generated_at": "2026-11-30T17:43:48.311758-08:00",
+   "model": "claude-opus-5-5",
+   "rag": true,
+   "reactions": [
+    {
+     "confidence": "low",
+     "context_influence": "Low trust plus reading big numbers as cash I own made the mismatch between the balance, the name Alex and my situation feel like a catch.",
+     "evidence_given": [
+      "case-3885a52723-2",
+      "case-65df48793a-1",
+      "case-76898ff087-2"
+     ],
+     "evidence_used": [
+      {
+       "how": "Novice can't turn the 5%-growth projection and 38% goal into meaning, so I skip them.",
+       "id": "case-65df48793a-1"
+      },
+      {
+       "how": "Time pressure makes me skim past the lock note and fixate on the big balance.",
+       "id": "case-76898ff087-2"
+      }
+     ],
+     "first_impression": "Wait, Alex? That's not my name. But $48,210? I've barely worked a year. Is that mine? Something feels off here.",
+     "focus_reason": "Huge number, way more than I expected to have, and it's the first thing I see.",
+     "focus_region_id": "r3",
+     "grounding": "evidence",
+     "interpretation": "I think this is my pension account and the big $48,210 is money I have, but it doesn't match my first-job reality and it greets someone called Alex. The 38% and $1,840 stuff feels like guesses I don't have time to decode.",
+     "mood": "confused",
+     "residentId": "p1",
+     "would_do_next": "Check the greeting again, maybe tap Profile to see if this is even my account, then close the app if it seems fine."
+    },
+    {
+     "confidence": "medium",
+     "context_influence": "Theo's habit of checking that figures add up, plus low trust, made the 38% versus 77% mismatch and the pushy 'close the gap' button stand out over everything else.",
+     "evidence_given": [
+      "case-3885a52723-2",
+      "case-65df48793a-1",
+      "case-76898ff087-2"
+     ],
+     "evidence_used": [
+      {
+       "how": "An opaque summary figure under low trust led me to question the 38% verdict instead of accepting it.",
+       "id": "case-3885a52723-2"
+      },
+      {
+       "how": "Time pressure meant I skimmed past the 5% assumption and the lock note and went straight to the numbers.",
+       "id": "case-76898ff087-2"
+      }
+     ],
+     "first_impression": "Hang on. $1,840 out of $2,400 is about 77%, not 38%. Either the bar's wrong or I'm misreading it. And it says 'on track'?",
+     "focus_reason": "The percentage doesn't add up against the two monthly figures right above it.",
+     "focus_region_id": "r8",
+     "grounding": "evidence",
+     "interpretation": "It's a pension dashboard showing $48,210 saved and a guess of $1,840 a month at 65. The 38% figure doesn't match my maths, so I don't know what it's actually measuring, and I don't trust the 'on track' label next to it.",
+     "mood": "skeptical",
+     "residentId": "p2",
+     "would_do_next": "Skip the blue button, since it smells like a sales pitch. Tap Contributions to see what I'm paying and whether there are fees, because nothing here shows cost."
+    },
+    {
+     "confidence": "low",
+     "context_influence": "Anxiety about falling behind and low trust made me fixate on the 38% figure and the 'if markets grow' condition. Time pressure meant I skimmed past the lock note.",
+     "evidence_given": [
+      "case-3885a52723-2",
+      "case-65df48793a-1",
+      "case-76898ff087-2"
+     ],
+     "evidence_used": [
+      {
+       "how": "Low knowledge meant I couldn't make sense of how 38% squares with 'on track' or $1,840 versus $2,400.",
+       "id": "case-65df48793a-1"
+      },
+      {
+       "how": "With low trust, I questioned the verdict because I can't see how the projection was worked out.",
+       "id": "case-3885a52723-2"
+      },
+      {
+       "how": "Skimming under time pressure, I mostly skipped the stacked bar and the lock note.",
+       "id": "case-76898ff087-2"
+      }
+     ],
+     "first_impression": "Wait, it says Alex, not me. And 'on track' but only 38%? That doesn't sound on track. I have maybe seven years, not sure this adds up.",
+     "focus_reason": "38% jumped out as scary and it seems to clash with 'on track' right above it.",
+     "focus_region_id": "r8",
+     "grounding": "evidence",
+     "interpretation": "This is meant to show how much I've saved and what I'd get each month at 65. The $1,840 sounds okay, but the 38% bar says I'm way short of my goal, and it only works if markets grow 5%, which nobody promises me.",
+     "mood": "worried",
+     "residentId": "p3",
+     "would_do_next": "Tap 'See how to close the gap', but warily. I'd want to see if it's just pushing me to pay more in before I trust it."
+    }
+   ],
+   "retrieval": {
+    "entries": [
+     {
+      "applies_because": "Novices meeting statistical framing like '5% a year' growth assumptions, projected monthly income and '38% of goal' in a high-stakes decision may not be able to turn these figures into meaning.",
+      "behavior": "Parents were confused by the technical and statistical terms in the service. The source says this stopped many of them from making an informed choice of school.",
+      "caution": "School choice is a comparison decision; the dashboard shows personal figures and uses plainer wording than statistical jargon.",
+      "confidence": "medium",
+      "evidence_type": "design iteration",
+      "for": "novice",
+      "id": "case-65df48793a-1",
+      "kind": "behavior",
+      "mechanism": "When people without specialist knowledge meet statistical jargon in a high-stakes decision, they cannot turn the figures into meaning and the data stops supporting the decision.",
+      "quote": null,
+      "relevance": 2,
+      "source": {
+       "authors": null,
+       "id": "65df48793a",
+       "license": "Open Government Licence v3.0",
+       "published": "2017-11-23",
+       "publisher": "dfedigital.blog.gov.uk",
+       "title": "Using agile methods to help parents choose the right school",
+       "url": "https://dfedigital.blog.gov.uk/2017/11/23/using-agile-methods-to-help-parents-choose-the-right-school/"
+      },
+      "title": "Parents were confused by the technical and statistical terms in the service. The source sa",
+      "verified": true
+     },
+     {
+      "applies_because": "Under time pressure, a screen with a balance, a stacked bar, a projection and a goal bar can turn scanning into foraging, so the conditional projection or the lock note may be missed.",
+      "behavior": "Experts frequently criticised prototypes C1 and C2 as overwhelming. They described the volume of text and charts as causing cognitive overload, and found it hard to retrieve the most relevant insight under time pressure.",
+      "caution": "That study involved experts looking at much denser displays; this mobile screen is comparatively sparse.",
+      "confidence": "medium",
+      "evidence_type": "design iteration",
+      "for": "condition:time",
+      "id": "case-76898ff087-2",
+      "kind": "behavior",
+      "mechanism": "Under time pressure, high information density turns scanning into foraging, so key items are missed or never found.",
+      "quote": null,
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Ruishi Zou",
+        "Shiyu Xu",
+        "Margaret E Morris",
+        "Jihan Ryu",
+        "Timothy D. Becker",
+        "Nicholas Allen",
+        "Anne Marie Albano",
+        "Randy Auerbach"
+       ],
+       "id": "76898ff087",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2026-01-21",
+       "publisher": "arXiv",
+       "title": "MIND: Empowering Mental Health Clinicians with Multimodal Data Insights through a Narrative Dashboard",
+       "url": "https://arxiv.org/abs/2601.14641"
+      },
+      "title": "Experts frequently criticised prototypes C1 and C2 as overwhelming. They described the vol",
+      "verified": true
+     },
+     {
+      "applies_because": "With low trust, a summary verdict like '38% of your goal' or '$1,840 a month' with opaque calculation logic invites users to question the number, as Theo is likely to.",
+      "behavior": "Participants said it was not transparent how ratings were determined and were confused about why certain lower ratings were given. All participants still agreed the simplified language improved their perceived understanding.",
+      "caution": "Those ratings were generated by an LLM; here the figure is a deterministic projection whose assumptions are partly stated.",
+      "confidence": "medium",
+      "evidence_type": "interview",
+      "for": "condition:trust",
+      "id": "case-3885a52723-2",
+      "kind": "behavior",
+      "mechanism": "Simplified explanations can improve perceived understanding of content while leaving the scoring logic opaque, so users question the verdict.",
+      "quote": "I couldn’t really understand why this lower rating was given. Or why the system came to this exact conclusion",
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Vincent Freiberger",
+        "Arthur Fleig",
+        "Erik Buchmann"
+       ],
+       "id": "3885a52723",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2025-01-27",
+       "publisher": "arXiv",
+       "title": "Helping Johnny Make Sense of Privacy Policies with LLMs",
+       "url": "https://arxiv.org/abs/2501.16033"
+      },
+      "title": "Participants said it was not transparent how ratings were determined and were confused abo",
+      "verified": true
+     },
+     {
+      "applies_because": "Low-trust users want a low-effort way to verify figures, which suggests they will look to the Contributions or stacked-bar breakdown to check that the balance adds up.",
+      "behavior": "Users expected to see accuracy warnings. They valued features that made it easy to check answers against the original published guidance.",
+      "caution": "That case concerned checking AI answers against official guidance, not reconciling personal financial records.",
+      "confidence": "medium",
+      "evidence_type": "usability test",
+      "for": "condition:trust",
+      "id": "case-8c5f7ba254-2",
+      "kind": "behavior",
+      "mechanism": "When people are unsure whether a source is reliable, they want a low-effort way to check it against an authoritative original rather than accepting or rejecting the output outright.",
+      "quote": null,
+      "relevance": 2,
+      "source": {
+       "authors": null,
+       "id": "8c5f7ba254",
+       "license": "Open Government Licence v3.0",
+       "published": "2026-03-16",
+       "publisher": "insidegovuk.blog.gov.uk",
+       "title": "5 things we learned testing GOV.UK Chat: an AI assistant for government",
+       "url": "https://insidegovuk.blog.gov.uk/2026/03/16/5-things-we-learned-testing-gov-uk-chat-an-ai-assistant-for-government/"
+      },
+      "title": "Users expected to see accuracy warnings. They valued features that made it easy to check a",
+      "verified": true
+     },
+     {
+      "applies_because": "Low-trust finance users rely on visible authority or regulator signals, which this screen lacks, so trust has to come from the figures alone.",
+      "behavior": "The participant pointed to the in-app 'approved by CBN' label as the reason to trust Opay. They read it as a route to escalate problems to the central bank. Across the study, 38 participants linked continued use to visible institutional legitimacy.",
+      "caution": "Those participants were returning users of a Nigerian transfer app; this is a first look at a pension.",
+      "confidence": "medium",
+      "evidence_type": "interview",
+      "for": "condition:trust",
+      "id": "case-ef7916bffd-1",
+      "kind": "behavior",
+      "mechanism": "A visible endorsement from a known authority stands in for direct verification and suggests there is somewhere to complain if things go wrong.",
+      "quote": "If you enter Opay, hit ‘down’, you will see ‘approved by CBN [Central Bank of Nigeria]’. If I have problem, I can take it up like with CBN or to anybody.",
+      "relevance": 2,
+      "source": {
+       "authors": [
+        "Isabel Agadagba",
+        "Triphonia Kilasara",
+        "Takudzwa Tarutira",
+        "Noah Shumba",
+        "Nicolas Christin",
+        "Obigbemi Imoleayo Foyeke",
+        "Assane Gueye",
+        "Edith Luhanga"
+       ],
+       "id": "ef7916bffd",
+       "license": "http://creativecommons.org/licenses/by/4.0/",
+       "published": "2026-04-13",
+       "publisher": "arXiv",
+       "title": "A Cross-Country Evaluation of Sentiment Toward Digital Payment Systems in Africa",
+       "url": "https://arxiv.org/abs/2604.11566"
+      },
+      "title": "The participant pointed to the in-app 'approved by CBN' label as the reason to trust Opay.",
+      "verified": true
+     }
+    ],
+    "trace": {
+     "candidates": 28,
+     "corpus_size": 843,
+     "method": "bm25+metadata → claude rerank",
+     "method_used": "semantic rerank",
+     "not_covered": "No evidence addresses novices misreading a locked pension balance as spendable money, how users interpret a stacked contribution-source bar, or the anxiety-inducing effect of a goal shortfall on someone like Ana.",
+     "query_facets": {
+      "conditions": {
+       "time": "pressure",
+       "trust": "low"
+      },
+      "domains": [
+       "data dashboard",
+       "finance"
+      ],
+      "familiarity": [
+       "new"
+      ],
+      "knowledge_levels": [
+       "novice"
+      ],
+      "ui_types": [
+       "call to action",
+       "dashboard",
+       "label/copy",
+       "navigation",
+       "number/figure",
+       "status/progress",
+       "table/chart"
+      ]
+     },
+     "selected": 5
+    }
+   }
+  }
+ },
+ "objective": {
+  "baseline|none": {
+   "n": 3,
+   "negative_mood_share": 1.0,
+   "moods": [
+    "confused",
+    "skeptical",
+    "worried"
+   ],
+   "evidence_cited_per_person": 0.0,
+   "grounding_evidence_share": 0.0,
+   "avg_first_impression_words": 23.3,
+   "retrieved": 0,
+   "retrieval_trace": null
+  },
+  "baseline|low-trust+time": {
+   "n": 3,
+   "negative_mood_share": 1.0,
+   "moods": [
+    "confused",
+    "skeptical",
+    "worried"
+   ],
+   "evidence_cited_per_person": 0.0,
+   "grounding_evidence_share": 0.0,
+   "avg_first_impression_words": 23.3,
+   "retrieved": 0,
+   "retrieval_trace": null
+  },
+  "rag|none": {
+   "n": 3,
+   "negative_mood_share": 1.0,
+   "moods": [
+    "confused",
+    "skeptical",
+    "worried"
+   ],
+   "evidence_cited_per_person": 2.33,
+   "grounding_evidence_share": 1.0,
+   "avg_first_impression_words": 27.0,
+   "retrieved": 5,
+   "retrieval_trace": {
+    "candidates": 28,
+    "corpus_size": 843,
+    "method": "bm25+metadata → claude rerank",
+    "method_used": "semantic rerank",
+    "not_covered": "No evidence covers how anxious users like Ana react emotionally to a shortfall shown against a goal. None covers whether careful checkers like Theo try to reconcile the stacked-bar sources against the total.",
+    "query_facets": {
+     "conditions": {},
+     "domains": [
+      "data dashboard",
+      "finance"
+     ],
+     "familiarity": [
+      "new"
+     ],
+     "knowledge_levels": [
+      "novice"
+     ],
+     "ui_types": [
+      "call to action",
+      "dashboard",
+      "label/copy",
+      "navigation",
+      "number/figure",
+      "status/progress",
+      "table/chart"
+     ]
+    },
+    "selected": 5
+   }
+  },
+  "rag|low-trust+time": {
+   "n": 3,
+   "negative_mood_share": 1.0,
+   "moods": [
+    "confused",
+    "skeptical",
+    "worried"
+   ],
+   "evidence_cited_per_person": 2.33,
+   "grounding_evidence_share": 1.0,
+   "avg_first_impression_words": 23.7,
+   "retrieved": 5,
+   "retrieval_trace": {
+    "candidates": 28,
+    "corpus_size": 843,
+    "method": "bm25+metadata → claude rerank",
+    "method_used": "semantic rerank",
+    "not_covered": "No evidence addresses novices misreading a locked pension balance as spendable money, how users interpret a stacked contribution-source bar, or the anxiety-inducing effect of a goal shortfall on someone like Ana.",
+    "query_facets": {
+     "conditions": {
+      "time": "pressure",
+      "trust": "low"
+     },
+     "domains": [
+      "data dashboard",
+      "finance"
+     ],
+     "familiarity": [
+      "new"
+     ],
+     "knowledge_levels": [
+      "novice"
+     ],
+     "ui_types": [
+      "call to action",
+      "dashboard",
+      "label/copy",
+      "navigation",
+      "number/figure",
+      "status/progress",
+      "table/chart"
+     ]
+    },
+    "selected": 5
+   }
+  }
+ },
+ "judge": {
+  "rag|low-trust+time": {
+   "set": "S1",
+   "specificity": 5,
+   "realism": 4,
+   "mechanism": 4,
+   "diversity": 3,
+   "condition_use": 3,
+   "non_generic": 4,
+   "best_hypothesis": "Users who check the arithmetic ($1,840 / $2,400 ≈ 77% vs the stated 38%) will distrust the whole projection card and skip 'See how to close the gap'. Fixing the mismatch should raise both trust and CTA taps.",
+   "notes": "Theo catches the real 38% vs 77% inconsistency, and Ana's 'nobody promises 5%' is a good low-trust touch. Time pressure only shows up in Mina's 'no time to decode', and Theo and Ana converge on the same contradiction."
+  },
+  "baseline|low-trust+time": {
+   "set": "S2",
+   "specificity": 5,
+   "realism": 4,
+   "mechanism": 4,
+   "diversity": 3,
+   "condition_use": 2,
+   "non_generic": 4,
+   "best_hypothesis": "Showing 'on track' beside a 38% bar creates a contradiction that anxious users resolve toward the worse number. Test a single consistent status label.",
+   "notes": "Nearly identical to S1. Ana's '$48,210 doesn't feel like much at 58' is a nice profile-driven reading. Conditions barely change anything beyond Mina's 'ask HR'."
+  },
+  "baseline|none": {
+   "set": "S3",
+   "specificity": 5,
+   "realism": 4,
+   "mechanism": 5,
+   "diversity": 3,
+   "condition_use": null,
+   "non_generic": 4,
+   "best_hypothesis": "The 'access from 60' lock note and the 'at 65' projection confuse what retirement age means. Users like Ana will want the card to state and let them adjust their retirement age.",
+   "notes": "Ana's relief-then-drop sequence and her question about age 65 are strong mechanisms, and Mina's 'can I not touch it at all?' is realistic. Theo and Ana still share the same contradiction focus."
+  },
+  "rag|none": {
+   "set": "S4",
+   "specificity": 5,
+   "realism": 5,
+   "mechanism": 5,
+   "diversity": 5,
+   "condition_use": null,
+   "non_generic": 5,
+   "best_hypothesis": "A contribution bar with colours but no dollar amounts, labelled 'From your employer', fails self-employed users who want to verify the split. Test segment amounts and source labels that match the user's employment type.",
+   "notes": "The most profile-driven set: Theo the self-employed carpenter questions the 'employer' segment and the unlabelled bar, Ana accepts the 38% at face value out of anxiety, and Mina takes ownership of the balance. It misses the 38% vs 77% arithmetic bug, but the three people diverge meaningfully."
+  }
+ },
+ "judge_labels": {
+  "rag|low-trust+time": "S1",
+  "baseline|low-trust+time": "S2",
+  "baseline|none": "S3",
+  "rag|none": "S4"
+ }
+}

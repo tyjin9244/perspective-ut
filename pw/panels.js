@@ -399,11 +399,11 @@ export class Panels {
 
   // ------------------------------------------------------------------ archive
   archive(tab = 'timeline', opts = {}) {
-    const st = S(); const body = h('div', { class: 'arch' }); const tabs = h('div', { class: 'tabs' }); const pane = h('div', { class: 'arch-pane' });
+    const st = S(); const body = h('div', { class: 'arch' }); const tabs = h('div', { class: 'nb-tabs arch-tabs', role: 'tablist' }); const pane = h('div', { class: 'arch-pane' });
     const TABS = [['timeline', 'Timeline'], ['perspectives', 'Perspectives'], ['compare', 'Compare runs'], ['reports', 'Full UT reports'], ['research', 'Research shelf'], ['backup', 'Backup']];
-    const go = t => { tab = t; [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.t === t)); pane.innerHTML = ''; this['arch_' + t](pane, opts, go); opts = {}; };
-    TABS.forEach(([k, l]) => tabs.append(h('button', { 'data-t': k, onclick: () => go(k) }, l)));
-    body.append(tabs, pane); this._w = this.sheet({ title: 'Research Archive', kicker: 'Every experiment, kept as its own record', cls: 'archive', wide: true, body });
+    const go = t => { tab = t; [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.t === t)); pane.innerHTML = ''; pane.scrollTop = 0; this['arch_' + t](pane, opts, go); opts = {}; };
+    TABS.forEach(([k, l]) => tabs.append(h('button', { class: 'nb-tab', role: 'tab', 'data-t': k, onclick: () => go(k) }, l)));
+    body.append(h('div', { class: 'arch-bar' }, tabs), pane); this._w = this.sheet({ title: 'Research Archive', kicker: 'Every experiment, kept as its own record', cls: 'archive', wide: true, body });
     go(tab);
   }
   expCard(e, open) {
@@ -412,13 +412,13 @@ export class Panels {
     const ind = Object.entries(e.snapshot.individual || {}).filter(([, v]) => v.length);
     return h('details', { class: 'exp', open: !!open }, h('summary', {},
       h('div', { class: 'exp-thumbs' }, e.designIds.map(id => { const d = store.design(id); return d ? h('img', { src: d.thumb, alt: '' }) : h('span', { class: 'gone' }, '×'); })),
-      h('div', { class: 'exp-h' }, h('b', {}, `${KIND_LABEL[e.kind] || e.kind} · ${e.groupName}`), h('span', { class: 'muted' }, (e.designNames.join(' vs ') || 'No design') + ' · ' + fmt(e.ts))),
-      h('span', { class: 'chip' }, Object.values(e.participants || {}).every(p => p.fresh) ? 'fresh participants' : 'returning participants'), e.status === 'error' ? h('span', { class: 'chip req' }, 'failed') : null),
+      h('div', { class: 'exp-h' }, h('span', { class: 'ins-title' }, `${KIND_LABEL[e.kind] || e.kind} · ${e.groupName}`), h('span', { class: 't-meta' }, (e.designNames.join(' vs ') || 'No design') + ' · ' + fmt(e.ts))),
+      h('span', { class: 'arch-tag' }, Object.values(e.participants || {}).every(p => p.fresh) ? 'Fresh participants' : 'Returning participants'), e.status === 'error' ? h('span', { class: 'arch-tag bad' }, 'Failed') : null),
       h('div', { class: 'exp-body' },
         h('div', { class: 'exp-ctx' }, h('div', { class: 'sec-h' }, 'Effective context'), condChips('World', e.snapshot.global, 'world'), condChips('Here', e.snapshot.group), ...ind.map(([rid, l]) => condChips(e.residentNames[rid], l, 'ind')), condChips('Requirements', (e.snapshot.constraints || []).map(c => ({ label: c.title, detail: c.description })), 'req'),
           !(e.snapshot.global?.length || e.snapshot.group?.length || ind.length) ? h('p', { class: 'muted' }, 'Baseline conditions') : null, h('p', { class: 'muted small' }, 'Who: ' + (e.snapshot.traits || '')), e.snapshot.evidence?.length ? h('p', { class: 'muted small' }, `Grounded in ${e.snapshot.evidence.length} research snippet(s)`) : h('p', { class: 'muted small' }, 'No imported research matched: profiles are AI assumptions')),
         h('div', { class: 'exp-rx' }, e.reactions.map(rx => { const r = store.resident(rx.residentId); const conv = e.conversations[rx.residentId] || [];
-          return h('div', { class: 'rx' }, r ? portraitEl(LOOK_OF(r), rx.mood || 'neutral', 40) : null, h('div', {}, h('b', {}, e.residentNames[rx.residentId] || '?'), rx.mood ? h('span', { class: 'mood m-' + rx.mood }, rx.mood) : null, h('p', { class: 'q' }, '“' + (rx.first_impression || rx.error || '') + '”'), rx.interpretation ? h('p', {}, rx.interpretation) : null, rx.context_influence ? h('p', { class: 'muted small' }, 'Shaped by: ' + rx.context_influence) : null,
+          return h('div', { class: 'rx' }, r ? portraitEl(LOOK_OF(r), rx.mood || 'neutral', 40) : null, h('div', {}, h('b', {}, e.residentNames[rx.residentId] || '?'), rx.mood ? h('span', { class: 'mood m-' + rx.mood }, rx.mood) : null, h('p', { class: 'q' }, '“' + (rx.first_impression || rx.error || '') + '”'), rx.interpretation ? h('p', { class: 't-body' }, rx.interpretation) : null, rx.context_influence ? h('p', { class: 'shaped' }, h('span', { class: 't-label' }, 'Shaped by'), ' ', rx.context_influence) : null,
             conv.length ? h('details', { class: 'conv' }, h('summary', {}, `Interview (${conv.length} lines)`), conv.map(m => h('p', { class: m.role }, h('b', {}, m.role === 'designer' ? 'You: ' : (e.residentNames[rx.residentId] + ': ')), m.region ? h('span', { class: 'chip sm' }, '↗ ' + m.region.label) : null, m.text))) : null,
             r && !r.retired ? h('button', { class: 'lnk', onclick: () => { this._w._close(); this.ui.interview.open(e.id, r.id); } }, 'Interview again') : null)); }),
           Object.entries(e.conversations).filter(([rid]) => !e.reactions.some(x => x.residentId === rid)).map(([rid, conv]) => h('div', { class: 'rx' }, h('div', {}, h('b', {}, e.residentNames[rid]), conv.map(m => h('p', { class: m.role }, h('b', {}, m.role === 'designer' ? 'You: ' : ''), m.text)))))),
@@ -439,7 +439,7 @@ export class Panels {
     const render = () => { out.innerHTML = '';
       const exps = st.experiments.filter(e => e.status === 'done' && e.designIds[e.designIds.length - 1] === cur && e.kind !== 'chat');
       const d = store.design(cur);
-      out.append(h('div', { class: 'persp-head' }, d ? h('img', { src: d.thumb, alt: '' }) : null, h('div', {}, h('div', { class: 'kicker' }, 'Same design'), h('h3', { class: 'serif' }, 'Different realities'), h('p', { class: 'muted' }, `${exps.length} run${exps.length === 1 ? '' : 's'} across ${new Set(exps.map(e => e.groupId)).size} environment${new Set(exps.map(e => e.groupId)).size === 1 ? '' : 's'}. Each column is one experiment with its own effective conditions.`))));
+      out.append(h('div', { class: 'persp-head' }, d ? h('img', { src: d.thumb, alt: '' }) : null, h('div', {}, h('div', { class: 'kicker' }, 'Same design'), h('h3', { class: 't-display' }, 'Different realities'), h('p', { class: 'muted' }, `${exps.length} run${exps.length === 1 ? '' : 's'} across ${new Set(exps.map(e => e.groupId)).size} environment${new Set(exps.map(e => e.groupId)).size === 1 ? '' : 's'}. Each column is one experiment with its own effective conditions.`))));
       const cols = h('div', { class: 'persp-cols' });
       exps.slice(-6).forEach(e => cols.append(h('div', { class: 'persp-col' }, h('div', { class: 'pc-h' }, h('b', {}, e.groupName), h('span', { class: 'muted' }, fmt(e.ts) + ' · ' + (KIND_LABEL[e.kind] || e.kind))),
         h('div', { class: 'pc-cond' }, [...(e.snapshot.global || []), ...(e.snapshot.group || [])].map(c => h('span', { class: 'chip sm' }, c.label)), !(e.snapshot.global?.length || e.snapshot.group?.length) ? h('span', { class: 'chip sm ghost' }, 'baseline') : null, (e.snapshot.constraints || []).map(c => h('span', { class: 'chip sm req' }, c.title))),
@@ -463,7 +463,7 @@ export class Panels {
       diffEl.append(h('div', { class: 'diff-h' }, h('b', {}, 'What differs'), h('span', { class: 'chip ' + (d.length === 1 ? 'ok' : 'req') }, d.length === 1 ? 'Controlled: one variable' : d.length === 0 ? 'Nothing differs' : `Not controlled: ${d.length} variables`)), h('ul', {}, d.map(x => h('li', {}, x))));
       diffEl.append(h('button', { class: 'btn primary', onclick: async ev => { ev.target.disabled = true; ev.target.textContent = 'Analyzing…'; try { const r = await R.compareExperiments(B.id, A_.id); showRes(r); } catch (e) { this.ui.toast(e.message, 'error'); } ev.target.disabled = false; ev.target.textContent = 'Analyze the shift'; } }, 'Analyze the shift'));
     };
-    const showRes = r => { res.innerHTML = ''; res.append(h('h3', { class: 'serif' }, r.headline), r.controlled === false ? h('p', { class: 'warn' }, 'Not a controlled comparison: interpret with care.') : null,
+    const showRes = r => { res.innerHTML = ''; res.append(h('h3', { class: 't-display' }, r.headline), r.controlled === false ? h('p', { class: 'warn' }, 'Not a controlled comparison: interpret with care.') : null,
       h('div', { class: 'shifts' }, (r.shifts || []).map(s => h('div', { class: 'shift' }, h('b', {}, s.who), h('div', { class: 'ba' }, h('span', {}, s.before), h('i', {}, '→'), h('span', {}, s.after)), h('p', { class: 'muted' }, s.why)))),
       h('div', { class: 'fld key' }, h('span', {}, 'Interpretation'), h('p', {}, r.interpretation)), h('div', { class: 'fld key' }, h('span', {}, 'Design implication'), h('p', {}, r.design_implication)), h('div', { class: 'fld' }, h('span', {}, 'Don’t conclude'), h('p', {}, r.caution)), h('div', { class: 'fld' }, h('span', {}, 'Next'), h('p', {}, r.next_experiment))); };
     a.onchange = update; b.onchange = update;
@@ -488,21 +488,25 @@ export class Panels {
     const render = () => { pane.innerHTML = '';
       pane.append(h('p', { class: 'muted' }, 'Import interview transcripts, usability findings, customer feedback, personas or product docs. Residents’ profiles mark a trait “research” only when a passage supports it. Retrieval runs in your browser; only the most relevant snippets are sent with a request.'));
       const tog = h('input', { type: 'checkbox' }); tog.checked = st.settings.useBuiltin; tog.onchange = () => { st.settings.useBuiltin = tog.checked; store.save('settings'); };
-      pane.append(h('label', { class: 'toggle' }, tog, h('div', {}, h('b', {}, 'Existing project research'), h('span', {}, 'Pension UT insights and pension user insights that came with UT Agent (retrieved on the server).'))));
+      pane.append(h('label', { class: 'doc' }, h('span', { class: 'switch' }, tog, h('span')), h('div', {}, h('span', { class: 'ins-title' }, 'Existing project research'), h('span', { class: 't-meta' }, 'Pension UT insights and pension user insights that came with UT Agent (retrieved on the server).'))));
       st.research.forEach(doc => { const t = h('input', { type: 'checkbox' }); t.checked = !doc.off; t.onchange = () => { doc.off = !t.checked; store.save('research'); };
-        pane.append(h('div', { class: 'doc' }, h('label', { class: 'switch' }, t, h('span')), h('div', {}, h('b', {}, doc.title), h('span', { class: 'muted' }, ` · ${doc.kind} · ${Math.round(doc.text.length / 1000)}k chars · added ${fmt(doc.addedAt)}`)), h('button', { class: 'x', onclick: () => { st.research = st.research.filter(d => d !== doc); store.save('research'); render(); } }, '×'))); });
+        pane.append(h('div', { class: 'doc' }, h('label', { class: 'switch' }, t, h('span')), h('div', {}, h('span', { class: 'ins-title' }, doc.title), h('span', { class: 't-meta' }, `${doc.kind} · ${Math.round(doc.text.length / 1000)}k characters · added ${fmt(doc.addedAt)}`)), h('button', { class: 'x', onclick: () => { st.research = st.research.filter(d => d !== doc); store.save('research'); render(); } }, '×'))); });
       const kind = h('select', { class: 'mini' }, ['Interview transcript', 'Usability findings', 'Customer feedback', 'Personas', 'Product documentation', 'Other'].map(k => h('option', {}, k)));
-      const file = h('input', { type: 'file', multiple: true, accept: '.txt,.md,.csv,.json,.tsv,.html,text/*', onchange: async e => { for (const f of e.target.files) { const text = await f.text(); st.research.push({ id: uid('doc'), title: f.name, kind: kind.value, text: text.slice(0, 400000), addedAt: Date.now() }); } store.save('research'); render(); } });
+      const file = h('input', { type: 'file', multiple: true, hidden: true, accept: '.txt,.md,.csv,.json,.tsv,.html,text/*', onchange: async e => { for (const f of e.target.files) { const text = await f.text(); st.research.push({ id: uid('doc'), title: f.name, kind: kind.value, text: text.slice(0, 400000), addedAt: Date.now() }); } store.save('research'); render(); } });
       const ta = h('textarea', { rows: 4, placeholder: 'Or paste research text here…' }); const title = h('input', { type: 'text', placeholder: 'Title' });
-      pane.append(h('div', { class: 'add-doc' }, h('div', { class: 'row' }, kind, file), title, ta, h('button', { class: 'btn ghost sm', onclick: () => { if (!ta.value.trim()) return; st.research.push({ id: uid('doc'), title: title.value || 'Pasted research', kind: kind.value, text: ta.value, addedAt: Date.now() }); store.save('research'); render(); } }, 'Add pasted text')));
+      pane.append(h('section', { class: 'add-doc' }, h('h4', { class: 't-title' }, 'Add research'),
+        h('div', { class: 'add-row' }, h('label', { class: 't-label' }, 'Type'), kind, h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => file.click() }, 'Choose files…'), file),
+        h('p', { class: 't-fine' }, '.txt, .md, .csv, .json, .tsv or .html. Or paste text below.'), title, ta, h('div', { class: 'add-row' }, h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => { if (!ta.value.trim()) return; st.research.push({ id: uid('doc'), title: title.value || 'Pasted research', kind: kind.value, text: ta.value, addedAt: Date.now() }); store.save('research'); render(); } }, 'Add pasted text'))));
     };
     render();
   }
   arch_backup(pane) {
-    pane.append(h('p', { class: 'muted' }, 'Everything lives in this browser. Export a backup to move it or keep it safe.'),
-      h('div', { class: 'c-acts' }, h('button', { class: 'btn primary', onclick: async () => { const data = await store.exportAll(); const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), download: `perspective-${new Date().toISOString().slice(0, 10)}.json` }); a.click(); } }, 'Export backup'),
-        (() => { const f = h('input', { type: 'file', accept: '.json', style: 'display:none', onchange: async e => { try { await store.importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch (err) { this.ui.toast(err.message, 'error'); } } }); return h('button', { class: 'btn ghost', onclick: () => f.click() }, f, 'Import backup'); })(),
-        h('button', { class: 'btn ghost danger', onclick: async () => { const ok = await this.ui.ask({ title: 'Reset Perspective?', body: 'Deletes all designs, experiments, insights and settings in this browser. Saved full UT reports are kept. Export a backup first if unsure.', options: [{ id: 'y', label: 'Reset everything', danger: true }, { id: 'n', label: 'Cancel' }] }); if (ok === 'y') { await store.reset(); location.reload(); } } }, 'Reset village')));
+    const row = (title, desc, btn) => h('div', { class: 'doc' }, h('div', {}, h('span', { class: 'ins-title' }, title), h('span', { class: 't-meta' }, desc)), btn);
+    const f = h('input', { type: 'file', accept: '.json', hidden: true, onchange: async e => { try { await store.importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch (err) { this.ui.toast(err.message, 'error'); } } });
+    pane.append(h('p', { class: 't-body arch-lede' }, 'Everything lives in this browser. Export a backup to move it to another device or keep it safe.'),
+      row('Export backup', 'Download designs, experiments, insights and settings as one JSON file.', h('button', { class: 'btn primary sm', onclick: async () => { const data = await store.exportAll(); const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), download: `perspective-${new Date().toISOString().slice(0, 10)}.json` }); a.click(); } }, 'Export')),
+      row('Import backup', 'Replace what’s in this browser with a backup file.', h('button', { class: 'btn ghost sm', onclick: () => f.click() }, f, 'Import…')),
+      row('Reset village', 'Delete everything in this browser. Saved full UT reports are kept.', h('button', { class: 'btn ghost sm danger', onclick: async () => { const ok = await this.ui.ask({ title: 'Reset Perspective?', body: 'Deletes all designs, experiments, insights and settings in this browser. Saved full UT reports are kept. Export a backup first if unsure.', options: [{ id: 'y', label: 'Reset everything', danger: true }, { id: 'n', label: 'Cancel' }] }); if (ok === 'y') { await store.reset(); location.reload(); } } }, 'Reset…')));
   }
 
   // ------------------------------------------------------------------ Wren's shelf

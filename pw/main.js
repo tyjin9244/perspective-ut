@@ -21,6 +21,7 @@ async function boot() {
   ui.loadSamples = () => loadSamples(ui);
   window.__p = { store, ui, game, R }; // handy for debugging and automated tests
 
+  if (/pension app home/i.test(store.state.project.name || '')) { store.state.project.name = 'Enjoyable user testing tool'; store.save('project'); } // old sample name
   const p = store.state.player; const valid = p && (p.scene === 'village' || LOCATIONS[p.scene] || store.groupAt(p.scene));
   game.load(valid ? p.scene : 'village', valid ? { x: p.x, y: p.y } : null);
   ui.renderInventory(); ui.onState('init');

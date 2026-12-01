@@ -54,10 +54,23 @@ export class Interview {
     const tabs = h('div', { class: 'iv-tabs' });
     const regionChip = h('div', { class: 'region-chip' });
     const canvasCol = h('section', { class: 'iv-canvas' }, h('div', { class: 'iv-canvas-top' }, tabs, h('span', { class: 'grow' }), h('span', { class: 'muted hint' }, designs.length && !designs[0].missing ? 'Point at any part: click a region or drag a box' : '')), stage, regionChip);
+    // Tabs answer to the letter on them (A, B, C) or, for an update, to 1 / 2.
+    const tabKey = i => exp.kind === 'transition' ? String(i + 1) : String.fromCharCode(65 + i);
+    const showTab = i => { if (i < 0 || i >= designs.length || i === shown) return; shown = i; region = null; renderStage(); renderRegion(); };
+    const multi = designs.length > 1;
+    const onKey = e => {
+      if (!multi || !document.body.contains(w) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      const i = designs.findIndex((_, j) => tabKey(j).toLowerCase() === e.key.toLowerCase());
+      if (i >= 0) { e.preventDefault(); showTab(i); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showTab(shown + (e.key === 'ArrowRight' ? 1 : -1)); }
+    };
+    addEventListener('keydown', onKey);
+    const offKeys = () => removeEventListener('keydown', onKey);
     const renderStage = () => {
       stage.innerHTML = ''; tabs.innerHTML = '';
       if (!designs.length) { stage.append(h('div', { class: 'iv-empty' }, h('p', {}, 'No design in this conversation.'), h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show a design'))); return; }
-      if (designs.length > 1) designs.forEach((d, i) => tabs.append(h('button', { class: 'tab' + (i === shown ? ' on' : ''), onclick: () => { shown = i; region = null; renderStage(); renderRegion(); } }, (exp.kind === 'transition' ? (i === 0 ? 'Used to: ' : 'Now: ') : `Option ${String.fromCharCode(65 + i)}: `) + d.name)));
+      if (designs.length > 1) designs.forEach((d, i) => { const key = tabKey(i); tabs.append(h('button', { class: 'tab' + (i === shown ? ' on' : ''), title: `Press ${key}`, onclick: () => showTab(i) }, h('kbd', {}, key), (exp.kind === 'transition' ? (i === 0 ? 'Used to: ' : 'Now: ') : `Option ${String.fromCharCode(65 + i)}: `) + d.name)); });
       else tabs.append(h('span', { class: 'tab on' }, designs[0].name));
       const d = designs[shown]; const src = store.image(d.id);
       if (!src) { stage.append(h('div', { class: 'iv-empty' }, 'This design was deleted.')); return; }
@@ -137,7 +150,7 @@ export class Interview {
         setMood(out.mood); speak(out.reply, out.followups, out.notable, out.grounding); flashRegions(out.referenced_region_ids);
         if (!transcript.hidden) renderTranscript();
       } catch (e) { speak(`(${e.message})`, [q]); }
-      busy = false; askBtn.disabled = false; input.focus();
+      busy = false; askBtn.disabled = false; if (!multi) input.focus();
     };
     const saveInsight = async (focus) => {
       saveBtn.disabled = true; saveBtn.lastChild.textContent = 'Synthesizing…';
@@ -156,7 +169,8 @@ export class Interview {
       w._close();
       this.ui.show(exp.groupId, [residentId], [pick]).then(() => { const ne = this.ui.session?.exp; if (ne) this.open(ne.id, residentId); });
     };
-    setTimeout(() => input.focus(), 50);
+    if (!multi) setTimeout(() => input.focus(), 50);
+    { const close0 = w._close; w._close = () => { offKeys(); close0(); }; }
   }
 
   // ------------------------------------------------------------------ mentor
@@ -174,14 +188,12 @@ export class Interview {
       desk.append(ds);
       const exps = st.experiments.filter(e => e.status === 'done' && e.kind !== 'chat');
       desk.append(h('div', { class: 'desk-stats' }, h('div', {}, h('b', {}, exps.length), h('span', {}, 'experiments')), h('div', {}, h('b', {}, new Set(exps.map(e => e.groupId)).size), h('span', {}, 'environments')), h('div', {}, h('b', {}, st.insights.length), h('span', {}, 'insights')), h('div', {}, h('b', {}, st.constraints.filter(c => c.active).length), h('span', {}, 'requirements'))));
-      if (st.insights.length) desk.append(h('div', { class: 'desk-list' }, st.insights.slice(0, 4).map(i => h('div', { class: 'note' }, i.title))));
       const k = st.constraints.filter(c => c.active); if (k.length) desk.append(h('div', { class: 'desk-req' }, k.map(c => h('span', { class: 'chip req', title: c.description }, (c.status === 'mandatory' ? '● ' : '○ ') + c.title))));
     };
     renderDesk();
     const out = h('div', { class: 'mentor-out' });
-    const person = h('aside', { class: 'iv-person' }, portraitBox, h('div', { class: 'iv-name' }, 'Wren'), h('div', { class: 'iv-group' }, 'Senior product designer · research mentor'),
-      h('p', { class: 'iv-sum' }, 'Challenges your reading of the evidence. Cites public research from the shelf when it genuinely applies.'),
-      h('p', { class: 'fine' }, 'Advice is AI-generated from your experiments and a curated list of public sources. Check the citations.'));
+    const person = h('aside', { class: 'iv-person' }, portraitBox, h('div', { class: 'iv-name' }, 'Wren'), h('div', { class: 'iv-group' }, 'Senior product designer'),
+      h('p', { class: 'fine' }, 'AI advice based on your runs. Check the citations.'));
     const line = h('p', { class: 'dl-text' });
     const follow = h('div', { class: 'dl-follow' });
     const input = h('input', { type: 'text', class: 'dl-input', placeholder: 'Ask Wren…' });
@@ -190,19 +202,29 @@ export class Interview {
     const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge green' }, 'Senior’s Office'), h('b', {}, 'Design review with Wren'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
     w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, h('section', { class: 'iv-canvas mentor-col' }, desk, out)), dialog));
     const QUICK = ['What am I missing?', 'Do my findings contradict each other?', 'How do the requirements change my options?', 'What should I test next?'];
-    const speak = (t, qs) => { line.innerHTML = ''; const s = h('span'); line.append(s); if (st.settings.reducedMotion) s.textContent = t; else typeText(s, t, 60); line.onclick = () => s._skip && s._skip(); follow.innerHTML = ''; (qs || QUICK).forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q))); };
+    // The bar under Wren says the first two sentences; the full answer sits at the top of the desk.
+    const brief = t => { const m = (t || '').match(/^(.+?[.!?])(\s+.+?[.!?])?(\s|$)/s); return m ? (m[1] + (m[2] || '')).trim() : t; };
+    const speak = (t, qs) => { t = brief(t); line.innerHTML = ''; const s = h('span'); line.append(s); if (st.settings.reducedMotion) s.textContent = t; else typeText(s, t, 60); line.onclick = () => s._skip && s._skip(); follow.innerHTML = ''; (qs || QUICK).forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q))); };
     const renderOut = (d) => {
       out.innerHTML = '';
-      const sec = (title, items, fn) => items && items.length ? h('div', { class: 'm-sec' }, h('div', { class: 'sec-h' }, title), ...items.map(fn)) : null;
+      const SHOW = 2;
+      const card = (title, items, fn, cls = '') => {
+        if (!items || !items.length) return '';
+        const list = h('div', { class: 'm-list' }, items.slice(0, SHOW).map(fn));
+        const more = items.length > SHOW ? h('button', { class: 'lnk m-more', onclick: () => { items.slice(SHOW).forEach(x => list.append(fn(x))); more.remove(); } }, `${items.length - SHOW} more`) : '';
+        return h('div', { class: 'ws-card m-card ' + cls }, h('span', { class: 'ws-l' }, title), list, more);
+      };
       out.append(
-        sec('Questions back to you', d.challenges, t => h('p', { class: 'm-q' }, t)) || '',
-        sec('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-t' }, t)) || '',
-        sec('Needs vs requirements', d.constraint_conflicts, t => h('p', { class: 'm-t req' }, t)) || '',
-        sec('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-x' }, h('b', {}, t.what), h('span', {}, t.why))) || '',
-        d.analysis ? h('details', { class: 'm-sec m-analysis' }, h('summary', { class: 'sec-h' }, 'Wren’s full analysis'),
+        d.reply ? (() => { const txt = h('p', { class: 'clamp4' }, d.reply); const tog = h('button', { class: 'lnk m-more', onclick: () => { const open = txt.classList.toggle('clamp4'); tog.textContent = open ? 'Read all' : 'Show less'; } }, 'Read all');
+          const c = h('div', { class: 'ws-card m-card m-answer' }, h('span', { class: 'ws-l' }, 'Wren’s answer'), txt, tog); requestAnimationFrame(() => { if (txt.scrollHeight <= txt.clientHeight + 2) tog.remove(); }); return c; })() : '',
+        card('Questions back to you', d.challenges, t => h('p', { class: 'm-q' }, t)),
+        card('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-x' }, h('b', {}, t.what), h('span', {}, t.why))),
+        card('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-t' }, t)),
+        card('Needs vs requirements', d.constraint_conflicts, t => h('p', { class: 'm-t req' }, t), 'req'),
+        d.analysis ? h('details', { class: 'ws-more m-fold' }, h('summary', {}, 'Full analysis'),
           ...[['observation', 'Observation'], ['evidence', 'Evidence'], ['interpretation', 'Interpretation'], ['assumption', 'Assumption it challenges'], ['trade_off', 'Trade-off'], ['implication', 'Implication'], ['alternative_explanation', 'Alternative explanation'], ['next_experiment', 'Next experiment']]
             .filter(([k]) => d.analysis[k]).map(([k, l]) => h('div', { class: 'fld' }, h('span', {}, l), h('p', {}, d.analysis[k])))) : '',
-        sec('Research on the shelf', d.citations, c => h('div', { class: 'cite' }, h('div', { class: 'c-t' }, c.kind ? h('span', { class: 'chip ' + (c.kind === 'behavior' ? 'obs' : 'hyp') }, c.kind === 'behavior' ? 'Observed' : c.kind === 'principle' ? 'Principle' : 'Project UT') : null, ' ', c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.title) : c.title), h('div', { class: 'c-s' }, [c.source, c.year].filter(Boolean).join(', ')), c.quote ? h('p', { class: 'why-q' }, '“' + c.quote + '”') : null, h('p', {}, c.relevance), c.limitations ? h('p', { class: 'c-lim' }, c.limitations) : null)) || '',
+        d.citations?.length ? h('details', { class: 'ws-more m-fold' }, h('summary', {}, `Research cited (${d.citations.length})`), ...d.citations.map(c => h('div', { class: 'cite' }, h('div', { class: 'c-t' }, c.kind ? h('span', { class: 'chip ' + (c.kind === 'behavior' ? 'obs' : 'hyp') }, c.kind === 'behavior' ? 'Observed' : c.kind === 'principle' ? 'Principle' : 'Project UT') : null, ' ', c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.title) : c.title), h('div', { class: 'c-s' }, [c.source, c.year].filter(Boolean).join(', ')), h('p', {}, c.relevance)))) : '',
         d.limitations ? h('p', { class: 'fine' }, 'What this can’t know: ' + d.limitations) : '');
       out.scrollTop = 0;
     };

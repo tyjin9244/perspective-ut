@@ -57,11 +57,26 @@ export class UI {
     this.tipEl = h('div', { class: 'tip' }); document.body.append(this.tipEl);
     this.file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', multiple: true, style: 'display:none', onchange: e => this.importFiles([...e.target.files]) }); document.body.append(this.file);
     // global keys
+    // Every key shown on screen works, also while a panel (map, notebook, guide, settings) is
+    // open: the same key closes it, another panel key switches, a number closes it and travels.
+    // Text fields, confirmation dialogs and interviews keep their keys.
+    const PANEL = { m: 'map', n: 'notebook', '?': 'help', ',': 'settings' };
     addEventListener('keydown', e => {
-      if (this.capturing(e)) return;
-      const k = e.key.toLowerCase();
-      if (k === 'm') this.panels.map(); if (k === 'n') this.panels.notebook(); if (k === '?' || (k === '/' && e.shiftKey)) this.panels.help(); if (k === ',') this.panels.settings();
-      if (/^[1-9]$/.test(k) && !e.metaKey && !e.ctrlKey) { const loc = this.locByKey(k); if (loc) this.game.travel(loc); }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      const k = e.key === '/' && e.shiftKey ? '?' : e.key.toLowerCase();
+      const blocking = document.querySelector('.modal-wrap, .scene-wrap, .intro');
+      const sheet = [...document.querySelectorAll('.sheet-wrap')].pop();
+      if (blocking || (this.modalOpen > 0 && !sheet)) return;
+      if (PANEL[k]) {
+        e.preventDefault();
+        if (sheet && sheet._hot === k) { sheet._close(); return; }
+        this.panels[PANEL[k]]();
+        const w = [...document.querySelectorAll('.sheet-wrap')].pop(); if (w) w._hot = k;
+        return;
+      }
+      if (/^[1-9]$/.test(k)) { const loc = this.locByKey(k); if (loc) { e.preventDefault(); if (sheet) sheet._close(); this.game.travel(loc); } return; }
+      if (sheet) return;
       if (k === 'h') this.promptAction('group');
     });
     addEventListener('keydown', e => { if (e.key === 'Escape') this.closeTop(); });
@@ -90,8 +105,8 @@ export class UI {
   renderPlace() {
     if (!this.game?.scene) return; const id = this.game.sceneId; const sc = this.game.scene;
     const L = LOCATIONS[id]; const g = sc.group;
-    const name = id === 'village' ? (this.nearLocName || 'The Village') : (g ? g.name : L?.name);
-    const hint = id === 'village' ? (this.S.project.name !== 'Untitled project' ? this.S.project.name : 'Walk with WASD or click · Enter to interact') : (g ? g.purpose || g.traits : L?.hint);
+    const name = id === 'village' ? (this.nearLocName || 'Perspective') : (g ? g.name : L?.name);
+    const hint = id === 'village' ? (this.nearLocName ? LOCATIONS[Object.keys(LOCATIONS).find(k => LOCATIONS[k].name === this.nearLocName)]?.hint || '' : 'Enjoyable user testing tool') : (g ? g.purpose || g.traits : L?.hint);
     this.place.innerHTML = '';
     this.place.append(h('div', { class: 'pl-name' }, name), h('div', { class: 'pl-hint' }, hint));
     const chips = h('div', { class: 'pl-chips' });
@@ -329,17 +344,17 @@ export class UI {
     const near = (list) => { let best = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - g.player.x, e.y - g.player.y); if (d < bd) { bd = d; best = e; } } return best; };
     if (id === 'village') {
       const loc = !done.length ? 'cafe' : !done.some(e => e.location === 'library') ? 'library' : !st.mentor.history.length ? 'office' : 'plaza';
-      const d = doorOf(loc); const names = { cafe: 'Walk to the Novice Café', library: 'Try the Expert Library next', office: 'Talk it over with Wren', plaza: 'Show the regulars at the plaza' };
-      return d ? { x: d.x, y: d.y - 6, label: names[loc] } : null;
+      const d = doorOf(loc);
+      return d ? { x: d.x, y: d.y - 6, label: 'Walk to where you want to go' } : null;
     }
     const zone = t => (g.scene.interact || []).find(z => z.type === t);
-    if (id === 'office') { const w = g.ents.find(e => e.kind === 'mentor'); return w ? { x: w.x, y: w.y + 12, label: 'Talk to Wren (Enter)' } : null; }
-    if (id === 'studio') { const z = zone('studio'); return z ? { x: z.x, y: z.y, label: 'Open the workbench (Enter)' } : null; }
-    if (id === 'station') { const z = zone('world'); return z ? { x: z.x, y: z.y, label: 'Use the console (Enter)' } : null; }
-    if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records (Enter)' } : null; }
+    if (id === 'office') { const w = g.ents.find(e => e.kind === 'mentor'); return w ? { x: w.x, y: w.y + 12, label: 'Talk to Wren · Enter' } : null; }
+    if (id === 'studio') { const z = zone('studio'); return z ? { x: z.x, y: z.y, label: 'Open the workbench · Enter' } : null; }
+    if (id === 'station') { const z = zone('world'); return z ? { x: z.x, y: z.y, label: 'Use the console · Enter' } : null; }
+    if (id === 'archive') { const z = zone('archive'); return z ? { x: z.x, y: z.y, label: 'Read the records · Enter' } : null; }
     const res = near(g.residentEnts()); if (!res) return null;
     const ran = done.some(e => e.groupId === res.gid);
-    const label = !st.designs.length ? `Meet ${res.name} (add a design with + to show them)` : !st.selected.length ? `Pick a design below, then meet ${res.name}` : ran ? `Click ${res.name} to interview them` : `Walk up to ${res.name}, then press H to show everyone`;
+    const label = !st.designs.length ? 'Add a design with +' : !st.selected.length ? 'Pick a design below' : ran ? `Click ${res.name} to interview` : `Stand by ${res.name} · H to show everyone`;
     return { x: res.x, y: res.y + 12, label };
   }
   tip(text) {

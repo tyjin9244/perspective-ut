@@ -9,6 +9,10 @@ import { get, post, loadImg } from './api.js';
 const S = () => store.state;
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+// Condition tiles share one icon set (World Station and conditions boards).
+const ICON = { trust: 'lock', time: 'clock', knowledge: 'book', familiarity: 'house', complexity: 'box', information: 'star', revenue: 'cup', device: 'pencil', emotion: 'globe', other: 'star' };
+const pix = name => { const c = A.icon(name); c.className = 'pix'; return c; };
+
 export class Panels {
   constructor(ui) { this.ui = ui; }
 
@@ -36,7 +40,7 @@ export class Panels {
       ...LOTS.map((l, i) => { const gg = st.groups.find(q => q.location === 'lot' + i); return gg ? { id: 'lot' + i, name: gg.name, hint: gg.purpose || 'Custom research house', key: String(8 + i), x: l.x + 3.5, y: l.y + 2.5 } : null; }).filter(Boolean)];
     places.forEach(p => wrapMap.append(h('button', { class: 'map-pin' + (g.sceneId === p.id ? ' here' : ''), style: { left: (p.x / v.w * 100) + '%', top: (p.y / v.h * 100) + '%' }, onclick: () => go(p.id) }, h('kbd', {}, p.key), p.name)));
     const list = h('div', { class: 'map-list' }, places.map(p => h('button', { class: 'map-item', onclick: () => go(p.id) }, h('kbd', {}, p.key), h('div', {}, h('b', {}, p.name), h('span', {}, p.hint)))));
-    this._w = this.sheet({ title: 'Village map', kicker: 'Fast travel · press a number anywhere', cls: 'map', wide: true, body: h('div', { class: 'map-grid' }, wrapMap, list) });
+    this._w = this.sheet({ title: 'Perspective map', kicker: 'Fast travel · press a number anywhere', cls: 'map', wide: true, body: h('div', { class: 'map-grid' }, wrapMap, list) });
   }
 
   // ------------------------------------------------------------------ guide / settings
@@ -62,59 +66,72 @@ export class Panels {
   // ------------------------------------------------------------------ conditions board (group / individual)
   conditions(gid) {
     const g = store.group(gid); if (!g) return;
-    const body = h('div', { class: 'cond' });
+    const body = h('div', { class: 'ws cond2' });
+    let tab = this._condTab || 1;
     const rerender = () => { body.innerHTML = ''; build(); };
     const build = () => {
-      const eff = R.effective(gid);
-      const traits = h('textarea', { rows: 3 }); traits.value = g.traits; traits.onchange = () => { g.traits = traits.value; store.save('groups'); };
-      const purpose = h('input', { type: 'text' }); purpose.value = g.purpose || ''; purpose.onchange = () => { g.purpose = purpose.value; store.save('groups'); };
-      body.append(h('section', { class: 'c-sec persistent' },
-        h('div', { class: 'c-h' }, h('span', { class: 'pill' }, 'Persistent'), h('b', {}, 'Who lives here'), h('span', { class: 'muted' }, 'Characteristics of the people. They don’t change between experiments.')),
-        traits, h('label', { class: 'lbl' }, 'Research purpose'), purpose));
-      const sec = h('section', { class: 'c-sec temporary' }, h('div', { class: 'c-h' }, h('span', { class: 'pill warm' }, 'Temporary'), h('b', {}, 'Experimental conditions'), h('span', { class: 'muted' }, 'Circumstances for this run. Change one, run again, compare.')));
-      // inherited
-      const inh = h('div', { class: 'c-row' }, h('span', { class: 'c-l' }, 'From the world'));
-      if (!S().global.length) inh.append(h('span', { class: 'muted' }, 'No global conditions (set them at the World Station)'));
-      S().global.forEach(c => { const off = eff.overridden.includes(c); const auto = off && !(g.overrides || []).includes(c.id);
-        inh.append(h('button', { class: 'chip world' + (off ? ' off' : ''), title: auto ? 'Overridden by a local condition on the same dimension' : (off ? 'Switched off for this group' : 'Applies here — click to switch off for this group only'), onclick: () => { if (!auto) { R.toggleOverride(gid, c.id); rerender(); } } }, c.label, off ? h('em', {}, auto ? ' · overridden here' : ' · off here') : null)); });
-      sec.append(inh);
-      const loc = h('div', { class: 'c-row' }, h('span', { class: 'c-l' }, 'Here'));
-      g.conditions.forEach(c => loc.append(h('span', { class: 'chip on', title: c.detail || '' }, c.label, h('button', { class: 'cx', 'aria-label': 'Remove ' + c.label, onclick: () => { R.removeCondition('group', gid, c.id); rerender(); } }, '×'))));
-      if (!g.conditions.length) loc.append(h('span', { class: 'muted' }, 'Baseline'));
-      sec.append(loc);
-      const presets = h('div', { class: 'presets' }, R.PRESETS.filter(p => !g.conditions.some(c => c.label === p.label)).map(p => h('button', { class: 'chip add', title: p.detail, onclick: async () => { await R.addCondition('group', gid, { ...p }); rerender(); } }, '+ ' + p.label)));
-      sec.append(presets, this.customAdder('Describe a condition in your own words, e.g. “just read news about a data leak”', async (parsed, text) => {
-        if (parsed.kind === 'trait') { const ok = await this.ui.ask({ title: 'That sounds like who they are', body: `“${parsed.label}” reads like a persistent characteristic, not a temporary condition. Add it to who lives here?`, options: [{ id: 'trait', label: 'Add to who lives here' }, { id: 'cond', label: 'Keep it as a condition' }] });
-          if (ok === 'trait') { g.traits = (g.traits + ' ' + parsed.detail).trim(); store.save('groups'); return rerender(); } if (ok !== 'cond') return; }
-        if (parsed.kind === 'constraint') { const ok = await this.ui.ask({ title: 'That sounds like a requirement', body: 'It describes something the design must satisfy, not the users’ circumstances. Add it as a requirement for this group instead?', options: [{ id: 'req', label: 'Add as requirement' }, { id: 'cond', label: 'Keep it as a condition' }] });
-          if (ok === 'req') { const { warning } = R.addConstraint({ ...parsed.constraint, scope: 'group', groupIds: [gid] }); if (warning) this.ui.toast(warning); return rerender(); } if (ok !== 'cond') return; }
-        await R.addCondition('group', gid, { label: parsed.label, detail: parsed.detail, axis: parsed.axis || 'other', value: parsed.value || 'other', source: 'custom', original: text }); rerender();
-      }, 'condition'));
-      // individuals
-      const ind = h('div', { class: 'c-ind' }, h('div', { class: 'c-h sm' }, h('b', {}, 'Individuals'), h('span', { class: 'muted' }, 'Adjust one person without changing the group.')));
-      store.residentsOf(gid).forEach(r => {
-        const row = h('div', { class: 'ind-row' }, portraitEl(LOOK_OF(r), 'neutral', 40), h('div', { class: 'ind-main' }, h('b', {}, r.name), h('span', { class: 'muted' }, r.profile ? r.profile.summary : 'Profile forms when they first see a design'), h('div', { class: 'ind-chips' },
-          r.conditions.map(c => h('span', { class: 'chip ind', title: c.detail }, c.label, h('button', { class: 'cx', onclick: () => { R.removeCondition('individual', r.id, c.id); rerender(); } }, '×'))),
-          (() => { const sel = h('select', { class: 'mini', 'aria-label': 'Add personal condition for ' + r.name }, h('option', { value: '' }, '+ personal condition'), R.PRESETS.map(p => h('option', { value: p.label }, p.label)), h('option', { value: '__custom' }, 'Custom…'));
-            sel.onchange = async () => { if (sel.value === '__custom') { const t = await this.ui.promptText(`A personal circumstance for ${r.name}`, ''); if (t) { const p = await R.parseNote(t, 'condition').catch(() => null); await R.addCondition('individual', r.id, { label: p?.label || t.slice(0, 40), detail: p?.detail || t, axis: p?.axis || 'other', value: p?.value || 'other', source: 'custom' }); } }
-              else if (sel.value) await R.addCondition('individual', r.id, { ...R.PRESETS.find(p => p.label === sel.value) }); rerender(); }; return sel; })())));
-        ind.append(row);
-      });
-      sec.append(ind);
-      body.append(sec);
-      // effective summary
-      body.append(h('section', { class: 'c-sec eff' }, h('div', { class: 'c-h sm' }, h('b', {}, 'What the residents will experience'), h('span', { class: 'muted' }, 'This exact context is sent with every reaction and saved with each experiment.')),
-        h('p', {}, eff.all.length ? [...eff.global, ...eff.group].map(c => c.label).join(' · ') : 'Baseline (no special conditions)'),
-        eff.constraints.length ? h('p', { class: 'muted' }, 'Requirements in force: ' + eff.constraints.map(c => c.title).join(', ')) : null));
+      const eff = R.effective(gid); const people = store.residentsOf(gid);
+      const indCount = people.reduce((n, r) => n + r.conditions.length, 0);
+      const tabs = [[1, 'Conditions', g.conditions.length], [2, 'Individuals', indCount], [3, 'Who lives here', 0]];
+      body.append(h('div', { class: 'ws-steps' }, tabs.map(([n, l, c]) =>
+        h('button', { class: 'ws-step' + (tab === n ? ' on' : ''), onclick: () => { tab = this._condTab = n; rerender(); } }, h('span', { class: 'n' }, n), l, c ? h('span', { class: 'ws-count' }, c) : null))));
+
+      if (tab === 1) {
+        body.append(h('p', { class: 'ws-hint lead' }, 'What’s true for these people during this run. Change one, run again, compare.'));
+        if (S().global.length) {
+          const row = h('div', { class: 'ws-inline' }, h('span', { class: 'ws-l sm' }, 'From the World Station'));
+          S().global.forEach(c => { const off = eff.overridden.includes(c); const auto = off && !(g.overrides || []).includes(c.id);
+            row.append(h('button', { class: 'chip world' + (off ? ' off' : ''), title: auto ? 'Overridden by a condition here on the same dimension' : (off ? 'Switched off here. Click to apply again' : 'Applies here. Click to switch off for this group only'), onclick: () => { if (!auto) { R.toggleOverride(gid, c.id); rerender(); } } }, c.label, off ? h('em', {}, auto ? ' · overridden' : ' · off') : null)); });
+          body.append(row);
+        }
+        const on = new Set(g.conditions.map(c => c.label));
+        body.append(h('div', { class: 'ws-grid' }, R.PRESETS.map(pr => { const active = on.has(pr.label);
+          return h('button', { class: 'ws-tile' + (active ? ' on' : ''), title: pr.detail, 'aria-pressed': String(active), onclick: async () => {
+            if (active) R.removeCondition('group', gid, g.conditions.find(c => c.label === pr.label).id); else await R.addCondition('group', gid, { ...pr }); rerender(); } },
+            h('span', { class: 'ic' }, pix(ICON[pr.axis] || 'star')), h('b', {}, pr.label), h('span', { class: 'd' }, pr.detail), h('span', { class: 'ck' }, active ? '✓' : '')); })));
+        g.conditions.filter(c => !R.PRESETS.some(p => p.label === c.label)).forEach(c => body.append(h('div', { class: 'ws-custom' }, h('b', {}, c.label), h('span', {}, c.detail || ''), h('button', { class: 'x', 'aria-label': 'Remove ' + c.label, onclick: () => { R.removeCondition('group', gid, c.id); rerender(); } }, '×'))));
+        body.append(h('div', { class: 'ws-inline' },
+          h('details', { class: 'ws-more grow' }, h('summary', {}, 'Describe your own'), this.customAdder('e.g. “just read news about a data leak”', async (parsed, text) => {
+            if (parsed.kind === 'trait') { const ok = await this.ui.ask({ title: 'That sounds like who they are', body: `“${parsed.label}” reads like a lasting characteristic, not a condition for this run. Add it to who lives here?`, options: [{ id: 'trait', label: 'Add to who lives here' }, { id: 'cond', label: 'Keep it as a condition' }] });
+              if (ok === 'trait') { g.traits = (g.traits + ' ' + parsed.detail).trim(); store.save('groups'); return rerender(); } if (ok !== 'cond') return; }
+            if (parsed.kind === 'constraint') { const ok = await this.ui.ask({ title: 'That sounds like a requirement', body: 'It describes something the design must satisfy, not the people’s circumstances. Add it as a requirement for this group instead?', options: [{ id: 'req', label: 'Add as requirement' }, { id: 'cond', label: 'Keep it as a condition' }] });
+              if (ok === 'req') { const { warning } = R.addConstraint({ ...parsed.constraint, scope: 'group', groupIds: [gid] }); if (warning) this.ui.toast(warning); return rerender(); } if (ok !== 'cond') return; }
+            await R.addCondition('group', gid, { label: parsed.label, detail: parsed.detail, axis: parsed.axis || 'other', value: parsed.value || 'other', source: 'custom', original: text }); rerender();
+          }, 'condition')),
+          h('button', { class: 'btn ghost sm', onclick: () => { R.restoreBaseline(gid); rerender(); this.ui.toast('Restored this group’s original conditions'); } }, 'Restore original')));
+      }
+
+      if (tab === 2) {
+        body.append(h('p', { class: 'ws-hint lead' }, 'Change the situation for one person without changing the group.'));
+        people.forEach(r => {
+          const sel = h('select', { class: 'mini', 'aria-label': 'Add a condition for ' + r.name }, h('option', { value: '' }, '+ Add condition'), R.PRESETS.filter(p => !r.conditions.some(c => c.label === p.label)).map(p => h('option', { value: p.label }, p.label)), h('option', { value: '__custom' }, 'Describe your own…'));
+          sel.onchange = async () => { if (sel.value === '__custom') { const t = await this.ui.promptText(`A circumstance for ${r.name}`, ''); if (t) { const p = await R.parseNote(t, 'condition').catch(() => null); await R.addCondition('individual', r.id, { label: p?.label || t.slice(0, 40), detail: p?.detail || t, axis: p?.axis || 'other', value: p?.value || 'other', source: 'custom' }); } }
+            else if (sel.value) await R.addCondition('individual', r.id, { ...R.PRESETS.find(p => p.label === sel.value) }); rerender(); };
+          body.append(h('div', { class: 'ws-card ws-person' }, portraitEl(LOOK_OF(r), 'neutral', 44),
+            h('div', { class: 'ind-main' }, h('span', { class: 'ws-l' }, r.name), h('span', { class: 'ws-hint clamp2' }, r.profile ? r.profile.summary : 'Their profile forms when they first see a design.'),
+              h('div', { class: 'ind-chips' }, r.conditions.map(c => h('span', { class: 'chip ind', title: c.detail }, c.label, h('button', { class: 'cx', 'aria-label': 'Remove ' + c.label, onclick: () => { R.removeCondition('individual', r.id, c.id); rerender(); } }, '×'))), sel))));
+        });
+      }
+
+      if (tab === 3) {
+        const traits = h('textarea', { rows: 3 }); traits.value = g.traits; traits.onchange = () => { g.traits = traits.value; store.save('groups'); };
+        const purpose = h('input', { type: 'text' }); purpose.value = g.purpose || ''; purpose.onchange = () => { g.purpose = purpose.value; store.save('groups'); };
+        body.append(h('div', { class: 'ws-card' },
+          h('label', { class: 'ws-l' }, 'Who lives here'), h('p', { class: 'ws-hint' }, 'Lasting characteristics. They stay the same from run to run.'), traits,
+          h('label', { class: 'ws-l' }, 'Research purpose'), purpose));
+        body.append(h('div', { class: 'ws-inline' },
+          h('button', { class: 'btn ghost sm', onclick: () => { this._w._close(); this.lot(null, gid); } }, 'Duplicate with other conditions'),
+          h('button', { class: 'btn ghost sm', onclick: async () => { const m = await this.ui.ask({ title: 'Bring in fresh participants?', body: 'Current residents keep their records in the archive.', options: [{ id: 'clone', label: 'Same profiles, no memory' }, { id: 'new', label: 'New people' }, { id: 'x', label: 'Cancel' }] }); if (m === 'clone' || m === 'new') { R.freshParticipants(gid, m); this.ui.game.rebuild(); rerender(); this.ui.toast(m === 'clone' ? 'Fresh participants with the same profiles moved in' : 'New residents moved in'); } } }, 'Fresh participants')));
+      }
+
       const carried = S().selected.slice(0, 1);
-      body.append(h('div', { class: 'c-acts' },
-        h('button', { class: 'btn primary', disabled: !carried.length, title: carried.length ? '' : 'Carry a design first', onclick: () => { this._w._close(); this.ui.game.travel(g.location === 'plaza' ? 'plaza' : g.location); setTimeout(() => this.ui.show(gid, null, carried), 500); } }, carried.length ? `Run with ${store.design(carried[0])?.name}` : 'Carry a design to run'),
-        h('button', { class: 'btn ghost', onclick: () => { R.restoreBaseline(gid); rerender(); this.ui.toast('Restored this group’s original conditions'); } }, 'Restore baseline'),
-        h('button', { class: 'btn ghost', onclick: () => { this._w._close(); this.lot(null, gid); } }, 'Duplicate with different conditions'),
-        h('button', { class: 'btn ghost', onclick: async () => { const m = await this.ui.ask({ title: 'Bring in fresh participants?', body: 'Current residents keep their records in the archive.', options: [{ id: 'clone', label: 'Same profiles, no memory' }, { id: 'new', label: 'New people' }, { id: 'x', label: 'Cancel' }] }); if (m === 'clone' || m === 'new') { R.freshParticipants(gid, m); this.ui.game.rebuild(); rerender(); this.ui.toast(m === 'clone' ? 'Fresh participants with the same profiles moved in' : 'New residents moved in'); } } }, 'Fresh participants')));
+      const summary = eff.all.length ? [...eff.global, ...eff.group].map(c => c.label).join(' · ') : 'No special conditions';
+      body.append(h('div', { class: 'ws-nav ws-foot' },
+        h('div', { class: 'grow ws-sum' }, h('span', { class: 'ws-l sm' }, 'This run'), h('span', {}, summary + (indCount ? ` · ${indCount} personal` : '') + (eff.constraints.length ? ` · ${eff.constraints.length} requirement${eff.constraints.length > 1 ? 's' : ''}` : ''))),
+        h('button', { class: 'btn primary', disabled: !carried.length, title: carried.length ? '' : 'Pick a design in your inventory first', onclick: () => { this._w._close(); this.ui.game.travel(g.location === 'plaza' ? 'plaza' : g.location); setTimeout(() => this.ui.show(gid, null, carried), 500); } }, carried.length ? `Run with ${store.design(carried[0])?.name}` : 'Pick a design to run')));
     };
     build();
-    this._w = this.sheet({ title: g.name, kicker: 'Conditions board', cls: 'conditions', wide: true, body, onClose: () => this.ui.game.rebuild() });
+    this._w = this.sheet({ title: g.name, kicker: 'Conditions board', cls: 'worldsheet', body, onClose: () => this.ui.game.rebuild() });
   }
 
   customAdder(placeholder, onParsed, expect) {
@@ -173,15 +190,13 @@ export class Panels {
   // ------------------------------------------------------------------ world station
   world(step = 1) {
     const st = S(); const body = h('div', { class: 'ws' });
-    const ICON = { trust: 'lock', time: 'clock', knowledge: 'book', familiarity: 'house', complexity: 'box', information: 'star', revenue: 'cup', device: 'pencil', emotion: 'globe', other: 'star' };
-    const pix = name => { const c = A.icon(name); c.className = 'pix'; return c; };
     const render = () => {
       body.innerHTML = '';
       // stepper
       body.append(h('div', { class: 'ws-steps' }, [[1, 'Your project'], [2, 'Conditions for everyone']].map(([n, l]) =>
         h('button', { class: 'ws-step' + (step === n ? ' on' : '') + (step > n ? ' done' : ''), onclick: () => { step = n; render(); } }, h('span', { class: 'n' }, step > n ? '✓' : n), l))));
       if (step === 1) {
-        const name = h('input', { type: 'text', placeholder: 'e.g. Pension app home' }); name.value = st.project.name === 'Untitled project' ? '' : st.project.name;
+        const name = h('input', { type: 'text', placeholder: 'e.g. Checkout redesign' }); name.value = st.project.name === 'Untitled project' ? '' : st.project.name;
         const goal = h('textarea', { rows: 3, placeholder: 'e.g. Do people understand that this money can’t be spent yet?' }); goal.value = st.project.goal || '';
         const ctx = h('textarea', { rows: 2, placeholder: 'Who it’s for, where it lives…' }); ctx.value = st.project.context || '';
         const save = () => { st.project.name = name.value.trim() || 'Untitled project'; st.project.goal = goal.value.trim(); st.project.context = ctx.value.trim(); store.save('project'); this.ui.renderPlace(); };
@@ -210,7 +225,7 @@ export class Panels {
         body.append(h('div', { class: 'ws-nav' }, h('button', { class: 'btn ghost', onclick: () => { step = 1; render(); } }, '← Back'), h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: () => this._w._close() }, 'Done')));
       }
     };
-    render(); this._w = this.sheet({ title: 'World Station', kicker: 'Set up the village', cls: 'worldsheet', body });
+    render(); this._w = this.sheet({ title: 'World Station', kicker: 'Set up Perspective', cls: 'worldsheet', body });
   }
 
   // ------------------------------------------------------------------ studio
@@ -473,7 +488,7 @@ export class Panels {
     pane.append(h('p', { class: 'muted' }, 'Everything lives in this browser. Export a backup to move it or keep it safe.'),
       h('div', { class: 'c-acts' }, h('button', { class: 'btn primary', onclick: async () => { const data = await store.exportAll(); const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })), download: `perspective-${new Date().toISOString().slice(0, 10)}.json` }); a.click(); } }, 'Export backup'),
         (() => { const f = h('input', { type: 'file', accept: '.json', style: 'display:none', onchange: async e => { try { await store.importAll(JSON.parse(await e.target.files[0].text())); location.reload(); } catch (err) { this.ui.toast(err.message, 'error'); } } }); return h('button', { class: 'btn ghost', onclick: () => f.click() }, f, 'Import backup'); })(),
-        h('button', { class: 'btn ghost danger', onclick: async () => { const ok = await this.ui.ask({ title: 'Reset the village?', body: 'Deletes all designs, experiments, insights and settings in this browser. Saved full UT reports are kept. Export a backup first if unsure.', options: [{ id: 'y', label: 'Reset everything', danger: true }, { id: 'n', label: 'Cancel' }] }); if (ok === 'y') { await store.reset(); location.reload(); } } }, 'Reset village')));
+        h('button', { class: 'btn ghost danger', onclick: async () => { const ok = await this.ui.ask({ title: 'Reset Perspective?', body: 'Deletes all designs, experiments, insights and settings in this browser. Saved full UT reports are kept. Export a backup first if unsure.', options: [{ id: 'y', label: 'Reset everything', danger: true }, { id: 'n', label: 'Cancel' }] }); if (ok === 'y') { await store.reset(); location.reload(); } } }, 'Reset village')));
   }
 
   // ------------------------------------------------------------------ Wren's shelf

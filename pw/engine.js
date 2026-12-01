@@ -366,9 +366,8 @@ export class Game {
     const dx = path[0][0] - st[0], dy = path[0][1] - st[1];
     const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
     p.dir = dir;
-    const KEY = ['S / ↓', 'A / ←', 'D / →', 'W / ↑'];
-    const el = document.createElement('div'); el.className = 'nudge';
-    el.innerHTML = `<span class="nk">${KEY[dir]}</span><span class="nl">${esc(t.label)}</span><span class="ns">or click where you want to go</span>`;
+    const el = document.createElement('div'); el.className = 'nudge'; // one quiet line, no key cap
+    el.innerHTML = `<span class="nl">${esc(t.label)}</span>`;
     this.ov.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
     this.nudge = { pts: pts.slice(0, 14), end: pts[pts.length - 1], full: pts.length, el };
     this.nudgeCount = (this.nudgeCount || 0) + 1;
@@ -386,7 +385,7 @@ export class Game {
     }
     x.globalAlpha = 1;
     if (n.full <= 14) { const e = n.end; const bob = this.rm ? 0 : Math.round(Math.sin(this.t * 4) * 1.5);
-      x.fillStyle = '#d9552f'; x.fillRect(Math.round(e.x) - 2, Math.round(e.y) - 14 + bob, 5, 5); x.fillRect(Math.round(e.x) - 1, Math.round(e.y) - 9 + bob, 3, 2); x.fillRect(Math.round(e.x), Math.round(e.y) - 7 + bob, 1, 2); }
+      x.fillStyle = '#fff4d6'; x.fillRect(Math.round(e.x) - 2, Math.round(e.y) - 14 + bob, 5, 5); x.fillRect(Math.round(e.x) - 1, Math.round(e.y) - 9 + bob, 3, 2); x.fillRect(Math.round(e.x), Math.round(e.y) - 7 + bob, 1, 2); }
   }
   start() { let last = performance.now(); const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; this.update(dt); this.render(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 }

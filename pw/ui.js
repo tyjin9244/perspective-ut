@@ -113,7 +113,8 @@ export class UI {
     this.place.innerHTML = '';
     this.place.append(h('div', { class: 'pl-name' }, name), h('div', { class: 'pl-hint' }, hint));
     const chips = h('div', { class: 'pl-chips' });
-    const glob = this.S.global.filter(c => c.axis !== 'trust'); if (glob.length) // Low trust shows as the HUD switch and the rain, not a chip chips.append(h('button', { class: 'chip world', onclick: () => this.panels.world() }, 'World · ' + glob.map(c => c.label).join(', ')));
+    // Low trust shows as the HUD switch and the rain, not a chip
+    const glob = this.S.global.filter(c => c.axis !== 'trust'); if (glob.length) chips.append(h('button', { class: 'chip world', onclick: () => this.panels.world() }, 'World · ' + glob.map(c => c.label).join(', ')));
     if (g) { const e = R.effective(g.id); e.group.forEach(c => chips.append(h('button', { class: 'chip', onclick: () => this.panels.conditions(g.id) }, c.label))); if (!e.group.length) chips.append(h('button', { class: 'chip ghost', onclick: () => this.panels.conditions(g.id) }, 'Baseline conditions · edit'));
       const k = e.constraints.length; if (k) chips.append(h('button', { class: 'chip req', onclick: () => this.panels.notice() }, `${k} requirement${k > 1 ? 's' : ''}`)); }
     if (chips.children.length) this.place.append(chips);

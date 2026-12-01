@@ -21,6 +21,7 @@ async function boot() {
   ui.loadSamples = () => loadSamples(ui);
   window.__p = { store, ui, game, R }; // handy for debugging and automated tests
 
+  { let n = 0; (store.state.residents || []).forEach(r => { const before = (r.conditions || []).length; r.conditions = (r.conditions || []).filter(c => c.axis !== 'trust'); n += before - r.conditions.length; }); if (n) store.save('residents'); } // trust is set per group or world, not per person
   if (/pension app home/i.test(store.state.project.name || '')) { store.state.project.name = 'Enjoyable user testing tool'; store.save('project'); } // old sample name
   const p = store.state.player; const valid = p && (p.scene === 'village' || LOCATIONS[p.scene] || store.groupAt(p.scene));
   game.load(valid ? p.scene : 'village', valid ? { x: p.x, y: p.y } : null);

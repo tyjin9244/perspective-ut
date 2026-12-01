@@ -265,8 +265,8 @@ export class UI {
     const main = store.design(designIds[designIds.length - 1]);
     try {
       if (!residentIds) await this.game.gather(gid, main?.thumb); else { const e = ents[0]; if (e) { e.mode = 'still'; e.dir = 0; } }
-      ents.forEach(e => e.thinking = true);
-      this.session = { gid, exp: null, pending: true, kind, designIds }; this.renderStrip();
+      ents.forEach(e => { e.thinking = true; this.game.say(e.id, 'Looking at your design…', { thinking: true }); });
+      this.session = { gid, exp: null, pending: true, kind, designIds, ents: ents.map(e => e.id) }; this.renderStrip();
       const exp = await R.runExperiment({ groupId: gid, designIds, kind, residentIds });
       ents.forEach(e => e.thinking = false);
       this.session = { gid, exp, pending: false }; this.renderStrip();
@@ -277,18 +277,23 @@ export class UI {
       const ex = store.design(designIds[0]); if (residentIds) ents.forEach(e => { e.mode = 'idle'; e.wait = 8; });
       this.flash(`${KIND_LABEL[kind]} recorded · ${g.name}`);
     } catch (e) {
-      ents.forEach(x => x.thinking = false); this.session = null; this.renderStrip(); this.game.release(gid);
+      ents.forEach(x => { x.thinking = false; this.game.unsay(x.id); }); this.session = null; this.renderStrip(); this.game.release(gid);
       this.toast(e.message || 'Something went wrong.', 'error');
     } finally { this.busy = false; this.renderPrompt(); }
   }
-  progress(gid, what) { if (this.session && this.session.gid === gid) { this.session.stage = what; this.renderStrip(); } }
+  progress(gid, what) { // the waiting text changes inside each resident's bubble
+    if (!this.session || this.session.gid !== gid) return; this.session.stage = what;
+    const text = what === 'profiles' ? 'Thinking about who I am here…' : 'Looking at your design…';
+    (this.session.ents || []).forEach(id => this.game.say(id, text, { thinking: true }));
+  }
 
   renderStrip() {
     const s = this.session, el = this.strip; el.innerHTML = '';
     if (!s) { el.classList.remove('on'); return; }
     el.classList.add('on');
     const g = store.group(s.gid);
-    if (s.pending) {
+    if (s.pending) { el.classList.remove('on'); return; }
+    if (false) {
       el.append(h('div', { class: 'st-head' }, h('span', { class: 'spin' }), h('b', {}, s.stage === 'profiles' ? 'Residents are forming their backgrounds for this design…' : 'Residents are looking at your design…'), h('span', { class: 'muted' }, 'Each one reacts independently, from their own knowledge and situation.')));
       return;
     }

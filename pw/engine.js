@@ -208,7 +208,7 @@ export class Game {
       b.el.addEventListener('click', () => { const ent = this.ents.find(x => x.id === id); if (ent) this.ui.clickEntity(ent, true); }); }
     b.el.className = 'bubble' + (opts.thinking ? ' thinking' : '') + (opts.mood ? ' m-' + opts.mood : '') + (opts.small ? ' small' : '');
     const who = (this.ents.find(x => x.id === id)?.name || '').replace(/[<&]/g, '');
-    b.el.innerHTML = opts.thinking ? '<span class="dots"><i></i><i></i><i></i></span>' : `<b class="who">${who}</b><span class="txt"></span>${opts.mood ? `<span class="mood">${opts.mood}</span>` : ''}`;
+    b.el.innerHTML = opts.thinking ? (text ? `<b class="who">${who}</b><span class="txt">${String(text).replace(/[<&]/g, '')}</span>` : '') + '<span class="dots"><i></i><i></i><i></i></span>' : `<b class="who">${who}</b><span class="txt"></span>${opts.mood ? `<span class="mood">${opts.mood}</span>` : ''}`;
     if (!opts.thinking) { const t = b.el.querySelector('.txt'); if (this.rm || opts.instant) t.textContent = text; else typeText(t, text, 14); }
     const ent = this.ents.find(x => x.id === id); if (ent && opts.mood) ent.mood = opts.mood;
     b.until = opts.ttl ? this.t + opts.ttl : Infinity; requestAnimationFrame(() => b.el.classList.add('in'));
@@ -273,7 +273,25 @@ export class Game {
     // gentle light for interiors
     if (this.sceneId !== 'village') { x.setTransform(1, 0, 0, 1, 0, 0); const g = x.createRadialGradient(this.cv.width / 2, this.cv.height * 0.45, this.cv.height * 0.2, this.cv.width / 2, this.cv.height / 2, this.cv.width * 0.75); g.addColorStop(0, 'rgba(255,220,160,0)'); g.addColorStop(1, 'rgba(20,10,20,0.45)'); x.fillStyle = g; x.fillRect(0, 0, this.cv.width, this.cv.height); }
     else this.drawAtmosphere(x, cx, cy, sc);
+    if (this.raining()) this.drawRain(x);
     this.syncBubbles(); this.syncLabels(); this.ui.syncPrompt();
+  }
+  // Low trust shows as rain over the whole screen: in a house whose group has it,
+  // and in the village when it's set for the whole world or for the plaza.
+  raining() {
+    if (this.t - (this._rainAt || -9) < 0.5) return this._rain; this._rainAt = this.t;
+    const gid = this.sceneId === 'village' ? 'g_plaza' : this.scene?.group?.id;
+    let on = false; try { on = !!gid && (this.effFor(gid).all || []).some(c => c.axis === 'trust' && c.value === 'low'); } catch (e) {}
+    return (this._rain = on);
+  }
+  drawRain(x) {
+    const W = this.cv.width, H = this.cv.height, sc = this.scale; x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = 'rgba(40,52,78,0.20)'; x.fillRect(0, 0, W, H);
+    if (!this.drops || this.drops.length !== 140) this.drops = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), v: 0.8 + Math.random() * 0.5, l: 6 + Math.random() * 6 }));
+    const t = this.rm ? 0 : this.t; x.fillStyle = 'rgba(205,222,240,0.55)';
+    for (const d of this.drops) { const len = d.l * sc * 0.5, X = ((d.x * W - t * 60 * d.v * sc * 0.5) % W + W) % W, Y = (d.y * H + t * 420 * d.v) % (H + len) - len;
+      for (let i = 0; i < len; i += sc) x.fillRect(Math.round(X - i * 0.25), Math.round(Y + i), Math.max(1, sc * 0.5), sc); }
+    if (!this.rm) { x.fillStyle = 'rgba(220,232,245,0.5)'; for (let i = 0; i < 18; i++) { const ph = (this.t * 1.7 + i * 0.37) % 1, X = ((i * 997) % 1000) / 1000 * W, Y = ((i * 613) % 1000) / 1000 * H; const r = ph * 4 * sc; x.fillRect(Math.round(X - r), Math.round(Y), Math.round(r * 2), Math.max(1, sc * 0.5)); } }
   }
   // Village light: warm lamp pools, drifting petals, a golden-hour grade and a soft vignette.
   drawAtmosphere(x, cx, cy, sc) {

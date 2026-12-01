@@ -259,13 +259,13 @@ export class Interview {
         if (!items || !items.length) return '';
         const list = h('div', { class: 'm-list' }, items.slice(0, SHOW).map(fn));
         const more = items.length > SHOW ? h('button', { class: 'lnk m-more', onclick: () => { items.slice(SHOW).forEach(x => list.append(fn(x))); more.remove(); } }, `${items.length - SHOW} more`) : '';
-        return h('div', { class: 'ws-card m-card ' + cls }, h('span', { class: 'ws-l' }, title), list, more);
+        return h('section', { class: 'm-sec ' + cls }, h('h4', { class: 'm-h' }, h('span', { class: 't-title' }, title), h('span', { class: 'm-count' }, items.length)), list, more);
       };
       out.append(
-        card('Questions back to you', d.challenges, t => h('p', { class: 'm-q' }, t)),
-        card('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-x' }, h('b', {}, t.what), h('span', {}, t.why))),
-        card('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-t' }, t)),
-        card('Needs vs requirements', d.constraint_conflicts, t => h('p', { class: 'm-t req' }, t), 'req'),
+        card('Questions back to you', d.challenges, t => h('p', { class: 'm-item' }, t)),
+        card('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-item m-x' }, h('p', { class: 'm-what' }, t.what), h('p', { class: 'm-why' }, t.why))),
+        card('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-item' }, t)),
+        card('Needs vs requirements', d.constraint_conflicts, t => h('p', { class: 'm-item' }, t), 'req'),
         d.analysis ? h('details', { class: 'ws-more m-fold' }, h('summary', {}, 'Full analysis'),
           ...[['observation', 'Observation'], ['evidence', 'Evidence'], ['interpretation', 'Interpretation'], ['assumption', 'Assumption it challenges'], ['trade_off', 'Trade-off'], ['implication', 'Implication'], ['alternative_explanation', 'Alternative explanation'], ['next_experiment', 'Next experiment']]
             .filter(([k]) => d.analysis[k]).map(([k, l]) => h('div', { class: 'fld' }, h('span', {}, l), h('p', {}, d.analysis[k])))) : '',

@@ -104,7 +104,7 @@ export class Panels {
       if (tab === 2) {
         body.append(h('p', { class: 'ws-hint lead' }, 'Change the situation for one person without changing the group.'));
         people.forEach(r => {
-          const sel = h('select', { class: 'mini', 'aria-label': 'Add a condition for ' + r.name }, h('option', { value: '' }, '+ Add condition'), R.PRESETS.filter(p => !r.conditions.some(c => c.label === p.label)).map(p => h('option', { value: p.label }, p.label)), h('option', { value: '__custom' }, 'Describe your own…'));
+          const sel = h('select', { class: 'mini', 'aria-label': 'Add a condition for ' + r.name }, h('option', { value: '' }, '+ Add condition'), R.PRESETS.filter(p => p.axis !== 'trust' && !r.conditions.some(c => c.label === p.label)).map(p => h('option', { value: p.label }, p.label)), h('option', { value: '__custom' }, 'Describe your own…'));
           sel.onchange = async () => { if (sel.value === '__custom') { const t = await this.ui.promptText(`A circumstance for ${r.name}`, ''); if (t) { const p = await R.parseNote(t, 'condition').catch(() => null); await R.addCondition('individual', r.id, { label: p?.label || t.slice(0, 40), detail: p?.detail || t, axis: p?.axis || 'other', value: p?.value || 'other', source: 'custom' }); } }
             else if (sel.value) await R.addCondition('individual', r.id, { ...R.PRESETS.find(p => p.label === sel.value) }); rerender(); };
           body.append(h('div', { class: 'ws-card ws-person' }, portraitEl(LOOK_OF(r), 'neutral', 44),

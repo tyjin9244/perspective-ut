@@ -18,8 +18,10 @@
 ### AI setup
 
 - **Google Gemini only** (`ai_provider.py`). The key is the server environment variable `GEMINI_API_KEY` (`.env.local` locally, Environment Variables on Vercel). It is never sent to the browser.
-- Model: `gemini-3.5-flash` (stable, reads images). Override with `GEMINI_MODEL`. The app never switches models on its own.
-- Retries: the server retries once, only for a transient 503/500. The browser never retries. A 429 (quota) is not retried; the UI shows the cause.
+- Model: `gemini-3.5-flash` (stable, reads images). Override with `GEMINI_MODEL`.
+- Fallback: when the main model answers 503 "high demand" or its quota is used up (Google's quotas are per model), the call goes to the cheaper `gemini-3.5-flash-lite` instead, and the main model is skipped for 90 s (busy) or 10 min (quota). Override with `GEMINI_FALLBACK_MODEL`; set it empty to turn fallback off. A 503 is rejected before generation, so it isn't billed.
+- Retries: only for 503 / quota, as described above (main → fallback, then one more round after a short pause). The browser never retries. At most 4 Gemini calls run at once per server instance (`GEMINI_CONCURRENCY`).
+- Token budget: thinking is 0 for live reactions and interviews and 512 for analysis (insight, compare, Wren); images are read at medium detail except when mapping regions (high; `GEMINI_MEDIA_RES` overrides); context JSON is sent compact; Wren gets at most 6 research entries and trimmed experiment and insight summaries.
 - Call limits: 60 calls per visitor per hour; 30 per minute and 1,000 per day service-wide (per instance). Set with `AI_LIMIT_VISITOR_HOUR`, `AI_LIMIT_SERVICE_MINUTE`, `AI_LIMIT_SERVICE_DAY`.
 - Usage: every AI response carries `X-AI-Calls`, `X-AI-Input-Tokens`, `X-AI-Output-Tokens` headers. Running totals are at `/api/p/usage`.
 - The sample designs replay answers recorded in `pw/samples/scenario.json`, so they make **zero API calls**. Only designs you upload call Gemini.

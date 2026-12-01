@@ -57,9 +57,9 @@ def _data_url_to_block(data_url: str) -> dict:
     return {"type": "image", "source": {"type": "base64", "media_type": media, "data": b64}}
 
 
-def _ask(system: str, content: list, effort: str = "low", max_tokens: int = 3000) -> dict:
+def _ask(system: str, content: list, effort: str = "low", max_tokens: int = 3000, media: str | None = None) -> dict:
     """One structured Gemini call (ai_provider.py). Returns parsed JSON."""
-    return _core().parse_claude_response(AI.gemini_text(system, content, effort, max_tokens))
+    return _core().parse_claude_response(AI.gemini_text(system, content, effort, max_tokens, media))
 
 
 # Research retrieval can ask the model to rerank candidates: one extra Gemini call per
@@ -74,7 +74,7 @@ def _err(e):
 
 
 def _j(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False, indent=1)
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))  # compact: indentation costs tokens
 
 
 # Shared rules appended to every role prompt.
@@ -309,7 +309,7 @@ groups and key layout blocks. Be as precise as you can with boxes; they are appr
 @bp.route("/usage", methods=["GET"])
 def p_usage():
     """Gemini calls and tokens per feature since this server instance started."""
-    return jsonify({"model": AI.gemini_model(), "by_feature": AI.totals(), "limits": AI.Limits.snapshot()})
+    return jsonify({"model": AI.gemini_model(), "fallback_model": AI.fallback_model(), "by_feature": AI.totals(), "limits": AI.Limits.snapshot()})
 
 
 @bp.route("/understand", methods=["POST"])
@@ -318,7 +318,7 @@ def p_understand():
         p = request.get_json(force=True)
         content = [_data_url_to_block(p.get("image")),
                    {"type": "text", "text": f"Image size: {p.get('w','?')}x{p.get('h','?')} px. Map this interface."}]
-        out = _ask(UNDERSTAND_SYS, content, effort="medium", max_tokens=4000)
+        out = _ask(UNDERSTAND_SYS, content, effort="medium", max_tokens=4000, media="high")
         regs = []
         for i, r in enumerate(out.get("regions") or []):
             b = r.get("bbox") or [0, 0, 0, 0]
@@ -437,7 +437,6 @@ Return JSON:
  "mood": "curious|confused|confident|skeptical|worried|delighted|indifferent|frustrated",
  "interpretation": "1-2 sentences: what you believe this screen is for and what its key number or element means to you",
  "focus_region_id": "id of the region you looked at most, or null",
- "focus_reason": "why that caught your attention, short",
  "would_do_next": "what you'd actually do next, short",
  "confidence": "low|medium|high (how sure you are about your reading)",
  "context_influence": "1 sentence, out of character: which of your traits or current conditions most shaped this reaction",
@@ -535,7 +534,7 @@ def p_react():
             first = reactions[0]
             return jsonify({"error": first["error"], "code": first.get("code", "server")}), 502
         return jsonify({"reactions": reactions, "retrieval": retrieval, "rag": _rag_on(p),
-                        "generated_at": datetime.now().astimezone().isoformat(), "model": AI.gemini_model()})
+                        "generated_at": datetime.now().astimezone().isoformat(), "model": AI.request_usage()["model"]})
     except Exception as e:
         return _err(e)
 
@@ -766,7 +765,7 @@ def p_mentor():
             if isinstance(c, dict) and c.get("label") not in [x.get("label") for x in conds]:
                 conds.append(c)
         und_q = dict(und); und_q["summary"] = (und.get("summary", "") + " " + q)[:1500]
-        rr = KBR.retrieve(und_q, conds, p.get("people") or None, None, k=8, ask=_rerank_ask, kinds=_kinds(p), purpose="senior designer critique: mechanisms, design-change outcomes, and where synthetic reactions may be wrong")
+        rr = KBR.retrieve(und_q, conds, p.get("people") or None, None, k=6, ask=_rerank_ask, kinds=_kinds(p), purpose="senior designer critique: mechanisms, design-change outcomes, and where synthetic reactions may be wrong")
         kb_text = KBR.evidence_block(rr["entries"], "RESEARCH LIST (cite by id; OBSERVED = real behaviour, PRINCIPLE = summarised finding, PROJECT = designer's own UT)")
         ev = _gather_evidence(p, q)
         content = []
@@ -782,10 +781,10 @@ Active constraints:
 {_j(p.get('constraints') or [])}
 
 Experiments run so far (summaries):
-{_j(p.get('experiments') or [])[:7000]}
+{_j(p.get('experiments') or [])[:5000]}
 
 Insights in the designer's notebook:
-{_j(ins)[:6000]}
+{_j(ins)[:4000]}
 
 Conversation:
 {hist or '(new conversation)'}

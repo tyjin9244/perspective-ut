@@ -4,6 +4,17 @@ import * as R from './research.js';
 import { h, esc, portraitEl, LOOK_OF, WREN_LOOK, KIND_LABEL } from './ui.js';
 import { typeText } from './engine.js';
 
+// Right-hand conversation column shared by every interview console (residents and Wren).
+function chatPanel(name, role) {
+  const thread = h('div', { class: 'chat-thread', 'aria-live': 'polite' });
+  const tail = h('div', { class: 'chat-tail' });
+  const el = h('section', { class: 'iv-chat' }, h('header', { class: 'chat-head' }, h('span', { class: 't-title' }, name), role ? h('span', { class: 't-meta' }, role) : null), thread, tail);
+  const msg = (who, text, cls = '', extra = null) => h('div', { class: 'msg ' + cls }, h('div', { class: 'msg-who' }, who, extra), h('p', { class: 'msg-text' }, text));
+  const pending = () => h('div', { class: 'msg them pending' }, h('div', { class: 'msg-who' }, name), h('p', { class: 'msg-text' }, h('span', { class: 'dots' }, h('i'), h('i'), h('i'))));
+  const toEnd = () => requestAnimationFrame(() => { thread.scrollTop = thread.scrollHeight; });
+  return { el, thread, tail, msg, pending, toEnd };
+}
+
 const OPENERS = ['What is this screen telling you?', 'What would you do first here?', 'Is anything here unclear to you?', 'What does this number mean to you?'];
 
 export class Interview {
@@ -29,25 +40,20 @@ export class Interview {
 
     const w = this.wrap('interview');
     const portraitBox = h('div', { class: 'iv-portrait' });
-    const setMood = m => { mood = m || 'neutral'; portraitBox.innerHTML = ''; portraitBox.append(portraitEl(LOOK_OF(r), mood, 176), h('span', { class: 'iv-mood m-' + mood }, mood)); };
+    const setMood = m => { mood = m || 'neutral'; portraitBox.innerHTML = ''; portraitBox.append(portraitEl(LOOK_OF(r), mood, 132), h('span', { class: 'iv-mood m-' + mood }, mood)); };
     setMood(mood);
     const eff = R.effective(exp.groupId, residentId);
-    const memN = r.memory.sessions.filter(s => s.experimentId !== exp.id).length;
     const profile = r.profile;
-    const attrs = h('div', { class: 'attrs' }, (profile?.attributes || []).map(a => h('div', { class: 'attr' }, h('span', { class: 'a-l' }, a.label), h('span', { class: 'a-v' }, a.value), h('span', { class: 'tag ' + (a.basis === 'research' ? 'research' : 'assume'), title: a.basis === 'research' ? `Backed by imported research ${a.evidence || ''}` : 'AI-generated assumption, not research' }, a.basis === 'research' ? 'research' : 'assumption'))));
-    const condList = (label, list, cls) => list.length ? h('div', { class: 'cond-line' }, h('span', { class: 'cl-l' }, label), list.map(c => h('span', { class: 'chip ' + cls, title: c.detail || '' }, c.label))) : null;
+    const condList = (label, list, cls) => list.length ? h('div', { class: 'cond-line' }, h('span', { class: 't-label' }, label), list.map(c => h('span', { class: 'chip ' + cls, title: c.detail || '' }, c.label))) : null;
     const person = h('aside', { class: 'iv-person' },
       portraitBox,
-      h('div', { class: 'iv-name' }, r.name, profile?.age ? h('span', { class: 'muted' }, ' · ' + profile.age) : null),
-      h('div', { class: 'iv-group' }, g?.name),
-      profile ? h('p', { class: 'iv-sum' }, profile.summary) : null,
-      h('div', { class: 'iv-sec' }, h('div', { class: 'sec-h' }, 'Their situation right now'), h('div', { class: 'cond-box' },
+      h('div', { class: 'iv-id' }, h('span', { class: 't-display' }, r.name), profile?.age ? h('span', { class: 't-meta' }, profile.age) : null),
+      profile ? h('p', { class: 't-body iv-sum' }, profile.summary) : null,
+      h('div', { class: 'iv-sec' }, h('span', { class: 't-title' }, 'Situation'),
         condList('World', eff.global, 'world'), condList('Here', eff.group, ''), condList('Personal', eff.individual, 'ind'),
-        !eff.all.length ? h('span', { class: 'muted' }, 'Baseline, no special conditions') : null,
-        eff.constraints.length ? h('div', { class: 'cond-line' }, h('span', { class: 'cl-l' }, 'Requirements'), eff.constraints.map(c => h('span', { class: 'chip req', title: c.description }, c.title))) : null)),
-      h('div', { class: 'iv-mem' }, memN ? `Remembers ${memN} earlier session${memN > 1 ? 's' : ''} with your designs` : 'Fresh participant · has no memory of earlier designs'),
-      h('details', { class: 'iv-sec prof' }, h('summary', {}, 'Who they are ', h('span', { class: 'muted' }, `(${(profile?.attributes || []).filter(a => a.basis === 'research').length} research-backed)`)), attrs),
-      h('p', { class: 'fine' }, 'Synthetic participant. Treat answers as hypotheses to test with real people.'));
+        !eff.all.length ? h('span', { class: 't-small' }, 'No special conditions') : null,
+        eff.constraints.length ? h('div', { class: 'cond-line' }, h('span', { class: 't-label' }, 'Requirements'), eff.constraints.map(c => h('span', { class: 'chip req', title: c.description }, c.title))) : null),
+      h('p', { class: 't-fine' }, 'AI participant. Treat answers as hypotheses.'));
 
     // design canvas — point at anything
     const stage = h('div', { class: 'iv-stage' });
@@ -71,7 +77,6 @@ export class Interview {
       stage.innerHTML = ''; tabs.innerHTML = '';
       if (!designs.length) { stage.append(h('div', { class: 'iv-empty' }, h('p', {}, 'No design in this conversation.'), h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show a design'))); return; }
       if (designs.length > 1) designs.forEach((d, i) => { const key = tabKey(i); tabs.append(h('button', { class: 'tab' + (i === shown ? ' on' : ''), title: `Press ${key}`, onclick: () => showTab(i) }, h('kbd', {}, key), (exp.kind === 'transition' ? (i === 0 ? 'Used to: ' : 'Now: ') : `Option ${String.fromCharCode(65 + i)}: `) + d.name)); });
-      else tabs.append(h('span', { class: 'tab on' }, designs[0].name));
       const d = designs[shown]; const src = store.image(d.id);
       if (!src) { stage.append(h('div', { class: 'iv-empty' }, 'This design was deleted.')); return; }
       const frame = h('div', { class: 'iv-frame' }); const img = h('img', { src, alt: d.name, draggable: 'false' }); frame.append(img); stage.append(frame);
@@ -94,9 +99,8 @@ export class Interview {
     const renderRegion = () => { regionChip.innerHTML = ''; regionChip.classList.toggle('on', !!region); if (region) regionChip.append(h('span', { class: 'rc-l' }, 'Pointing at'), h('b', {}, region.label), h('button', { class: 'x', 'aria-label': 'Clear', onclick: () => { region = null; markRegion(); renderRegion(); } }, '×')); };
     const flashRegions = ids => { (ids || []).forEach(id => { const b = stage.querySelector(`.reg[data-id="${id}"]`); if (b) { b.classList.add('ref'); setTimeout(() => b.classList.remove('ref'), 4200); } }); };
 
-    // dialogue box
-    const line = h('p', { class: 'dl-text' });
-    const nameTab = h('div', { class: 'dl-name' }, r.name);
+    // conversation column
+    const chat = chatPanel(r.name, 'Interview');
     const follow = h('div', { class: 'dl-follow' });
     const notable = h('div', { class: 'dl-notable' });
     const why = h('div', { class: 'dl-why' });
@@ -106,51 +110,56 @@ export class Interview {
       why.innerHTML = ''; if (!g) return;
       const ids = (g.ids || []).filter(id => evById[id]);
       if (!ids.length && !g.note) return;
-      const d = h('details', {}, h('summary', {}, ids.length ? `Why might ${r.name} react like this? · ${ids.length} research source${ids.length > 1 ? 's' : ''}` : `Why might ${r.name} react like this?`),
-        g.note ? h('p', { class: 'why-note' }, g.note) : null,
+      why.append(h('details', {}, h('summary', {}, ids.length ? `Why might ${r.name} say this? · ${ids.length} source${ids.length > 1 ? 's' : ''}` : `Why might ${r.name} say this?`),
+        g.note ? h('p', { class: 't-small why-note' }, g.note) : null,
         ...ids.map(id => { const e = evById[id]; const src = e.source || {};
           return h('div', { class: 'why-ev' }, h('span', { class: 'chip ' + (e.kind === 'behavior' ? 'obs' : 'hyp') }, e.kind === 'behavior' ? 'Observed' : e.kind === 'principle' ? 'Principle' : 'Project UT'),
-            h('div', {}, h('p', {}, e.behavior || e.title), e.quote ? h('p', { class: 'why-q' }, '“' + e.quote + '”') : null,
-              h('p', { class: 'muted small' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.publisher) : (src.title || ''), src.publisher && src.url ? ' · ' + src.publisher : ''))); }),
-        h('p', { class: 'fine' }, 'Residents are AI participants. Research shapes how they reason; it does not make their answers real data.'));
-      why.append(d);
+            h('div', {}, h('p', { class: 't-small' }, e.behavior || e.title), e.quote ? h('p', { class: 'why-q' }, '“' + e.quote + '”') : null,
+              h('p', { class: 't-fine' }, src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener' }, src.title || src.publisher) : (src.title || ''), src.publisher && src.url ? ' · ' + src.publisher : ''))); })));
     };
-    const input = h('input', { type: 'text', class: 'dl-input', placeholder: `Ask ${r.name} something… (they answer in character)`, 'aria-label': 'Your question' });
+    const input = h('input', { type: 'text', class: 'dl-input', placeholder: `Ask ${r.name} a question`, 'aria-label': 'Your question' });
     const askBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Ask');
     const form = h('form', { class: 'dl-form', onsubmit: e => { e.preventDefault(); ask(input.value.trim()); } }, input, askBtn);
-    const saveBtn = h('button', { class: 'btn ghost', onclick: () => saveInsight() }, h('span', { class: 'dot' }), 'Save insight');
-    const transcriptBtn = h('button', { class: 'btn ghost', onclick: () => toggleTranscript() }, 'Transcript');
-    const anotherBtn = h('button', { class: 'btn ghost', onclick: () => showAnother() }, 'Show another design');
-    const transcript = h('div', { class: 'transcript' });
-    const dialog = h('footer', { class: 'iv-dialog' }, nameTab, h('div', { class: 'dl-inner' }, line, notable, why, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn, transcriptBtn, h('span', { class: 'grow' }), h('span', { class: 'muted small' }, KIND_LABEL[exp.kind] + ' · ' + new Date(exp.ts).toLocaleString()))), transcript);
-    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('b', {}, g?.name), h('span', { class: 'muted' }, designs.map(d => d.name).join(' vs ') || 'Conversation'), exp.scripted ? h('span', { class: 'iv-sample', title: 'Sample designs replay answers recorded once from the live AI. Upload your own design to talk to the AI live.' }, 'Sample scenario · recorded answers') : null, h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
-    w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, canvasCol), dialog));
+    const saveBtn = h('button', { class: 'btn ghost sm', onclick: () => saveInsight() }, h('span', { class: 'dot' }), 'Save insight');
+    const anotherBtn = h('button', { class: 'btn ghost sm', onclick: () => showAnother() }, 'Show another design');
+    chat.tail.append(notable, why, follow, form, h('div', { class: 'dl-acts' }, saveBtn, anotherBtn));
+    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge' }, 'Interview'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
+    w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, canvasCol, chat.el)));
     renderStage(); renderRegion();
 
-    const speak = (text, sugg, note, grounding) => {
+    // The thread is the whole conversation: first impression, then every question and answer.
+    const renderThread = () => {
+      chat.thread.innerHTML = '';
+      if (rx && !rx.error) chat.thread.append(chat.msg(r.name, rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : ''), 'them', h('span', { class: 't-meta' }, 'First look')));
+      conv().forEach(m => chat.thread.append(m.role === 'designer'
+        ? chat.msg('You', m.text, 'you', m.region ? h('span', { class: 'chip sm' }, '↗ ' + m.region.label) : null)
+        : chat.msg(r.name, m.text, 'them')));
+      if (!chat.thread.children.length) chat.thread.append(chat.msg(r.name, `Hi, I’m ${r.name}. What would you like to know?`, 'them'));
+      chat.toEnd();
+    };
+    const setTail = (sugg, note, grounding) => {
       renderWhy(grounding);
-      line.innerHTML = ''; const span = h('span'); line.append(span);
-      if (this.S.settings.reducedMotion) span.textContent = text; else typeText(span, text, 55);
-      line.onclick = () => span._skip && span._skip();
       follow.innerHTML = ''; (sugg || []).forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q)));
-      notable.innerHTML = ''; note = (note || '').replace(/^\s*\(?out of character\)?\s*[:\-–]\s*/i, ''); if (note) notable.append(h('span', { class: 'nt-l' }, 'Worth noting'), h('span', {}, note), h('button', { class: 'lnk', onclick: () => saveInsight(note) }, 'Save as insight'));
+      notable.innerHTML = ''; note = (note || '').replace(/^\s*\(?out of character\)?\s*[:\-–]\s*/i, ''); if (note) notable.append(h('span', { class: 't-label' }, 'Worth noting'), h('p', { class: 't-small', title: 'Click to expand', onclick: e => e.currentTarget.classList.toggle('open') }, note), h('button', { class: 'lnk', onclick: () => saveInsight(note) }, 'Save as insight'));
     };
     const last = conv().filter(m => m.role === 'resident').slice(-1)[0];
     const firstGrounding = rx && rx.evidence_used && rx.evidence_used.length ? { ids: rx.evidence_used.map(u => u.id), note: rx.evidence_used.map(u => u.how).filter(Boolean).join(' ') } : null;
-    if (last) speak(last.text, OPENERS.slice(0, 3), last.notable, last.grounding);
-    else if (rx && !rx.error) speak(rx.first_impression + (rx.would_do_next ? ` I’d probably ${rx.would_do_next.replace(/^(I('d| would)\s*)?(probably\s*)?/i, '').replace(/^\w/, c => c.toLowerCase())}` : ''), OPENERS.slice(0, 3), null, firstGrounding);
-    else speak(`Hi, I’m ${r.name}. What would you like to know?`, ['Tell me about the last time you did something like this.', 'What matters most to you in a product like this?']);
+    renderThread();
+    if (last) setTail(OPENERS.slice(0, 3), last.notable, last.grounding);
+    else setTail(rx && !rx.error ? OPENERS.slice(0, 3) : ['Tell me about the last time you did something like this.', 'What matters most to you in a product like this?'], null, firstGrounding);
 
     const ask = async q => {
       if (!q || busy) return; busy = true; askBtn.disabled = true; input.value = '';
-      line.innerHTML = ''; line.append(h('span', { class: 'you' }, 'You: '), h('span', {}, q), h('span', { class: 'dots' }, h('i'), h('i'), h('i')));
+      chat.thread.append(chat.msg('You', q, 'you', region ? h('span', { class: 'chip sm' }, '↗ ' + region.label) : null), chat.pending()); chat.toEnd();
       follow.innerHTML = ''; notable.innerHTML = ''; why.innerHTML = '';
       try {
         const out = await R.interview(exp.id, residentId, q, region);
-        setMood(out.mood); speak(out.reply, out.followups, out.notable, out.grounding); flashRegions(out.referenced_region_ids);
-        if (!transcript.hidden) renderTranscript();
-      } catch (e) { speak(`(${e.message})`, [q]); }
-      busy = false; askBtn.disabled = false; if (!multi) input.focus();
+        setMood(out.mood); renderThread();
+        const lastText = chat.thread.lastElementChild?.querySelector('.msg-text');
+        if (lastText && !this.S.settings.reducedMotion) { lastText.textContent = ''; typeText(lastText, out.reply, 70); }
+        setTail(out.followups, out.notable, out.grounding); flashRegions(out.referenced_region_ids);
+      } catch (e) { chat.thread.querySelector('.pending')?.remove(); chat.thread.append(chat.msg(r.name, e.message, 'them error')); setTail([q]); }
+      chat.toEnd(); busy = false; askBtn.disabled = false; if (!multi) input.focus();
     };
     const saveInsight = async (focus) => {
       saveBtn.disabled = true; saveBtn.lastChild.textContent = 'Synthesizing…';
@@ -158,11 +167,6 @@ export class Interview {
       catch (e) { this.ui.toast(e.message, 'error'); }
       saveBtn.disabled = false; saveBtn.lastChild.textContent = 'Save insight';
     };
-    const renderTranscript = () => { transcript.innerHTML = ''; transcript.append(h('div', { class: 'tr-h' }, 'Transcript'));
-      if (rx && !rx.error) transcript.append(h('div', { class: 'tr-m res' }, h('b', {}, r.name), ' (first impression) ', rx.first_impression));
-      conv().forEach(m => transcript.append(h('div', { class: 'tr-m ' + (m.role === 'designer' ? 'you' : 'res') }, h('b', {}, m.role === 'designer' ? 'You' : r.name), m.region ? h('span', { class: 'chip sm' }, '↗ ' + m.region.label) : null, ' ', m.text))); transcript.scrollTop = 1e9; };
-    const toggleTranscript = () => { transcript.hidden = !transcript.hidden; if (!transcript.hidden) renderTranscript(); };
-    transcript.hidden = true;
     const showAnother = async () => {
       const pick = await this.ui.panels.pickDesign('Show another design to ' + r.name, exp.designIds);
       if (!pick) return;
@@ -177,7 +181,7 @@ export class Interview {
   mentor() {
     const st = this.S; let busy = false;
     const w = this.wrap('interview mentor');
-    const portraitBox = h('div', { class: 'iv-portrait' }); const setMood = m => { portraitBox.innerHTML = ''; portraitBox.append(portraitEl(WREN_LOOK, m, 176)); }; setMood('confident');
+    const portraitBox = h('div', { class: 'iv-portrait' }); const setMood = m => { portraitBox.innerHTML = ''; portraitBox.append(portraitEl(WREN_LOOK, m, 132)); }; setMood('confident');
     const sel = st.selected.length ? st.selected : (st.designs.length ? [st.designs[st.designs.length - 1].id] : []);
     const desk = h('div', { class: 'desk' });
     const renderDesk = () => {
@@ -192,19 +196,27 @@ export class Interview {
     };
     renderDesk();
     const out = h('div', { class: 'mentor-out' });
-    const person = h('aside', { class: 'iv-person' }, portraitBox, h('div', { class: 'iv-name' }, 'Wren'), h('div', { class: 'iv-group' }, 'Senior product designer'),
-      h('p', { class: 'fine' }, 'AI advice based on your runs. Check the citations.'));
-    const line = h('p', { class: 'dl-text' });
+    const person = h('aside', { class: 'iv-person' }, portraitBox,
+      h('div', { class: 'iv-id' }, h('span', { class: 't-display' }, 'Wren'), h('span', { class: 't-meta' }, 'Senior designer')),
+      h('p', { class: 't-body iv-sum' }, 'Challenges your reading of the evidence and suggests what to test next.'),
+      h('p', { class: 't-fine' }, 'AI advice based on your runs. Check the citations.'));
+    const chat = chatPanel('Wren', 'Design review');
     const follow = h('div', { class: 'dl-follow' });
-    const input = h('input', { type: 'text', class: 'dl-input', placeholder: 'Ask Wren…' });
+    const input = h('input', { type: 'text', class: 'dl-input', placeholder: 'Ask Wren a question', 'aria-label': 'Your question' });
     const askBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Ask');
-    const dialog = h('footer', { class: 'iv-dialog' }, h('div', { class: 'dl-name' }, 'Wren'), h('div', { class: 'dl-inner' }, line, follow, h('form', { class: 'dl-form', onsubmit: e => { e.preventDefault(); ask(input.value.trim()); } }, input, askBtn)));
-    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge green' }, 'Senior’s Office'), h('b', {}, 'Design review with Wren'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
-    w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, h('section', { class: 'iv-canvas mentor-col' }, desk, out)), dialog));
+    chat.tail.append(follow, h('form', { class: 'dl-form', onsubmit: e => { e.preventDefault(); ask(input.value.trim()); } }, input, askBtn));
+    const top = h('header', { class: 'iv-top' }, h('span', { class: 'iv-badge green' }, 'Design review'), h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => w._close() }, 'Leave ', h('kbd', {}, 'Esc')));
+    w.append(h('div', { class: 'iv-shell' }, top, h('div', { class: 'iv-main' }, person, h('section', { class: 'iv-canvas mentor-col' }, desk, out), chat.el)));
     const QUICK = ['What am I missing?', 'Do my findings contradict each other?', 'How do the requirements change my options?', 'What should I test next?'];
-    // The bar under Wren says the first two sentences; the full answer sits at the top of the desk.
-    const brief = t => { const m = (t || '').match(/^(.+?[.!?])(\s+.+?[.!?])?(\s|$)/s); return m ? (m[1] + (m[2] || '')).trim() : t; };
-    const speak = (t, qs) => { t = brief(t); line.innerHTML = ''; const s = h('span'); line.append(s); if (st.settings.reducedMotion) s.textContent = t; else typeText(s, t, 60); line.onclick = () => s._skip && s._skip(); follow.innerHTML = ''; (qs || QUICK).forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q))); };
+    const setFollow = () => { follow.innerHTML = ''; QUICK.forEach(q => follow.append(h('button', { class: 'fq', onclick: () => ask(q) }, q))); };
+    const opening = st.experiments.some(e => e.status === 'done') ? 'Sit down. Tell me what you think you learned, and I’ll tell you what I’d doubt.' : 'Before we talk, go and watch some people use your design. Come back with what surprised you.';
+    const renderThread = () => {
+      chat.thread.innerHTML = '';
+      const hist = st.mentor.history;
+      if (!hist.length) chat.thread.append(chat.msg('Wren', opening, 'them'));
+      hist.forEach(m => chat.thread.append(m.role === 'designer' ? chat.msg('You', m.text, 'you') : chat.msg('Wren', m.text, 'them')));
+      chat.toEnd();
+    };
     const renderOut = (d) => {
       out.innerHTML = '';
       const SHOW = 2;
@@ -215,8 +227,6 @@ export class Interview {
         return h('div', { class: 'ws-card m-card ' + cls }, h('span', { class: 'ws-l' }, title), list, more);
       };
       out.append(
-        d.reply ? (() => { const txt = h('p', { class: 'clamp4' }, d.reply); const tog = h('button', { class: 'lnk m-more', onclick: () => { const open = txt.classList.toggle('clamp4'); tog.textContent = open ? 'Read all' : 'Show less'; } }, 'Read all');
-          const c = h('div', { class: 'ws-card m-card m-answer' }, h('span', { class: 'ws-l' }, 'Wren’s answer'), txt, tog); requestAnimationFrame(() => { if (txt.scrollHeight <= txt.clientHeight + 2) tog.remove(); }); return c; })() : '',
         card('Questions back to you', d.challenges, t => h('p', { class: 'm-q' }, t)),
         card('Experiments worth running', d.next_experiments, t => h('div', { class: 'm-x' }, h('b', {}, t.what), h('span', {}, t.why))),
         card('Tensions in your evidence', d.contradictions, t => h('p', { class: 'm-t' }, t)),
@@ -229,15 +239,19 @@ export class Interview {
       out.scrollTop = 0;
     };
     const ask = async q => {
-      if (busy) return; busy = true; askBtn.disabled = true; input.value = '';
-      line.innerHTML = ''; line.append(h('span', { class: 'you' }, 'You: '), q || 'What am I missing?', h('span', { class: 'dots' }, h('i'), h('i'), h('i'))); follow.innerHTML = '';
+      if (busy) return; busy = true; askBtn.disabled = true; input.value = ''; q = q || 'What am I missing?';
+      chat.thread.append(chat.msg('You', q, 'you'), chat.pending()); chat.toEnd(); follow.innerHTML = '';
       setMood('curious');
-      try { const d = await R.askMentor(q, sel); setMood(d.contradictions?.length ? 'skeptical' : 'confident'); speak(d.reply, (d.challenges || []).slice(0, 0).concat(QUICK)); renderOut(d); }
-      catch (e) { setMood('worried'); speak(`(${e.message})`); }
-      busy = false; askBtn.disabled = false;
+      try {
+        const d = await R.askMentor(q, sel); setMood(d.contradictions?.length ? 'skeptical' : 'confident');
+        renderThread(); const lastText = chat.thread.lastElementChild?.querySelector('.msg-text');
+        if (lastText && !st.settings.reducedMotion) { lastText.textContent = ''; typeText(lastText, d.reply, 90); }
+        renderOut(d);
+      } catch (e) { setMood('worried'); chat.thread.querySelector('.pending')?.remove(); chat.thread.append(chat.msg('Wren', e.message, 'them error')); }
+      setFollow(); chat.toEnd(); busy = false; askBtn.disabled = false;
     };
+    renderThread(); setFollow();
     const lastM = st.mentor.history.filter(m => m.role === 'mentor').slice(-1)[0];
-    if (lastM) { speak(lastM.text); renderOut(lastM.data || {}); }
-    else speak(st.experiments.some(e => e.status === 'done') ? 'Sit down. Tell me what you think you learned, and I’ll tell you what I’d doubt.' : 'Before we talk, go and watch some people use your design. Come back with what surprised you.');
+    if (lastM) renderOut(lastM.data || {}); else out.append(h('p', { class: 't-small mentor-empty' }, 'Ask Wren a question. Questions back to you, tensions in your evidence and experiments worth running appear here.'));
   }
 }

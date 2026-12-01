@@ -773,3 +773,116 @@ iframe.classic { width: 100%; height: 66vh; border: 2px solid var(--ink); border
 .clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .iv-canvas-top .tab kbd { margin-right: 6px; }
 .ws-tile b { padding-right: 16px; }
+
+/* ======================================================================
+   TYPOGRAPHY SYSTEM
+   Two families, seven roles. Pixel = names, titles and labels (things that
+   belong to the world). Sans = everything people read. Nothing else.
+   display  pixel 600 22/1.15   person names, sheet titles
+   title    pixel 500 14/1.3    section titles, buttons, tabs
+   label    pixel 500 11.5/1.2  small labels above or beside content
+   body     sans  400 14/1.55   answers, descriptions
+   small    sans  400 13/1.5    secondary text, chips' neighbours
+   meta     sans  400 12/1.4    ages, roles, timestamps (ink-3)
+   fine     sans  400 11.5/1.45 disclaimers (ink-3)
+   ====================================================================== */
+:root {
+  --t-display: 600 22px/1.15 var(--pixel);
+  --t-title: 500 14px/1.3 var(--pixel);
+  --t-label: 500 11.5px/1.2 var(--pixel);
+  --t-body: 400 14px/1.55 var(--sans);
+  --t-small: 400 13px/1.5 var(--sans);
+  --t-meta: 400 12px/1.4 var(--sans);
+  --t-fine: 400 11.5px/1.45 var(--sans);
+}
+.t-display { font: var(--t-display); color: var(--ink); letter-spacing: .01em; }
+.t-title { font: var(--t-title); color: var(--ink); }
+.t-label { font: var(--t-label); color: var(--ink-3); letter-spacing: .02em; }
+.t-body { font: var(--t-body); color: var(--ink); margin: 0; }
+.t-small { font: var(--t-small); color: var(--ink-2); margin: 0; }
+.t-meta { font: var(--t-meta); color: var(--ink-3); }
+.t-fine { font: var(--t-fine); color: var(--ink-3); margin: 0; }
+/* existing classes mapped onto the roles */
+.sh-head h2, .modal h3 { font: var(--t-display); font-size: 24px; }
+.kicker, .sec-h, .ws-l.sm, .c-l, .cl-l { font: var(--t-label); text-transform: none; letter-spacing: .02em; color: var(--ink-3); }
+.sh-head .kicker { color: #f2c98a; }
+.ws-l, .tr-h { font: var(--t-title); }
+.ws-hint { font: var(--t-small); color: var(--ink-3); }
+.ws-hint.lead { font: var(--t-body); color: var(--ink-2); }
+.fine { font: var(--t-fine); color: var(--ink-3); }
+.btn, .iv-tabs .tab { font: var(--t-title); }
+.btn.sm, .lnk { font: var(--t-label); font-size: 12.5px; }
+.iv-badge { font: var(--t-label); text-transform: uppercase; letter-spacing: .08em; }
+.fq, .chip { font: var(--t-meta); color: inherit; }
+.ws-tile b { font: var(--t-title); }
+.ws-tile .d { font: var(--t-meta); }
+
+/* ======================================================================
+   INTERVIEW CONSOLE (residents and Wren): person | design | conversation
+   Everything fits the viewport; only the thread and the design scroll.
+   ====================================================================== */
+.scene-wrap { padding: 16px; }
+.iv-shell { width: min(1480px, 100%); height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.iv-top { gap: 10px; }
+.iv-main { display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(360px, 420px); gap: 12px; min-height: 0; height: 100%; }
+.iv-person { gap: 12px; padding: 16px; overflow: auto; }
+.iv-portrait { margin: 0; padding: 4px; box-shadow: 2px 2px 0 var(--wood-d); }
+.iv-mood { font: var(--t-label); }
+.iv-id { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.iv-sum { color: var(--ink-2); }
+.iv-sec { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 2px solid var(--parch-line); }
+.iv-sec .cond-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.iv-sec .cond-line .t-label { width: 100%; }
+.iv-person .t-fine { margin-top: auto; }
+.iv-canvas { min-height: 0; }
+.iv-canvas-top { min-height: 44px; padding: 8px 12px; }
+.iv-canvas-top .hint { font: var(--t-meta); }
+.iv-stage { min-height: 0; padding: 16px; align-items: center; overflow: auto; }
+.iv-frame img { max-width: 100%; max-height: calc(100vh - 150px); }
+.region-chip { font: var(--t-small); }
+.region-chip .rc-l { font: var(--t-label); }
+/* conversation column */
+.iv-chat { display: flex; flex-direction: column; min-height: 0; background: #fffaf0; border: 3px solid var(--wood-d); border-radius: 3px; box-shadow: inset 0 0 0 2px var(--wood-l), 4px 4px 0 rgba(20,14,10,.45); overflow: hidden; }
+.chat-head { display: flex; align-items: baseline; gap: 8px; padding: 12px 16px; border-bottom: 2px solid var(--parch-line); background: var(--parch-2); }
+.chat-thread { flex: 1; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.msg { display: flex; flex-direction: column; gap: 4px; max-width: 92%; }
+.msg-who { display: flex; align-items: center; gap: 6px; font: var(--t-label); color: var(--ink-3); }
+.msg-text { margin: 0; font: var(--t-body); padding: 10px 12px; border-radius: 3px; white-space: pre-wrap; }
+.msg.them .msg-text { background: var(--parch-2); border: 2px solid var(--parch-line); color: var(--ink); }
+.msg.you { align-self: flex-end; align-items: flex-end; }
+.msg.you .msg-text { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+.msg.error .msg-text { background: var(--accent-soft); border-color: #eab29c; color: var(--accent-d); }
+.msg .chip.sm { font: var(--t-fine); }
+.chat-tail { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; border-top: 2px solid var(--parch-line); background: var(--parch-2); }
+.chat-tail .dl-follow { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-tail .fq { padding: 5px 10px; }
+.chat-tail .dl-form { display: flex; gap: 8px; }
+.chat-tail .dl-input { font: var(--t-body); }
+.chat-tail .dl-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.dl-notable:not(:empty) { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--research-soft); border: 2px solid #b9dad4; border-radius: 3px; padding: 8px 10px; }
+.dl-notable .t-label { color: var(--research); }
+.dl-why summary { font: var(--t-label); font-size: 12.5px; }
+.dl-why details[open] { max-height: 30vh; overflow: auto; }
+/* Wren: the middle column holds the desk and the structured advice */
+.mentor-col { padding: 16px; overflow: auto; }
+.mentor-col .m-card .ws-l { font: var(--t-title); }
+.mentor-col .m-card p, .m-x { font: var(--t-small); color: var(--ink); }
+.m-x b { font-weight: 600; }
+.desk-stats b { font: var(--t-display); font-size: 18px; }
+.desk-stats span { font: var(--t-meta); }
+.mentor-empty { padding: 8px 2px; }
+@media (max-width: 1100px) { .iv-main { grid-template-columns: 220px minmax(0, 1fr) 340px; } }
+@media (max-width: 900px) { .iv-main { grid-template-columns: 1fr; overflow: auto; } .iv-person { max-height: none; } .iv-chat { min-height: 60vh; } }
+/* keep the conversation the tallest thing in the right column */
+.scene-wrap { background: rgba(22,19,27,.985); }
+.chat-tail .dl-follow { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chat-tail .fq { flex: none; white-space: nowrap; }
+.chat-tail .dl-notable:not(:empty) { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-height: none; font: var(--t-small); }
+.chat-tail .dl-notable .t-small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.chat-tail .dl-notable .t-small.open { -webkit-line-clamp: unset; }
+@media (max-height: 780px) { .chat-tail { gap: 8px; padding: 10px 14px 12px; } .chat-tail .dl-notable .t-small { -webkit-line-clamp: 2; } .iv-portrait .portrait-cv { width: 96px !important; height: 96px !important; } }
+.iv-canvas-top { flex-wrap: nowrap; height: 48px; min-height: 48px; }
+.iv-canvas-top .iv-tabs { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.iv-canvas-top .tab { min-width: 0; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; }
+.iv-canvas-top:has(.iv-tabs .tab) .hint { display: none; }
+.iv-frame img { max-height: calc(100vh - 32px - 34px - 10px - 48px - 32px - 10px); }
